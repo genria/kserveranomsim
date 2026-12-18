@@ -1,0 +1,590 @@
+//! Validation and unit tests for metric axioms, paging baselines, OPT invariants,
+//! and all v1 $k$-server algorithms (Greedy, Lazy DC, Balance, WFA, Harmonic).
+
+use k_server_anomalies::algo::opt::enumerate_multisets;
+use k_server_anomalies::algo::{
+    AlgorithmKind, BalanceAlgo, GreedyAlgo, HarmonicAlgo, InitMode, InitialConfigPair, KServerAlgo,
+    LazyDcAlgo, WfaAlgo, check_opt_monotonicity, evaluate_sequence, min_cost_matching,
+};
+use k_server_anomalies::metric::{
+    Distance, GeneralMetric, LineMetric, Metric, MetricError, MetricSpace, Rational, TreeMetric,
+    TreePoint, UniformMetric,
+};
+use k_server_anomalies::report::{
+    detect_cycle, evaluate_hit, finalize_witness, minimize_witness, tag_tie_breaking,
+};
+use k_server_anomalies::search::TieBreakTag;
+use k_server_anomalies::search::exact::{ExactSearchConfig, exact_bfs_search};
+use k_server_anomalies::search::heuristic::{
+    HeuristicSearchConfig, MetricFamily, heuristic_search,
+};
+use num_bigint::BigInt;
+use num_rational::BigRational;
+use num_traits::One;
+use rand::rngs::StdRng;
+use rand::{Rng, SeedableRng};
+
+#[test]
+fn metric_axioms_valid_spaces() {
+    let u = UniformMetric::new(5).unwrap();
+    assert!(u.validate().is_ok());
+    assert_eq!(u.diameter(), 1);
+    assert_eq!(u.dist(0, 0), 0);
+    assert_eq!(u.dist(1, 4), 1);
+
+    let line = LineMetric::new(vec![0, 2, 5, 11]).unwrap();
+    assert!(line.validate().is_ok());
+    assert_eq!(line.diameter(), 11);
+    assert_eq!(line.dist(1, 3), 9);
+
+    let star = TreeMetric::star(&[2, 5, 7]).unwrap();
+    assert!(star.validate().is_ok());
+    assert_eq!(star.diameter(), 12);
+    assert_eq!(star.dist(1, 3), 9);
+    assert_eq!(star.next_hop(1, 3), 0);
+    assert_eq!(star.next_hop(0, 3), 3);
+
+    let c5 = GeneralMetric::cycle(5).unwrap();
+    assert!(c5.validate().is_ok());
+    assert_eq!(c5.diameter(), 2);
+    assert_eq!(c5.dist(0, 3), 2);
+}
+
+#[test]
+fn metric_axioms_reject_invalid_inputs() {
+    assert_eq!(UniformMetric::new(0), Err(MetricError::EmptyMetric));
+    assert_eq!(LineMetric::new(vec![]), Err(MetricError::EmptyMetric));
+
+    assert!(matches!(
+        LineMetric::new(vec![1, 2, 3]),
+        Err(MetricError::InvalidLineCoordinates { .. })
+    ));
+    assert!(matches!(
+        LineMetric::new(vec![0, 2, 2]),
+        Err(MetricError::InvalidLineCoordinates { .. })
+    ));
+
+    assert!(matches!(
+        TreeMetric::new(3, vec![(0, 1, 1)]),
+        Err(MetricError::InvalidTree { .. })
+    ));
+    assert!(matches!(
+        TreeMetric::new(4, vec![(0, 1, 1), (1, 2, 1), (0, 2, 1)]),
+        Err(MetricError::InvalidTree { .. })
+    ));
+
+    assert!(matches!(
+        GeneralMetric::from_matrix(vec![vec![1, 1], vec![1, 0]]),
+        Err(MetricError::NonZeroDiagonal { .. })
+    ));
+    assert!(matches!(
+        GeneralMetric::from_matrix(vec![vec![0, 0], vec![0, 0]]),
+        Err(MetricError::ZeroOffDiagonal { .. })
+    ));
+    assert!(matches!(
+        GeneralMetric::from_matrix(vec![vec![0, 1], vec![2, 0]]),
+        Err(MetricError::Asymmetric { .. })
+    ));
+    assert!(matches!(
+        GeneralMetric::from_matrix(vec![vec![0, 1, 5], vec![1, 0, 1], vec![5, 1, 0]]),
+        Err(MetricError::TriangleViolation { .. })
+    ));
+
+    let closed =
+        GeneralMetric::from_matrix_closed(vec![vec![0, 1, 5], vec![1, 0, 1], vec![5, 1, 0]])
+            .unwrap();
+    assert_eq!(closed.dist(0, 2), 2);
+}
+
+#[test]
+fn tree_continuous_geometry_and_contraction() {
+    let star = TreeMetric::star(&[3, 4, 5]).unwrap();
+    let p_mid = TreePoint::Edge {
+        edge_id: 0,
+        offset: Rational::new(3, 2),
+    };
+    let q_mid = TreePoint::Edge {
+        edge_id: 1,
+        offset: Rational::new(1, 1),
+    };
+    assert_eq!(star.point_dist(p_mid, q_mid), Rational::new(5, 2));
+    assert!(star.is_strictly_between(TreePoint::Vertex(1), TreePoint::Vertex(0), 2));
+    assert!(!star.is_strictly_between(TreePoint::Vertex(1), TreePoint::Vertex(3), 2));
+
+    let advanced = star.advance_toward(TreePoint::Vertex(1), 3, Rational::from_integer(2));
+    assert_eq!(
+        advanced,
+        TreePoint::Edge {
+            edge_id: 0,
+            offset: Rational::from_integer(1),
+        }
+    );
+
+    let (reduced, remap) = star.contract_unused(&[false, true, true, false]).unwrap();
+    assert_eq!(reduced.num_vertices(), 2);
+    assert_eq!(reduced.dist(remap[1].unwrap(), remap[2].unwrap()), 7);
+}
+
+#[test]
+fn metric_perturbation_and_spec_roundtrip() {
+    let mut rng = StdRng::seed_from_u64(42);
+    let spaces = vec![
+        MetricSpace::Uniform(UniformMetric::new(4).unwrap()),
+        MetricSpace::Line(LineMetric::new(vec![0, 2, 7, 10]).unwrap()),
+        MetricSpace::Tree(TreeMetric::star(&[2, 3, 4]).unwrap()),
+        MetricSpace::General(GeneralMetric::cycle(4).unwrap()),
+    ];
+
+    for space in spaces {
+        let spec = space.to_spec();
+        let rebuilt = MetricSpace::from_spec(&spec).unwrap();
+        assert_eq!(space, rebuilt);
+
+        let perturbed = space.perturb_scaled(100, &mut rng).unwrap();
+        assert!(perturbed.validate().is_ok());
+    }
+}
+
+#[test]
+fn fifo_rediscovers_belady_anomaly() {
+    let metric = MetricSpace::Uniform(UniformMetric::new(5).unwrap());
+    let init = InitialConfigPair::colocated(3, 0);
+
+    // Classic Belady 12-request witness: cost 9 -> 10, rho = 10/9.
+    let classic_seq = vec![1, 2, 3, 4, 1, 2, 0, 1, 2, 3, 4, 0];
+    let (eval, trace) = evaluate_sequence(AlgorithmKind::Fifo, &metric, &init, &classic_seq, true)
+        .expect("fifo evaluation should succeed");
+    assert_eq!(eval.cost_k, BigRational::from_integer(BigInt::from(9)));
+    assert_eq!(eval.cost_k1, BigRational::from_integer(BigInt::from(10)));
+    assert_eq!(eval.ratio, Some(BigRational::new(10.into(), 9.into())));
+    assert_eq!(trace.len(), 12);
+    assert_eq!(trace[0].servers_k, vec![0, 1, 0]);
+    assert_eq!(trace[0].servers_k1, vec![0, 1, 0, 0]);
+
+    let cfg = ExactSearchConfig {
+        max_len: 14,
+        stop_at_first_anomaly_len: true,
+        ..Default::default()
+    };
+    let outcome = exact_bfs_search(AlgorithmKind::Fifo, &metric, &init, &cfg).unwrap();
+    let hit = outcome
+        .best_anomaly
+        .expect("exact search must discover a FIFO Belady anomaly for k=3 -> 4");
+    assert!(hit.eval.is_anomaly());
+    assert!(hit.sequence.len() <= 12);
+
+    let init_dn = InitialConfigPair::distinct_nested(vec![0, 1, 2], 3);
+    let outcome_dn = exact_bfs_search(AlgorithmKind::Fifo, &metric, &init_dn, &cfg).unwrap();
+    let hit_dn = outcome_dn
+        .best_anomaly
+        .expect("exact search must discover a FIFO anomaly under distinct nested init");
+    assert!(hit_dn.eval.is_anomaly());
+}
+
+#[test]
+fn lru_reports_zero_anomalies_across_tier1() {
+    let cfg = ExactSearchConfig {
+        max_len: 14,
+        stop_at_first_anomaly_len: true,
+        ..Default::default()
+    };
+
+    for n in [3, 4, 5] {
+        let metric = MetricSpace::Uniform(UniformMetric::new(n).unwrap());
+        for k in [1, 2, 3] {
+            if k + 1 > n {
+                continue;
+            }
+            let init_co = InitialConfigPair::colocated(k, 0);
+            let out_co = exact_bfs_search(AlgorithmKind::Lru, &metric, &init_co, &cfg).unwrap();
+            assert!(
+                out_co.best_anomaly.is_none(),
+                "LRU must never exhibit an anomaly (n={n}, k={k}, colocated)"
+            );
+
+            let init_dn = InitialConfigPair::distinct_nested((0..k).collect(), k);
+            let out_dn = exact_bfs_search(AlgorithmKind::Lru, &metric, &init_dn, &cfg).unwrap();
+            assert!(
+                out_dn.best_anomaly.is_none(),
+                "LRU must never exhibit an anomaly (n={n}, k={k}, distinct_nested)"
+            );
+        }
+    }
+}
+
+#[test]
+fn offline_opt_monotonicity_invariant() {
+    let mut rng = StdRng::seed_from_u64(1337);
+    let metrics = vec![
+        MetricSpace::Uniform(UniformMetric::new(5).unwrap()),
+        MetricSpace::Line(LineMetric::new(vec![0, 1, 4, 9, 15]).unwrap()),
+        MetricSpace::Tree(TreeMetric::star(&[2, 5, 3, 7]).unwrap()),
+        MetricSpace::General(GeneralMetric::weighted_cycle(&[1, 3, 2, 5, 4]).unwrap()),
+    ];
+
+    for metric in &metrics {
+        let n = metric.num_vertices();
+        for k in [1, 2, 3] {
+            let configs = vec![
+                InitialConfigPair::colocated(k, 0),
+                InitialConfigPair::colocated(k, n / 2),
+                InitialConfigPair::distinct_nested((0..k).collect(), k),
+            ];
+            for init in configs {
+                for _ in 0..25 {
+                    let len = rng.gen_range(5..=14);
+                    let seq: Vec<usize> = (0..len).map(|_| rng.gen_range(0..n)).collect();
+                    let res = check_opt_monotonicity(metric, &init, &seq);
+                    assert!(
+                        res.is_ok(),
+                        "OPT monotonicity violated on {} (k={}, mode={}): {:?}",
+                        metric.label(),
+                        k,
+                        init.mode,
+                        res
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn greedy_exact_behavior_and_tie_breaking() {
+    // Line coordinates: 0, 2, 4 -> vertex 1 is equidistant from 0 and 2.
+    let line = MetricSpace::Line(LineMetric::new(vec![0, 2, 4]).unwrap());
+    let mut greedy = GreedyAlgo::new(&[0, 2]);
+    // Request 1: both server 0 (at 0) and server 1 (at 2) have dist 2; lowest index 0 moves.
+    assert_eq!(greedy.serve(&line, 1), 2);
+    assert_eq!(greedy.servers(), vec![1, 2]);
+    // Lazy hit at 1: cost 0.
+    assert_eq!(greedy.serve(&line, 1), 0);
+    assert_eq!(greedy.servers(), vec![1, 2]);
+    // Request 0: server 0 at 1 (dist 2) vs server 1 at 2 (dist 4) -> server 0 moves.
+    assert_eq!(greedy.serve(&line, 0), 2);
+    assert_eq!(greedy.servers(), vec![0, 2]);
+}
+
+#[test]
+fn lazy_dc_rational_midpoints_and_blocking_rules() {
+    // 1. 1D line rational midpoint tie-breaking & lazy physical coverage.
+    let line = MetricSpace::Line(LineMetric::new(vec![0, 2, 4]).unwrap());
+    // Virtual servers at exact rationals 1/2 and 7/2; request at vertex 1 (coord 2).
+    // Both are at exact distance 3/2, so both arrive at 2 simultaneously; lowest index 0 wins.
+    let mut ldc_rat =
+        LazyDcAlgo::with_line_virtual(vec![0, 2], vec![Rational::new(1, 2), Rational::new(7, 2)]);
+    assert_eq!(ldc_rat.serve(&line, 1), 2); // physical server 0 moves 0 -> 1 (dist 2)
+    assert_eq!(ldc_rat.servers(), vec![1, 2]);
+    assert_eq!(
+        ldc_rat.line_virtual_positions().unwrap(),
+        &[Rational::from_integer(2), Rational::from_integer(2)]
+    );
+
+    // Co-located virtual servers at coord 2: request at vertex 2 (coord 4).
+    // Server 1 is blocked by server 0 (co-located with 0 < 1), so ONLY server 0 moves to 4.
+    // Physical server 1 is ALREADY at vertex 2 -> lazy physical cost = 0 and physical stays [1, 2]!
+    assert_eq!(ldc_rat.serve(&line, 2), 0);
+    assert_eq!(ldc_rat.servers(), vec![1, 2]);
+    assert_eq!(
+        ldc_rat.line_virtual_positions().unwrap(),
+        &[Rational::from_integer(4), Rational::from_integer(2)]
+    );
+
+    // 2. Tree branch-vertex collision test on a star: center 0, leaves 1 (w=2), 2 (w=2), 3 (w=5).
+    let star = MetricSpace::Tree(TreeMetric::star(&[2, 2, 5]).unwrap());
+    let mut ldc_star = LazyDcAlgo::new(&star, &[1, 2]).unwrap();
+    // Request at leaf 3: both virtual servers advance by 2 and collide at center 0.
+    // At center 0, server 1 becomes blocked by server 0 (0 < 1), so only server 0 continues to leaf 3.
+    assert_eq!(ldc_star.serve(&star, 3), 7); // physical server 0 moves leaf 1 -> leaf 3 (dist 2+5=7)
+    assert_eq!(ldc_star.servers(), vec![3, 2]);
+    assert_eq!(
+        ldc_star.tree_virtual_positions().unwrap(),
+        &[TreePoint::Vertex(3), TreePoint::Vertex(0)]
+    );
+
+    // 3. Exact equivalence between 1D LineMetric and isomorphic path TreeMetric.
+    let line_m = MetricSpace::Line(LineMetric::new(vec![0, 2, 5, 11, 14]).unwrap());
+    let path_m = MetricSpace::Tree(TreeMetric::path(&[2, 3, 6, 3]).unwrap());
+    let mut rng = StdRng::seed_from_u64(99);
+    for init in [vec![0, 0, 0], vec![0, 2, 4], vec![1, 1, 3]] {
+        let mut a_line = LazyDcAlgo::new(&line_m, &init).unwrap();
+        let mut a_tree = LazyDcAlgo::new(&path_m, &init).unwrap();
+        for _ in 0..40 {
+            let req = rng.gen_range(0..5);
+            let c_line = a_line.serve(&line_m, req);
+            let c_tree = a_tree.serve(&path_m, req);
+            assert_eq!(c_line, c_tree);
+            assert_eq!(a_line.servers(), a_tree.servers());
+        }
+    }
+}
+
+#[test]
+fn balance_alpha_hand_checked_costs() {
+    // Line coords: 0, 1, 5. Servers start at [0, 1] (coords 0 and 1).
+    let line = MetricSpace::Line(LineMetric::new(vec![0, 1, 5]).unwrap());
+
+    // Request 2 (coord 5):
+    //   s0: c=0, d=5; s1: c=0, d=4 -> both alpha=1 and alpha=2 pick server 1 (cost 4, c=[0, 4], pos=[0, 2]).
+    // Next request 1 (coord 1):
+    //   s0 at 0: d=1; s1 at 2 (coord 5): d=4
+    //   alpha=1: s0 -> 0 + 1 = 1, s1 -> 4 + 4 = 8 => s0 moves (cost 1, c=[1, 4], pos=[1, 2]).
+    // Now test a case where alpha=1 and alpha=2 diverge:
+    // Start at [0, 1] on line [0, 3, 5] after s1 already has cumulative cost 4? Let's build from scratch:
+    // Line [0, 2, 5, 6]: start [0, 1] (coords 0, 2).
+    // Req 2 (coord 5): s0 d=5, s1 d=3 -> s1 moves to 2 (c=[0, 3], pos=[0, 2]).
+    // Req 3 (coord 6):
+    //   s0 at 0: c=0, d=6 -> score(alpha=1) = 6, score(alpha=2) = 12
+    //   s1 at 2 (coord 5): c=3, d=1 -> score(alpha=1) = 4, score(alpha=2) = 5 -> both pick s1 (c=[0, 4], pos=[0, 3]).
+    // Req 2 (coord 5):
+    //   s0 at 0: c=0, d=5 -> score(alpha=1) = 5, score(alpha=2) = 10
+    //   s1 at 3 (coord 6): c=4, d=1 -> score(alpha=1) = 5 (tie! lowest index 0 wins!), score(alpha=2) = 6 (s1 wins!)
+    let line2 = MetricSpace::Line(LineMetric::new(vec![0, 2, 5, 6]).unwrap());
+    let mut b1 = BalanceAlgo::new(&[0, 1], Rational::from_integer(1));
+    let mut b2 = BalanceAlgo::new(&[0, 1], Rational::from_integer(2));
+
+    assert_eq!(b1.serve(&line2, 2), 3);
+    assert_eq!(b2.serve(&line2, 2), 3);
+    assert_eq!(b1.serve(&line2, 3), 1);
+    assert_eq!(b2.serve(&line2, 3), 1);
+
+    // Divergence on request 2:
+    assert_eq!(b1.serve(&line2, 2), 5); // alpha=1 tie (5 == 5) broken to server 0!
+    assert_eq!(b1.servers(), vec![2, 3]);
+    assert_eq!(b1.cumulative_costs(), &[5, 4]);
+
+    assert_eq!(b2.serve(&line2, 2), 1); // alpha=2 picks server 1 (6 < 10)!
+    assert_eq!(b2.servers(), vec![0, 2]);
+    assert_eq!(b2.cumulative_costs(), &[0, 5]);
+
+    // Sanity check on first line as well.
+    let mut b_simple = BalanceAlgo::new(&[0, 1], Rational::from_integer(1));
+    assert_eq!(b_simple.serve(&line, 2), 4);
+    assert_eq!(b_simple.serve(&line, 2), 0); // lazy hit
+}
+
+#[test]
+fn wfa_matches_naive_matching_definition() {
+    let metric = MetricSpace::General(GeneralMetric::weighted_cycle(&[2, 5, 3, 4]).unwrap());
+    let initial = vec![0, 2];
+    let mut wfa = WfaAlgo::new(&metric, &initial);
+
+    // Naive O(|C|^2) work function table for cross-verification.
+    let states = enumerate_multisets(metric.num_vertices(), initial.len());
+    let mut naive_wf: Vec<Distance> = states
+        .iter()
+        .map(|st| min_cost_matching(&metric, &initial, st))
+        .collect();
+
+    let seq = [1, 3, 0, 2, 1, 0, 3, 2];
+    for &req in &seq {
+        wfa.serve(&metric, req);
+
+        // Naive update: w_t(X) = min_{Y: req in Y} (w_{t-1}(Y) + matching(Y, X)).
+        let mut next_naive = vec![Distance::MAX; states.len()];
+        for (xi, x) in states.iter().enumerate() {
+            for (yi, y) in states.iter().enumerate() {
+                if y.binary_search(&req).is_ok() {
+                    let cand = naive_wf[yi] + min_cost_matching(&metric, y, x);
+                    if cand < next_naive[xi] {
+                        next_naive[xi] = cand;
+                    }
+                }
+            }
+        }
+        naive_wf = next_naive;
+
+        for (st, &expected_w) in states.iter().zip(naive_wf.iter()) {
+            assert_eq!(
+                wfa.work_value(st),
+                expected_w,
+                "WFA mismatch on state {st:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn harmonic_exact_bigrational_expected_costs() {
+    // Line coords: 0, 1, 3. Initial servers at [0, 2] (coords 0 and 3).
+    // Request 1 (coord 1): d(0, 1) = 1, d(2, 1) = 2.
+    //   weights: w0 = 1/1, w1 = 1/2, sum = 3/2.
+    //   p(move s0) = (1) / (3/2) = 2/3 -> state [1, 2], step cost 1.
+    //   p(move s1) = (1/2) / (3/2) = 1/3 -> state [0, 1], step cost 2.
+    //   E[step_cost_1] = (2/3)*1 + (1/3)*2 = 4/3.
+    // Request 0 (coord 0):
+    //   From [0, 1] (prob 1/3): hit! cost 0 -> [0, 1].
+    //   From [1, 2] (prob 2/3): d(1, 0)=1, d(2, 0)=3 -> w_sum = 1 + 1/3 = 4/3.
+    //     cond E[cost] = 2 / (4/3) = 3/2.
+    //     contribution to E[step_cost_2] = (2/3) * (3/2) = 1.
+    //     p(move 1->0) = (2/3)*(3/4) = 1/2 -> [0, 2].
+    //     p(move 2->0) = (2/3)*(1/4) = 1/6 -> [0, 1].
+    //   Final distribution: [0, 1] with prob 1/3 + 1/6 = 1/2; [0, 2] with prob 1/2.
+    let line = MetricSpace::Line(LineMetric::new(vec![0, 1, 3]).unwrap());
+    let mut harmonic = HarmonicAlgo::new(&[0, 2]);
+
+    let c1 = harmonic.serve(&line, 1);
+    assert_eq!(c1, BigRational::new(4.into(), 3.into()));
+
+    let c2 = harmonic.serve(&line, 0);
+    assert_eq!(c2, BigRational::one());
+
+    let dist = harmonic.distribution();
+    assert_eq!(
+        dist.get(&vec![0, 1]),
+        Some(&BigRational::new(1.into(), 2.into()))
+    );
+    assert_eq!(
+        dist.get(&vec![0, 2]),
+        Some(&BigRational::new(1.into(), 2.into()))
+    );
+    let total_prob: BigRational = dist.values().cloned().sum();
+    assert_eq!(total_prob, BigRational::one());
+
+    // Exact Tier 1 BFS for Harmonic executes cleanly.
+    let init = InitialConfigPair::colocated(1, 0);
+    let cfg = ExactSearchConfig {
+        max_len: 4,
+        stop_at_first_anomaly_len: true,
+        ..Default::default()
+    };
+    let out = exact_bfs_search(AlgorithmKind::Harmonic, &line, &init, &cfg).unwrap();
+    assert!(out.states_evaluated > 0);
+}
+
+#[test]
+fn post_discovery_minimization_tagging_and_cycles() {
+    // 1. Minimization drops redundant requests and unused vertices.
+    // Uniform metric with 6 vertices, but classic Belady anomaly only uses {0..4}, plus padded no-ops.
+    let metric = MetricSpace::Uniform(UniformMetric::new(6).unwrap());
+    let init = InitialConfigPair::colocated(3, 0);
+    let padded_seq = vec![0, 1, 1, 2, 3, 4, 1, 2, 0, 1, 2, 3, 4, 0, 0];
+    let hit = evaluate_hit(AlgorithmKind::Fifo, metric, init, padded_seq).unwrap();
+    assert!(hit.eval.is_anomaly());
+
+    let minimized = minimize_witness(&hit).unwrap();
+    assert!(minimized.eval.is_anomaly());
+    assert!(minimized.sequence.len() < hit.sequence.len());
+    assert_eq!(minimized.metric.num_vertices(), 5);
+
+    // FIFO Belady anomaly does not rely on metric distance ties -> Strict.
+    let tag = tag_tie_breaking(&minimized, 42, 8).unwrap();
+    assert_eq!(tag, TieBreakTag::Strict);
+
+    // Finalize witness produces canonical fields.
+    let witness = finalize_witness("fifo_test_001".to_string(), &hit, 42).unwrap();
+    assert_eq!(witness.algorithm, "fifo");
+    assert_eq!(witness.tie_break_tag, TieBreakTag::Strict);
+    assert_eq!(witness.trace.len(), witness.sequence.len());
+
+    // 2. Hand-constructed Greedy tie-dependent cyclic anomaly on 1D line [0, 2, 3, 4, 6]:
+    // k=2 starts at [0, 4], k+1=3 starts at [0, 4, 2].
+    // Sequence [1, 3, 4] breaks S_k subset S_{k+1} via index-order tie-break at step 2 (cost 4 -> 5),
+    // and repeating [3, 4] forms an infinite positive-delta cycle where k=2 pays 0 while k=3 pays +2/step!
+    let line = MetricSpace::Line(LineMetric::new(vec![0, 2, 3, 4, 6]).unwrap());
+    let g_init = InitialConfigPair::distinct_nested(vec![0, 4], 2);
+    let g_hit = evaluate_hit(AlgorithmKind::Greedy, line, g_init, vec![1, 3, 4, 3, 4]).unwrap();
+    assert!(g_hit.eval.is_anomaly());
+    assert_eq!(
+        g_hit.eval.cost_k,
+        BigRational::from_integer(BigInt::from(4))
+    );
+    assert_eq!(
+        g_hit.eval.cost_k1,
+        BigRational::from_integer(BigInt::from(9))
+    );
+    assert_eq!(
+        tag_tie_breaking(&g_hit, 42, 8).unwrap(),
+        TieBreakTag::TieDependent
+    );
+    assert!(detect_cycle(&g_hit).unwrap());
+
+    let g_min = minimize_witness(&g_hit).unwrap();
+    assert!(g_min.eval.is_anomaly());
+    assert_eq!(g_min.sequence.len(), 3); // Minimal witness is [1, 3, 4]
+}
+
+#[test]
+fn tier2_heuristic_search_reproducible_and_discovers_anomaly() {
+    let cfg = HeuristicSearchConfig {
+        restarts: 12,
+        random_samples_per_restart: 50,
+        sa_iterations: 200,
+        min_len: 4,
+        max_len: 16,
+        max_weight: 15,
+        seed: 2026,
+        top_near_misses: 5,
+    };
+
+    let out1 = heuristic_search(
+        AlgorithmKind::Balance,
+        MetricFamily::Line,
+        5,
+        2,
+        InitMode::Colocated,
+        &cfg,
+    )
+    .unwrap();
+    let out2 = heuristic_search(
+        AlgorithmKind::Balance,
+        MetricFamily::Line,
+        5,
+        2,
+        InitMode::Colocated,
+        &cfg,
+    )
+    .unwrap();
+
+    // Bit-for-bit reproducibility across runs with the same seed.
+    assert_eq!(out1.states_evaluated, out2.states_evaluated);
+    assert_eq!(
+        out1.best_anomaly.as_ref().map(|h| &h.sequence),
+        out2.best_anomaly.as_ref().map(|h| &h.sequence)
+    );
+    let hit = out1
+        .best_anomaly
+        .expect("Tier 2 heuristic search should discover a Balance anomaly on 1D lines");
+    assert!(hit.eval.is_anomaly());
+}
+
+#[test]
+fn reporting_json_markdown_and_svg_outputs() {
+    use k_server_anomalies::report::json::{load_witnesses, write_witness};
+    use k_server_anomalies::report::markdown::{render_ascii_trace, render_summary_markdown};
+    use k_server_anomalies::report::svg::render_trajectory_svg;
+
+    let metric = MetricSpace::Uniform(UniformMetric::new(5).unwrap());
+    let init = InitialConfigPair::colocated(3, 0);
+    let hit = evaluate_hit(
+        AlgorithmKind::Fifo,
+        metric,
+        init,
+        vec![1, 2, 3, 4, 1, 2, 0, 1, 2, 3, 4, 0],
+    )
+    .unwrap();
+    let witness = finalize_witness("fifo_uniform_k3_001".to_string(), &hit, 42).unwrap();
+
+    // JSON write & reload roundtrip in /tmp
+    let tmp_dir = std::env::temp_dir().join("kserver_anom_report_test");
+    let _ = std::fs::remove_dir_all(&tmp_dir);
+    let written_path = write_witness(&tmp_dir, &witness).unwrap();
+    assert!(written_path.exists());
+    let loaded = load_witnesses(&tmp_dir).unwrap();
+    assert_eq!(loaded, vec![witness.clone()]);
+    let _ = std::fs::remove_dir_all(&tmp_dir);
+
+    // ASCII trace & Markdown summary
+    let ascii = render_ascii_trace(&witness);
+    assert!(ascii.contains("Delta"));
+    assert!(ascii.contains("0/1"));
+    let md = render_summary_markdown(std::slice::from_ref(&witness), &[]);
+    assert!(md.contains("fifo_uniform_k3_001"));
+    assert!(md.contains("trajectories/fifo_uniform_k3_001.svg"));
+
+    // SVG plot
+    let svg = render_trajectory_svg(&witness);
+    assert!(svg.starts_with("<svg "));
+    assert!(svg.contains("</svg>"));
+    assert!(svg.contains("fifo_uniform_k3_001"));
+}

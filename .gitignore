@@ -1,0 +1,35 @@
+# Rust / Cargo build artifacts
+/target/
+**/*.rs.bk
+*.pdb
+
+# Generated simulation outputs (reproducible via `explore` + `report` in ~10s)
+/witnesses/
+/reports/
+
+# Note: Cargo.lock is intentionally NOT ignored so builds remain bit-for-bit reproducible.
+
+# Temporary / scratch outputs & logs
+*.tmp
+*.temp
+*.log
+*.swp
+*.swo
+*~
+
+# Local environment / container overrides
+.env
+.env.*
+!.env.example
+
+# Editor / IDE files
+.vscode/
+.idea/
+*.iml
+.zed/
+.helix/
+
+# OS metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
