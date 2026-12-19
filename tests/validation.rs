@@ -582,9 +582,96 @@ fn reporting_json_markdown_and_svg_outputs() {
     assert!(md.contains("fifo_uniform_k3_001"));
     assert!(md.contains("trajectories/fifo_uniform_k3_001.svg"));
 
-    // SVG plot
+    // SVG algorithm-trace diagram (FIFO on Uniform K_5)
     let svg = render_trajectory_svg(&witness);
     assert!(svg.starts_with("<svg "));
     assert!(svg.contains("</svg>"));
     assert!(svg.contains("fifo_uniform_k3_001"));
+    assert!(svg.contains("K_5 (d=1)"));
+    assert!(svg.contains("Queue (old-&gt;new):"));
+    assert!(svg.contains("ANOMALY ORIGIN"));
+    assert!(svg.contains("Cumulative Cost Progression"));
+}
+
+#[test]
+fn svg_algorithm_trace_covers_all_metrics_and_algo_states() {
+    use k_server_anomalies::report::svg::render_trajectory_svg_checked;
+
+    // 1. Lazy DC on 1D Line: verifies proportional coordinates, virtual diamonds, and anomaly origin.
+    let line = MetricSpace::Line(LineMetric::new(vec![0, 11, 13, 27]).unwrap());
+    let ldc_init = InitialConfigPair::colocated(1, 3);
+    let ldc_hit = evaluate_hit(AlgorithmKind::LazyDc, line, ldc_init, vec![0, 2, 1, 2]).unwrap();
+    let ldc_w = finalize_witness("lazy_dc_line_test".to_string(), &ldc_hit, 42).unwrap();
+    let ldc_svg = render_trajectory_svg_checked(&ldc_w).unwrap();
+    assert!(ldc_svg.contains("1D Line coordinates: [0, 11, 13, 27]"));
+    assert!(ldc_svg.contains("virtual v_i"));
+    assert!(ldc_svg.contains("V:["));
+    assert!(ldc_svg.contains("ANOMALY ORIGIN"));
+
+    // 2. Lazy DC on Weighted Star Tree: verifies tree edge weights and virtual positions.
+    let star = MetricSpace::Tree(TreeMetric::star(&[3, 16, 21]).unwrap());
+    let star_init = InitialConfigPair::colocated(2, 3);
+    let star_hit =
+        evaluate_hit(AlgorithmKind::LazyDc, star, star_init, vec![1, 2, 1, 3, 0]).unwrap();
+    let star_w = finalize_witness("lazy_dc_tree_test".to_string(), &star_hit, 42).unwrap();
+    let star_svg = render_trajectory_svg_checked(&star_w).unwrap();
+    assert!(star_svg.contains("Tree edges:"));
+    assert!(star_svg.contains("w=21"));
+    assert!(star_svg.contains("ANOMALY ORIGIN"));
+
+    // 3. Balance on General Finite Metric: verifies exact distance matrix and cumulative cost scores.
+    let gen_metric = MetricSpace::General(
+        GeneralMetric::from_matrix(vec![vec![0, 22, 1], vec![22, 0, 22], vec![1, 22, 0]]).unwrap(),
+    );
+    let bal_init = InitialConfigPair::colocated(1, 1);
+    let bal_hit = evaluate_hit(AlgorithmKind::Balance, gen_metric, bal_init, vec![2, 0]).unwrap();
+    let bal_w = finalize_witness("balance_general_test".to_string(), &bal_hit, 42).unwrap();
+    let bal_svg = render_trajectory_svg_checked(&bal_w).unwrap();
+    assert!(bal_svg.contains("Exact distances d(u,v):"));
+    assert!(bal_svg.contains("c+1d:"));
+    assert!(bal_svg.contains("ANOMALY ORIGIN"));
+
+    // 4. Greedy on a branching tree with positive-Delta cycle: verifies tree layout, tie-break, and cycle badges.
+    let g_tree = MetricSpace::Tree(
+        TreeMetric::new(5, vec![(0, 1, 11), (1, 2, 11), (1, 3, 8), (3, 4, 19)]).unwrap(),
+    );
+    let g_init = InitialConfigPair::colocated(2, 3);
+    let g_hit = evaluate_hit(
+        AlgorithmKind::Greedy,
+        g_tree,
+        g_init,
+        vec![0, 2, 4, 0, 3, 0, 3, 0],
+    )
+    .unwrap();
+    let g_w = finalize_witness("greedy_cycle_test".to_string(), &g_hit, 42).unwrap();
+    let g_svg = render_trajectory_svg_checked(&g_w).unwrap();
+    assert!(g_svg.contains("d(s,req):"));
+    assert!(g_svg.contains("CYCLE"));
+    assert!(g_svg.contains("ANOMALY ORIGIN"));
+
+    // 5. WFA on 1D Line: verifies work-function candidate score annotations.
+    let wfa_line = MetricSpace::Line(LineMetric::new(vec![0, 1, 4]).unwrap());
+    let wfa_init = InitialConfigPair::colocated(1, 2);
+    let wfa_hit = evaluate_hit(
+        AlgorithmKind::Wfa,
+        wfa_line,
+        wfa_init,
+        vec![0, 1, 0, 1, 0, 1, 0, 1],
+    )
+    .unwrap();
+    let wfa_w = finalize_witness("wfa_line_test".to_string(), &wfa_hit, 42).unwrap();
+    let wfa_svg = render_trajectory_svg_checked(&wfa_w).unwrap();
+    assert!(wfa_svg.contains("w+d:"));
+    assert!(wfa_svg.contains("ANOMALY ORIGIN"));
+
+    // 6. Harmonic on 1D Line: verifies exact probability distribution and marginal occupancy badges.
+    let h_line = MetricSpace::Line(LineMetric::new(vec![0, 11, 29]).unwrap());
+    let h_init = InitialConfigPair::colocated(1, 2);
+    let h_hit = evaluate_hit(AlgorithmKind::Harmonic, h_line, h_init, vec![1, 0]).unwrap();
+    let h_w = finalize_witness("harmonic_line_test".to_string(), &h_hit, 42).unwrap();
+    let h_svg = render_trajectory_svg_checked(&h_w).unwrap();
+    assert!(h_svg.contains("P: "));
+    assert!(h_svg.contains("29/40"));
+    assert!(h_svg.contains("E="));
+    assert!(h_svg.contains("ANOMALY ORIGIN"));
 }

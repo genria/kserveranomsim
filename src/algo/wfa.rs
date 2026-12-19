@@ -129,6 +129,19 @@ impl WfaAlgo {
             .zip(self.wf.iter().copied())
     }
 
+    /// Returns the candidate move scores `w_{t-1}(S - s_i + req) + d(s_i, req)` for each server `i`.
+    pub fn candidate_scores(&self, metric: &MetricSpace, req: VertexId) -> Vec<Distance> {
+        let mut cur_sorted = self.positions.clone();
+        cur_sorted.sort_unstable();
+        self.positions
+            .iter()
+            .map(|&s_i| {
+                let target_idx = self.table.replace_idx(&cur_sorted, s_i, req);
+                self.wf[target_idx] + metric.dist(s_i, req)
+            })
+            .collect()
+    }
+
     /// Updates `self.wf` from $w_{t-1}$ to $w_t$ upon observing request `req`.
     fn update_work_function(&mut self, metric: &MetricSpace, req: VertexId) {
         let num_states = self.table.states.len();

@@ -29,6 +29,11 @@ impl BalanceAlgo {
     pub fn cumulative_costs(&self) -> &[Distance] {
         &self.cum_costs
     }
+
+    /// Returns the exact rational scaling parameter $\alpha$.
+    pub fn alpha(&self) -> Rational {
+        self.alpha
+    }
 }
 
 impl KServerAlgo for BalanceAlgo {

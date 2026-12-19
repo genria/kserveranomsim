@@ -3,6 +3,7 @@
 pub mod json;
 pub mod markdown;
 pub mod svg;
+pub mod trace;
 
 use std::collections::HashMap;
 

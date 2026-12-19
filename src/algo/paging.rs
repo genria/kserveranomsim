@@ -93,6 +93,13 @@ impl PagingState {
             .collect();
         AlgoStateKey::Paging(entries)
     }
+
+    /// Returns `(slot_idx, vertex, occupied, timestamp)` for every cache slot.
+    fn slot_states(&self) -> Vec<(usize, VertexId, bool, u64)> {
+        (0..self.positions.len())
+            .map(|i| (i, self.positions[i], self.occupied[i], self.timestamps[i]))
+            .collect()
+    }
 }
 
 /// First-In, First-Out (FIFO) paging algorithm.
@@ -107,6 +114,11 @@ impl FifoAlgo {
         Self {
             state: PagingState::new(initial, mode),
         }
+    }
+
+    /// Returns `(slot_idx, vertex, occupied, timestamp)` for every cache slot.
+    pub fn slot_states(&self) -> Vec<(usize, VertexId, bool, u64)> {
+        self.state.slot_states()
     }
 }
 
@@ -140,6 +152,11 @@ impl LruAlgo {
         Self {
             state: PagingState::new(initial, mode),
         }
+    }
+
+    /// Returns `(slot_idx, vertex, occupied, timestamp)` for every cache slot.
+    pub fn slot_states(&self) -> Vec<(usize, VertexId, bool, u64)> {
+        self.state.slot_states()
     }
 }
 

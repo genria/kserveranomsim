@@ -23,7 +23,7 @@ use k_server_anomalies::report::json::{
     NearMissRecord, load_near_misses, load_witnesses, write_near_misses, write_witness,
 };
 use k_server_anomalies::report::markdown::render_summary_markdown;
-use k_server_anomalies::report::svg::render_trajectory_svg;
+use k_server_anomalies::report::svg::render_trajectory_svg_checked;
 use k_server_anomalies::report::{finalize_witness, format_eval_brief};
 use k_server_anomalies::search::exact::{ExactSearchConfig, exact_bfs_search, insert_near_miss};
 use k_server_anomalies::search::heuristic::{
@@ -593,7 +593,7 @@ fn run_report(witness_dir: &Path, report_dir: &Path) -> Result<(), String> {
         .map_err(|e| format!("failed to create '{}': {e}", traj_dir.display()))?;
 
     for w in &witnesses {
-        let svg = render_trajectory_svg(w);
+        let svg = render_trajectory_svg_checked(w)?;
         let svg_path = traj_dir.join(format!("{}.svg", w.id));
         fs::write(&svg_path, svg)
             .map_err(|e| format!("failed to write '{}': {e}", svg_path.display()))?;
