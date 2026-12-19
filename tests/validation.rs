@@ -675,3 +675,70 @@ fn svg_algorithm_trace_covers_all_metrics_and_algo_states() {
     assert!(h_svg.contains("E="));
     assert!(h_svg.contains("ANOMALY ORIGIN"));
 }
+
+#[test]
+fn algorithmic_phase_b_generalizer_maximizes_ratios_and_discovers_cycles() {
+    use k_server_anomalies::generalize::{
+        PhaseBConfig, discover_best_cycle, extend_hit_with_cycle, extend_horizon_greedy,
+        optimize_witness_ratio, run_phase_b_generalizer,
+    };
+    use k_server_anomalies::report::svg::render_trajectory_svg_checked;
+
+    let cfg = PhaseBConfig {
+        seed: 42,
+        max_weight: 100,
+        sa_iterations: 120,
+        max_sa_len: 20,
+        max_cycle_states: 800,
+        cycle_reps: 3,
+        max_extended_len: 36,
+    };
+
+    // 1. Seed from a small Phase A FIFO Belady witness -> algorithmically discovers the optimal
+    //    ratio-2 repeating cycle (10 faults vs 5 faults per 10 requests) without hardcoding!
+    let u5 = MetricSpace::Uniform(UniformMetric::new(5).unwrap());
+    let fifo_init = InitialConfigPair::distinct_nested(vec![0, 1, 2], 3);
+    let fifo_seed = evaluate_hit(
+        AlgorithmKind::Fifo,
+        u5,
+        fifo_init,
+        vec![4, 0, 3, 2, 1, 2, 3, 4, 0, 1],
+    )
+    .unwrap();
+    let fifo_cyc = discover_best_cycle(&fifo_seed, cfg.max_cycle_states)
+        .unwrap()
+        .expect("BFS + Bellman-Ford must automatically discover FIFO ratio-2 cycle");
+    assert_eq!(fifo_cyc.cycle_cost_k1, 2 * fifo_cyc.cycle_cost_k);
+    let fifo_ext = extend_hit_with_cycle(&fifo_seed, &fifo_cyc, 3, 40).unwrap();
+    assert!(fifo_ext.eval.cmp_ratio(&fifo_seed.eval) == std::cmp::Ordering::Greater);
+
+    // 2. Seed from a small-weight Balance anomaly -> weight amplification automatically increases rho!
+    let bal_line = MetricSpace::Line(LineMetric::new(vec![0, 1, 5]).unwrap());
+    let bal_init = InitialConfigPair::colocated(1, 2);
+    let bal_seed = evaluate_hit(AlgorithmKind::Balance, bal_line, bal_init, vec![0, 1]).unwrap();
+    let bal_opt = optimize_witness_ratio(&bal_seed, &cfg, 42).unwrap();
+    assert!(bal_opt.eval.cmp_ratio(&bal_seed.eval) == std::cmp::Ordering::Greater);
+
+    // 3. Seed from a small-weight Harmonic anomaly -> greedy horizon extension increases delta!
+    let har_line = MetricSpace::Line(LineMetric::new(vec![0, 1, 10]).unwrap());
+    let har_init = InitialConfigPair::distinct_nested(vec![1], 2);
+    let har_seed = evaluate_hit(AlgorithmKind::Harmonic, har_line, har_init, vec![0]).unwrap();
+    let har_ext = extend_horizon_greedy(&har_seed, 10).unwrap();
+    assert!(har_ext.sequence.len() > har_seed.sequence.len());
+    assert!(har_ext.eval.additive_diff > har_seed.eval.additive_diff);
+
+    // 4. End-to-end pipeline from Phase A Witness structs -> Phase B Witnesses + valid SVGs.
+    let phase_a = vec![
+        finalize_witness("seed_fifo".to_string(), &fifo_seed, 42).unwrap(),
+        finalize_witness("seed_bal".to_string(), &bal_seed, 42).unwrap(),
+        finalize_witness("seed_har".to_string(), &har_seed, 42).unwrap(),
+    ];
+    let phase_b = run_phase_b_generalizer(&phase_a, &cfg).unwrap();
+    assert!(phase_b.len() >= 5);
+    for w in &phase_b {
+        let svg = render_trajectory_svg_checked(w)
+            .unwrap_or_else(|e| panic!("SVG replay failed for {}: {e}", w.id));
+        assert!(svg.starts_with("<svg "));
+        assert!(svg.contains("ANOMALY ORIGIN"));
+    }
+}

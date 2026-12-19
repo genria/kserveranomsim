@@ -78,19 +78,23 @@ impl PagingState {
         metric.dist(old, req)
     }
 
-    /// Canonicalizes timestamps to their dense rank order (`0..num_occupied`) so that
-    /// functionally identical paging states share the exact same state key.
+    /// Canonicalizes the cache into queue order (oldest -> newest occupied pages, followed by
+    /// any remaining empty slots). Since timestamps are strictly increasing on every insertion or
+    /// LRU refresh, eviction behavior depends solely on queue order, collapsing $k!$ equivalent
+    /// slot permutations.
     fn canonical_state(&self) -> AlgoStateKey {
         let k = self.positions.len();
         let mut occupied_indices: Vec<usize> = (0..k).filter(|&i| self.occupied[i]).collect();
         occupied_indices.sort_by_key(|&i| (self.timestamps[i], i));
-        let mut ranks = vec![0usize; k];
+        let mut entries = Vec::with_capacity(k);
         for (rank, &slot) in occupied_indices.iter().enumerate() {
-            ranks[slot] = rank;
+            entries.push((self.positions[slot], true, rank));
         }
-        let entries = (0..k)
-            .map(|i| (self.positions[i], self.occupied[i], ranks[i]))
-            .collect();
+        for i in 0..k {
+            if !self.occupied[i] {
+                entries.push((self.positions[i], false, 0));
+            }
+        }
         AlgoStateKey::Paging(entries)
     }
 

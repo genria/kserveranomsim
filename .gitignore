@@ -4,8 +4,8 @@
 *.pdb
 
 # Generated simulation outputs (reproducible via `explore` + `report` in ~10s)
-/witnesses/
-/reports/
+/witnesses*/
+/reports*/
 
 # Note: Cargo.lock is intentionally NOT ignored so builds remain bit-for-bit reproducible.
 

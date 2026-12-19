@@ -4,6 +4,7 @@
 #![forbid(unsafe_code)]
 
 pub mod algo;
+pub mod generalize;
 pub mod metric;
 pub mod report;
 pub mod search;

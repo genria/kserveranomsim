@@ -16,6 +16,7 @@ use rand::{Rng, SeedableRng};
 use k_server_anomalies::algo::{
     AlgorithmKind, InitMode, InitialConfigPair, check_opt_monotonicity, evaluate_sequence,
 };
+use k_server_anomalies::generalize::{PhaseBConfig, run_phase_b_generalizer};
 use k_server_anomalies::metric::{
     Distance, GeneralMetric, LineMetric, Metric, MetricSpace, TreeMetric, UniformMetric,
 };
@@ -77,6 +78,34 @@ enum Commands {
 
         /// Directory for output Markdown summary and SVG trajectory plots.
         #[arg(long, default_value = "reports")]
+        report_dir: PathBuf,
+    },
+
+    /// Run the algorithmic Phase B generalizer on Phase A witnesses to maximize cost ratios,
+    /// discover and extend positive-delta cycles / horizons, and render SVG trajectories.
+    Generalize {
+        /// Input directory containing Phase A JSON witness files.
+        #[arg(long, default_value = "witnesses")]
+        input_witness_dir: PathBuf,
+
+        /// Deterministic RNG seed for optimization and tie-break perturbation tagging.
+        #[arg(long, default_value_t = 42)]
+        seed: u64,
+
+        /// Maximum integer edge weight / gap allowed during ratio maximization.
+        #[arg(long, default_value_t = 200)]
+        max_weight: Distance,
+
+        /// Target number of cycle repetitions when extending discovered cycles.
+        #[arg(long, default_value_t = 3)]
+        cycle_reps: usize,
+
+        /// Output directory for Phase B generalized JSON witness files.
+        #[arg(long, default_value = "witnesses_generalized")]
+        witness_dir: PathBuf,
+
+        /// Output directory for Phase B Markdown summary and SVG trajectory plots.
+        #[arg(long, default_value = "reports_generalized")]
         report_dir: PathBuf,
     },
 }
@@ -155,6 +184,21 @@ fn main() -> ExitCode {
             witness_dir,
             report_dir,
         } => run_report(&witness_dir, &report_dir),
+        Commands::Generalize {
+            input_witness_dir,
+            seed,
+            max_weight,
+            cycle_reps,
+            witness_dir,
+            report_dir,
+        } => run_generalize(
+            &input_witness_dir,
+            seed,
+            max_weight,
+            cycle_reps,
+            &witness_dir,
+            &report_dir,
+        ),
     };
 
     match result {
@@ -611,4 +655,70 @@ fn run_report(witness_dir: &Path, report_dir: &Path) -> Result<(), String> {
         traj_dir.display()
     );
     Ok(())
+}
+
+fn run_generalize(
+    input_witness_dir: &Path,
+    seed: u64,
+    max_weight: Distance,
+    cycle_reps: usize,
+    witness_dir: &Path,
+    report_dir: &Path,
+) -> Result<(), String> {
+    let phase_a = load_witnesses(input_witness_dir)?;
+    println!(
+        "Loaded {} Phase A witnesses from '{}' — running algorithmic Phase B generalizer (seed={seed}, max_weight={max_weight})...",
+        phase_a.len(),
+        input_witness_dir.display()
+    );
+    let cfg = PhaseBConfig {
+        seed,
+        max_weight,
+        cycle_reps,
+        ..Default::default()
+    };
+    let witnesses = run_phase_b_generalizer(&phase_a, &cfg)?;
+
+    // Clear stale JSON files in output witness_dir before writing the fresh Phase B suite.
+    if witness_dir.exists() {
+        for entry in fs::read_dir(witness_dir)
+            .map_err(|e| format!("failed to read '{}': {e}", witness_dir.display()))?
+        {
+            let path = entry.map_err(|e| e.to_string())?.path();
+            if path.extension().and_then(|s| s.to_str()) == Some("json") {
+                let _ = fs::remove_file(&path);
+            }
+        }
+    }
+
+    for w in &witnesses {
+        let path = write_witness(witness_dir, w)?;
+        println!(
+            "  [PHASE-B] {} -> {} (len={}, cost {} -> {}, rho={}, delta={}, tag={:?}, cycle={})",
+            path.display(),
+            w.id,
+            w.sequence.len(),
+            w.metrics.cost_k,
+            w.metrics.cost_k1,
+            w.metrics.ratio,
+            w.metrics.additive_diff,
+            w.tie_break_tag,
+            w.cycle_detected
+        );
+    }
+
+    // Clear stale SVGs before rendering the new Phase B report.
+    let traj_dir = report_dir.join("trajectories");
+    if traj_dir.exists() {
+        for entry in fs::read_dir(&traj_dir)
+            .map_err(|e| format!("failed to read '{}': {e}", traj_dir.display()))?
+        {
+            let path = entry.map_err(|e| e.to_string())?.path();
+            if path.extension().and_then(|s| s.to_str()) == Some("svg") {
+                let _ = fs::remove_file(&path);
+            }
+        }
+    }
+
+    run_report(witness_dir, report_dir)
 }
