@@ -24,7 +24,7 @@ use k_server_anomalies::report::json::{
     NearMissRecord, load_near_misses, load_witnesses, write_near_misses, write_witness,
 };
 use k_server_anomalies::report::markdown::render_summary_markdown;
-use k_server_anomalies::report::svg::render_trajectory_svg_checked;
+use k_server_anomalies::report::svg::render_trajectory_svg_verified;
 use k_server_anomalies::report::{finalize_witness, format_eval_brief};
 use k_server_anomalies::search::exact::{ExactSearchConfig, exact_bfs_search, insert_near_miss};
 use k_server_anomalies::search::heuristic::{
@@ -636,8 +636,16 @@ fn run_report(witness_dir: &Path, report_dir: &Path) -> Result<(), String> {
     fs::create_dir_all(&traj_dir)
         .map_err(|e| format!("failed to create '{}': {e}", traj_dir.display()))?;
 
+    let mut non_anomaly_count = 0usize;
     for w in &witnesses {
-        let svg = render_trajectory_svg_checked(w)?;
+        let (svg, is_anomaly) = render_trajectory_svg_verified(w)?;
+        if !is_anomaly {
+            non_anomaly_count += 1;
+            eprintln!(
+                "warning: witness '{}' is NOT an anomaly (cost_k = {}, cost_k1 = {}, delta = {}); generated SVG is flagged NON-ANOMALY",
+                w.id, w.metrics.cost_k, w.metrics.cost_k1, w.metrics.additive_diff
+            );
+        }
         let svg_path = traj_dir.join(format!("{}.svg", w.id));
         fs::write(&svg_path, svg)
             .map_err(|e| format!("failed to write '{}': {e}", svg_path.display()))?;
@@ -648,12 +656,21 @@ fn run_report(witness_dir: &Path, report_dir: &Path) -> Result<(), String> {
     fs::write(&summary_path, md)
         .map_err(|e| format!("failed to write '{}': {e}", summary_path.display()))?;
 
-    println!(
-        "Report generated: '{}' and {} SVG trajectories in '{}'.",
-        summary_path.display(),
-        witnesses.len(),
-        traj_dir.display()
-    );
+    if non_anomaly_count > 0 {
+        println!(
+            "Report generated: '{}' and {} SVG trajectories in '{}' ({non_anomaly_count} flagged NON-ANOMALY).",
+            summary_path.display(),
+            witnesses.len(),
+            traj_dir.display()
+        );
+    } else {
+        println!(
+            "Report generated: '{}' and {} SVG trajectories in '{}'.",
+            summary_path.display(),
+            witnesses.len(),
+            traj_dir.display()
+        );
+    }
     Ok(())
 }
 

@@ -157,6 +157,8 @@ pub struct VisualTrace {
     pub in_seq_cycle: Option<(usize, usize)>,
     /// `true` if `witness.cycle_detected` is true but the cycle closes upon repeating `sigma`.
     pub block_repeat_cycle: bool,
+    /// `true` iff exact replay confirms a strict Belady-like anomaly (`cost_{k+1} > cost_k`).
+    pub is_anomaly: bool,
 }
 
 /// Deterministically replays `witness` to build a verified `VisualTrace`.
@@ -277,6 +279,7 @@ fn replay_deterministic(
     }
 
     let block_repeat_cycle = witness.cycle_detected && in_seq_cycle.is_none();
+    let is_anomaly = cum_k1 > cum_k;
 
     Ok(VisualTrace {
         algorithm,
@@ -286,6 +289,7 @@ fn replay_deterministic(
         anomaly_origin_step,
         in_seq_cycle,
         block_repeat_cycle,
+        is_anomaly,
     })
 }
 
@@ -667,6 +671,7 @@ fn replay_harmonic(
     }
 
     let block_repeat_cycle = witness.cycle_detected && in_seq_cycle.is_none();
+    let is_anomaly = cum_k1 > cum_k;
 
     Ok(VisualTrace {
         algorithm,
@@ -676,6 +681,7 @@ fn replay_harmonic(
         anomaly_origin_step,
         in_seq_cycle,
         block_repeat_cycle,
+        is_anomaly,
     })
 }
 

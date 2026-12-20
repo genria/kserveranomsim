@@ -27,6 +27,17 @@ pub fn parse_rational_str(s: &str) -> Option<BigRational> {
     Some(BigRational::new(num, den))
 }
 
+/// Returns `true` iff the serialized exact metrics of `witness` satisfy `cost_{k+1} > cost_k`.
+pub fn witness_is_anomaly(witness: &Witness) -> bool {
+    match (
+        parse_rational_str(&witness.metrics.cost_k),
+        parse_rational_str(&witness.metrics.cost_k1),
+    ) {
+        (Some(ck), Some(ck1)) => ck1 > ck,
+        _ => false,
+    }
+}
+
 fn cmp_ratio_str(a: &str, b: &str) -> std::cmp::Ordering {
     match (parse_rational_str(a), parse_rational_str(b)) {
         (None, None) => std::cmp::Ordering::Equal,
@@ -113,6 +124,9 @@ pub fn render_summary_markdown(witnesses: &[Witness], near_misses: &[NearMissRec
 
     let mut best_by_cell: BTreeMap<(&str, &str), &Witness> = BTreeMap::new();
     for w in witnesses {
+        if !witness_is_anomaly(w) {
+            continue;
+        }
         let key = (w.algorithm.as_str(), w.metric.kind.as_str());
         let replace = match best_by_cell.get(&key) {
             None => true,
@@ -173,11 +187,20 @@ pub fn render_summary_markdown(witnesses: &[Witness], near_misses: &[NearMissRec
     }
 
     // 2. Witness Table
-    let _ = writeln!(
-        md,
-        "\n## 2. Discovered Anomaly Witnesses ({})\n",
-        witnesses.len()
-    );
+    let confirmed_count = witnesses.iter().filter(|w| witness_is_anomaly(w)).count();
+    let non_anomaly_count = witnesses.len() - confirmed_count;
+    if non_anomaly_count == 0 {
+        let _ = writeln!(
+            md,
+            "\n## 2. Discovered Anomaly Witnesses ({})\n",
+            witnesses.len()
+        );
+    } else {
+        let _ = writeln!(
+            md,
+            "\n## 2. Discovered Anomaly Witnesses ({confirmed_count} confirmed, {non_anomaly_count} flagged NON-ANOMALY)\n"
+        );
+    }
     if witnesses.is_empty() {
         let _ = writeln!(md, "_No anomaly witnesses recorded yet._\n");
     } else {
@@ -190,15 +213,21 @@ pub fn render_summary_markdown(witnesses: &[Witness], near_misses: &[NearMissRec
             "| :--- | :--- | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :---: | :---: | :--- |"
         );
         for w in witnesses {
+            let is_anom = witness_is_anomaly(w);
             let tag = match w.tie_break_tag {
                 TieBreakTag::Strict => "strict",
                 TieBreakTag::TieDependent => "tie_dependent",
                 TieBreakTag::Unchecked => "unchecked",
             };
+            let tag_display = if is_anom {
+                format!("`{tag}`")
+            } else {
+                format!("`{tag}` (`non_anomaly`)")
+            };
             let cyc = if w.cycle_detected { "yes" } else { "no" };
             let _ = writeln!(
                 md,
-                "| `{}` | `{}` | {} ($n={}$) | {}→{} | `{}` | {} | {} → {} | **{}** | {} | {} | {} | `{}` | {} | {} | [SVG](trajectories/{}.svg) |",
+                "| `{}` | `{}` | {} ($n={}$) | {}→{} | `{}` | {} | {} → {} | **{}** | {} | {} | {} | {} | {} | {} | [SVG](trajectories/{}.svg) |",
                 w.id,
                 w.algorithm,
                 w.metric.kind,
@@ -213,7 +242,7 @@ pub fn render_summary_markdown(witnesses: &[Witness], near_misses: &[NearMissRec
                 w.metrics.additive_diff,
                 w.metrics.per_request_diff,
                 w.metrics.normalized_diff,
-                tag,
+                tag_display,
                 cyc,
                 w.seed,
                 w.id
@@ -225,16 +254,25 @@ pub fn render_summary_markdown(witnesses: &[Witness], near_misses: &[NearMissRec
     if !witnesses.is_empty() {
         let _ = writeln!(md, "\n## 3. Detailed Witness Traces\n");
         for w in witnesses {
+            let is_anom = witness_is_anomaly(w);
+            let status_suffix = if is_anom { "" } else { " **[NON-ANOMALY]**" };
             let _ = writeln!(
                 md,
-                "### `{}` (`{}` on {}, $k = {} \\to {}$, `{}`)\n",
+                "### `{}` (`{}` on {}, $k = {} \\to {}$, `{}`){}\n",
                 w.id,
                 w.algorithm,
                 w.metric.kind,
                 w.k,
                 w.k + 1,
-                w.init_mode
+                w.init_mode,
+                status_suffix
             );
+            if !is_anom {
+                let _ = writeln!(
+                    md,
+                    "- **Status:** `NON-ANOMALY` (`cost_k1 <= cost_k`; not a confirmed Belady-like anomaly)"
+                );
+            }
             let _ = writeln!(
                 md,
                 "- **Sequence ($|\\sigma| = {}$):** `{:?}`",

@@ -742,3 +742,46 @@ fn algorithmic_phase_b_generalizer_maximizes_ratios_and_discovers_cycles() {
         assert!(svg.contains("ANOMALY ORIGIN"));
     }
 }
+
+#[test]
+fn non_anomaly_witness_renders_and_is_flagged_in_svg_and_markdown() {
+    use k_server_anomalies::report::markdown::{render_summary_markdown, witness_is_anomaly};
+    use k_server_anomalies::report::svg::render_trajectory_svg_verified;
+    use k_server_anomalies::search::{Witness, WitnessMetrics};
+
+    // Construct a non-anomalous LRU witness on Uniform(4) (cost_k >= cost_k1).
+    let u4 = MetricSpace::Uniform(UniformMetric::new(4).unwrap());
+    let init = InitialConfigPair::distinct_nested(vec![0, 1], 2);
+    let seq = vec![3, 0, 1, 2, 3];
+    let (eval, trace) = evaluate_sequence(AlgorithmKind::Lru, &u4, &init, &seq, true).unwrap();
+    assert!(!eval.is_anomaly());
+
+    let non_anom = Witness {
+        id: "llm_lru_non_anomaly_test".to_string(),
+        algorithm: "lru".to_string(),
+        metric: u4.to_spec(),
+        k: init.k,
+        init_mode: init.mode,
+        initial_k: init.initial_k,
+        initial_k1: init.initial_k1,
+        sequence: seq,
+        metrics: WitnessMetrics::from(&eval),
+        tie_break_tag: TieBreakTag::Unchecked,
+        cycle_detected: false,
+        seed: 0,
+        trace,
+    };
+
+    assert!(!witness_is_anomaly(&non_anom));
+    let (svg, is_anom) = render_trajectory_svg_verified(&non_anom).unwrap();
+    assert!(!is_anom);
+    assert!(svg.starts_with("<svg "));
+    assert!(svg.contains("NON-ANOMALY"));
+
+    let md = render_summary_markdown(&[non_anom], &[]);
+    assert!(md.contains("0 confirmed, 1 flagged NON-ANOMALY"));
+    assert!(md.contains("`non_anomaly`"));
+    assert!(md.contains("**[NON-ANOMALY]**"));
+    // Discovery Matrix must exclude non-anomalous inputs from confirmed cells.
+    assert!(md.contains("| `lru` | None |"));
+}

@@ -14,40 +14,62 @@ See [PLAN.md](PLAN.md) for formal definitions, edge-case rules, parameter ranges
 
 ## Quick Start (Containerized — Ubuntu 26.04 + Rust 1.100.1)
 
-All builds, checks, and sweeps run inside the provided `Dockerfile` (compatible with both `docker` and `podman`; substitute `podman` for `docker` if using Podman).
+All builds, checks, and sweeps run inside the provided `Dockerfile` using `podman` (compatible with `docker` as well; substitute `docker` for `podman` if using Docker).
 
 ### 1. Build the Image
 
 ```bash
-docker build -t k-server-anomalies .
+podman build -t k-server-anomalies .
 ```
 
 ### 2. Run Static Checks & Test Suite
 
 ```bash
-docker run --rm k-server-anomalies bash -c \
+podman run --rm k-server-anomalies bash -c \
   "cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test"
 ```
 
-### 3. Reproduce Validation, Full Sweep & Reports 
+### 3. Reproduce Validation, Phase A Sweep, Deterministic Phase B & Post-Phase-B LLM Analysis
+
+All code in this repository encodes only the problem space itself (algorithms, metric spaces, exact simulation, and generic search/optimization)—nothing about specific anomalies is assumed or hardcoded. The intended workflow is:
+1. **Phase A (`explore` + `report`):** Automated exact/heuristic sweep across all algorithms and metrics $\to$ `./witnesses` and `./reports`.
+2. **Phase B (`generalize`):** Deterministic, witness-agnostic ratio maximization, cycle discovery, and sequence extension on Phase A outputs $\to$ `./witnesses_generalized` and `./reports_generalized`.
+3. **Post-Phase-B Semantic Analysis (Agentic LLM):** Run the prompt in [`prompts/phase_b_llm_analysis.md`](prompts/phase_b_llm_analysis.md) against `./witnesses_generalized/` and `./reports_generalized/` (`summary.md` + step-by-step SVG traces). The LLM constructs parameterized **input families** (formal metric/configuration/sequence rules + mathematical rationale) in `./reports_llm/ANOMALY_FAMILIES.md`, writes verified canonical sample witnesses (with sufficiently long inputs whenever added cost $\Delta$ grows with $|\sigma|$) to `./witnesses_llm/*.json`, and runs `report` to verify exact replay and render `./reports_llm/summary.md` and `./reports_llm/trajectories/*.svg`.
 
 ```bash
-mkdir -p witnesses reports
+mkdir -p witnesses reports witnesses_generalized reports_generalized witnesses_llm reports_llm
 
 # Built-in verification suite (metric axioms, FIFO Belady anomaly, LRU anomaly-free, OPT monotonicity)
-docker run --rm k-server-anomalies cargo run --release -- validate
+podman run --rm k-server-anomalies cargo run --release -- validate
 
-# Full Tier 1 + Tier 2 exploration sweep (writes JSON witnesses + Tier 3 near-misses to ./witnesses)
-docker run --rm \
+# Phase A: Full Tier 1 + Tier 2 exploration sweep (writes JSON witnesses + Tier 3 near-misses to ./witnesses)
+podman run --rm \
   -v "$(pwd)/witnesses:/app/witnesses" \
   -v "$(pwd)/reports:/app/reports" \
   k-server-anomalies cargo run --release -- explore --algo all --metric all --tier all --seed 42
 
-# Generate ./reports/summary.md (with ASCII traces) and ./reports/trajectories/*.svg
-docker run --rm \
+# Generate Phase A ./reports/summary.md (with ASCII traces) and ./reports/trajectories/*.svg
+podman run --rm \
   -v "$(pwd)/witnesses:/app/witnesses" \
   -v "$(pwd)/reports:/app/reports" \
   k-server-anomalies cargo run --release -- report
+
+# Phase B (Deterministic): Algorithmically maximize ratios & extract/extend cycles from Phase A witnesses
+podman run --rm \
+  -v "$(pwd)/witnesses:/app/witnesses:ro" \
+  -v "$(pwd)/witnesses_generalized:/app/witnesses_generalized" \
+  -v "$(pwd)/reports_generalized:/app/reports_generalized" \
+  k-server-anomalies cargo run --release -- generalize --seed 42 --max-weight 200 --cycle-reps 3
+
+# Post-Phase-B (LLM Verification & SVG Rendering): After running prompts/phase_b_llm_analysis.md
+# to populate ./witnesses_llm/*.json and ./reports_llm/ANOMALY_FAMILIES.md, verify exact replay
+# and generate ./reports_llm/summary.md + ./reports_llm/trajectories/*.svg
+podman run --rm \
+  -v "$(pwd)/witnesses_llm:/app/witnesses_llm:ro" \
+  -v "$(pwd)/reports_llm:/app/reports_llm" \
+  k-server-anomalies cargo run --release -- report \
+    --witness-dir witnesses_llm \
+    --report-dir reports_llm
 ```
 
 ## CLI Reference
@@ -62,6 +84,10 @@ docker run --rm \
 - `report [OPTIONS]`
   - `--witness-dir <PATH>` (default: `witnesses`)
   - `--report-dir <PATH>` (default: `reports`)
+- `generalize [OPTIONS]` — Deterministic Phase B engine (zero hardcoded templates): reads Phase A witnesses, maximizes exact $\rho$ via equivalence-class/threshold weight scaling and coupled scale-and-pump SA, extracts/extends maximum-ratio cycles via BFS + `i128` Bellman–Ford, and renders SVGs.
+  - `--input-witness-dir <PATH>` (default: `witnesses`)
+  - `--seed <u64>` (default: `42`), `--max-weight <i64>` (default: `200`), `--cycle-reps <usize>` (default: `3`)
+  - `--witness-dir <PATH>` (default: `witnesses_generalized`), `--report-dir <PATH>` (default: `reports_generalized`)
 
 ## Repository Layout
 
@@ -71,15 +97,18 @@ docker run --rm \
 ├── rust-toolchain.toml    # Pinned Rust 1.100.1 toolchain
 ├── Cargo.toml             # Crate manifest (Edition 2024)
 ├── PLAN.md                # Full specification, edge-case rules, and witness schema
+├── prompts/
+│   └── phase_b_llm_analysis.md # Post-Phase-B LLM prompt for input-family synthesis & SVG verification
 ├── src/
-│   ├── main.rs            # CLI entry point (validate, explore, report)
+│   ├── main.rs            # CLI entry point (validate, explore, report, generalize)
 │   ├── lib.rs             # Library root (#![forbid(unsafe_code)])
 │   ├── metric/            # Uniform, Line, Tree (exact TreePoint geometry), General
 │   ├── algo/              # FIFO, LRU, OPT, Greedy, LazyDC, Balance(alpha), WFA, Harmonic
 │   ├── search/            # Tier 1 exact BFS and Tier 2 randomized + SA search
+│   ├── generalize.rs      # Deterministic Phase B ratio maximizer & cycle extractor
 │   └── report/            # Minimization, perturbation tagging, cycle check, JSON, Markdown, SVG
 └── tests/
     └── validation.rs      # Automated axiom, baseline, algorithm, and pipeline tests
 ```
 
-Generated directories (`witnesses/` and `reports/`) are excluded from version control via `.gitignore` and can be regenerated deterministically with the commands above.
+Generated directories (`witnesses*/` and `reports*/`, including Phase A, Phase B, and LLM-synthesized outputs) are excluded from version control via `.gitignore` and can be regenerated deterministically with the commands above.

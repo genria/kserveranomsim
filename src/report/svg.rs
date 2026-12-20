@@ -57,8 +57,16 @@ pub fn render_trajectory_svg(witness: &Witness) -> String {
 
 /// Renders the SVG trace and returns `Err` if witness replay or metric reconstruction fails.
 pub fn render_trajectory_svg_checked(witness: &Witness) -> Result<String, String> {
+    let (svg, _is_anomaly) = render_trajectory_svg_verified(witness)?;
+    Ok(svg)
+}
+
+/// Renders the SVG trace and returns `(svg, is_anomaly)` where `is_anomaly` is `true` iff
+/// exact replay confirms `cost_{k+1} > cost_k` (PLAN.md §6.5).
+pub fn render_trajectory_svg_verified(witness: &Witness) -> Result<(String, bool), String> {
     let trace = replay_visual_trace(witness)?;
-    Ok(render_visual_trace_svg(witness, &trace))
+    let svg = render_visual_trace_svg(witness, &trace);
+    Ok((svg, trace.is_anomaly))
 }
 
 fn render_error_svg(witness: &Witness, err: &str) -> String {
@@ -734,6 +742,19 @@ fn draw_header(svg: &mut String, witness: &Witness, trace: &VisualTrace, header_
         witness.k,
         witness.k + 1
     );
+    if !trace.is_anomaly {
+        let badge_w = 248i64;
+        let badge_x = TOTAL_W - MARGIN_X - badge_w - 10;
+        let _ = writeln!(
+            svg,
+            r##"  <rect x="{badge_x}" y="13" width="{badge_w}" height="20" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>"##
+        );
+        let _ = writeln!(
+            svg,
+            r##"  <text x="{}" y="27" text-anchor="middle" font-family="monospace" font-size="10" font-weight="bold" fill="#991b1b">NON-ANOMALY (cost_{{k+1}} &lt;= cost_k)</text>"##,
+            badge_x + badge_w / 2
+        );
+    }
     let _ = writeln!(
         svg,
         r##"  <text x="{}" y="46" class="subtitle">Init: {} | Cost: {} -&gt; {} | Ratio rho = {} | Delta = {} | Tag: {} | Cycle: {} | Seed: {}</text>"##,
