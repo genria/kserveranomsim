@@ -20,6 +20,10 @@ Before designing any families or writing output files, inspect:
 ### A. Construct Parameterized Input Families (Rules + Rationale)
 For every `(algorithm, metric_family)` pair that exhibits a Belady-like anomaly in Phase B—covering `fifo`, `greedy`, `lazy-dc`, `balance`, `balance2`, `wfa`, and `harmonic` across their applicable metrics (`uniform`, `line`, `tree`, `general`)—abstract the concrete Phase B witnesses into clean, general **parameterized input families**.
 
+- **Explicit Unbounded-Cycle Check for Bounded-Length Pairs:** Phase B's algorithmic cycle search explores the reachable state graph of each fixed Phase A/B witness metric, so a pair whose Phase B witness only optimizes a short-sequence ratio (e.g., a 2-step overshoot) may still admit an `unbounded_cycle` on a different parameterized geometry (such as a two-cluster `[0, g, D, D+g]` line or tree). Therefore, for **every** `(algorithm, metric_family)` pair where Phase B only produced a `bounded_length_weight_scaling` witness (no `cycle_ext`), explicitly investigate whether an `unbounded_cycle` family also exists for that `(algorithm, metric_family)`:
+  - If an `unbounded_cycle` exists (even if `tie_dependent` or requiring a different metric topology such as a two-cluster line/tree), construct, instantiate with a sufficiently long sample (`witnesses_llm/<id>.json`), and verify it alongside the bounded-length family.
+  - If no unbounded cycle exists (e.g., `harmonic` absorbing into a local cluster over a finite horizon, or a proven impossibility), briefly explain why in that pair's section.
+
 For each input family, provide:
 1. **Identity & Classification:**
    - Family name, `(algorithm, metric_family)`, `init_mode` (`colocated` or `distinct_nested`), and perturbation robustness (`strict` vs. `tie_dependent`).
@@ -145,6 +149,7 @@ Fix any schema, metric-axiom, or replay-cost mismatches until `report` exits wit
 
 Before finishing, verify:
 - [ ] Every anomalous `(algorithm, metric_family)` pair present in `witnesses_generalized/` is covered by at least one generalized input family.
+- [ ] Every `(algorithm, metric_family)` pair for which Phase B only emitted a `bounded_length_weight_scaling` witness was explicitly checked for an `unbounded_cycle` construction—either adding a verified cyclic family + long sample witness or documenting why no repeating positive-$\Delta$ cycle exists.
 - [ ] Every family where $\Delta(\sigma)$ grows with $|\sigma|$ has a concrete sample with a sufficiently long input clearly demonstrating sustained $\Delta(t)$ growth in its SVG.
 - [ ] Every `witnesses_llm/*.json` passes `report` exact replay with zero errors and has a corresponding `reports_llm/trajectories/<id>.svg`.
 - [ ] Zero `NON-ANOMALY` warnings are emitted by `report` (every sample witness strictly satisfies $\text{cost}_{k+1} > \text{cost}_k$).

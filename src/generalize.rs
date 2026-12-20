@@ -887,10 +887,12 @@ pub fn extend_horizon_greedy(hit: &SearchHit, max_len: usize) -> Result<SearchHi
 /// Runs the full algorithmic Phase B pipeline over a slice of Phase A witnesses:
 /// - **Track 1 (Ratio Maximization):** For each `(algorithm, metric_family)` present in Phase A,
 ///   takes the top-ratio Phase A witness and runs `optimize_witness_ratio`.
-/// - **Track 2 (Continuous Exploitation / Extension):** For each `algorithm` present in Phase A,
-///   searches all of its Phase A witnesses (plus its Stage 1 optimized witnesses) for the
-///   highest-ratio positive-$\Delta$ cycle via `discover_best_cycle` and extends it; if no cycle
-///   exists, runs `extend_horizon_greedy` on the best ratio-maximized witness.
+/// - **Track 2 (Continuous Exploitation / Extension):** For each `(algorithm, metric_family)`
+///   present in Phase A, searches all of its Phase A witnesses (plus its Stage 1 optimized witness)
+///   for the highest-ratio positive-$\Delta$ cycle via `discover_best_cycle` and extends it; if no
+///   cycle exists for that pair, runs `extend_horizon_greedy` on its best ratio-maximized witness.
+///   Grouping per `(algorithm, metric_family)` ensures a cycle discovered in one metric family
+///   (e.g., `tree` or `general`) never shadows cycle discovery in another (e.g., `line`).
 ///
 /// Zero metrics, initial configs, or request sequences are hardcoded.
 pub fn run_phase_b_generalizer(
@@ -949,43 +951,44 @@ pub fn run_phase_b_generalizer(
         .map(|(_, _, _, w)| w.clone())
         .collect();
 
-    // --- Track 2: Algorithmic cycle discovery & continuous exploitation per algorithm ---
-    // Gather candidate hits per algorithm (all Phase A hits + Stage 1 optimized hits).
-    let mut cands_by_algo: BTreeMap<AlgorithmKind, Vec<(String, SearchHit)>> = BTreeMap::new();
+    // --- Track 2: Algorithmic cycle discovery & continuous exploitation per (algorithm, metric_family) ---
+    // Gather candidate hits per (algorithm, metric_family) (all Phase A hits + Stage 1 optimized hits)
+    // so that a cycle in one metric family (e.g. `tree`) cannot shadow another (e.g. `line`).
+    let mut cands_by_pair: BTreeMap<(AlgorithmKind, String), Vec<SearchHit>> = BTreeMap::new();
     for (_, fam, opt_hit, _) in &track1_results {
-        cands_by_algo
-            .entry(opt_hit.algorithm)
+        cands_by_pair
+            .entry((opt_hit.algorithm, fam.clone()))
             .or_default()
-            .push((fam.clone(), opt_hit.clone()));
+            .push(opt_hit.clone());
     }
     for (_, fam, hit) in &all_hits {
-        cands_by_algo
-            .entry(hit.algorithm)
+        cands_by_pair
+            .entry((hit.algorithm, fam.clone()))
             .or_default()
-            .push((fam.clone(), hit.clone()));
+            .push(hit.clone());
     }
 
-    let algo_entries: Vec<(AlgorithmKind, Vec<(String, SearchHit)>)> =
-        cands_by_algo.into_iter().collect();
+    let pair_candidates: Vec<((AlgorithmKind, String), Vec<SearchHit>)> =
+        cands_by_pair.into_iter().collect();
 
-    let track2_results: Result<Vec<Option<Witness>>, String> = algo_entries
+    let track2_results: Result<Vec<Option<Witness>>, String> = pair_candidates
         .into_par_iter()
-        .map(|(algo, candidates)| {
-            // Search all candidates for this algorithm for the highest-ratio positive-delta cycle.
-            let mut best_cycle_match: Option<(String, SearchHit, DiscoveredCycle)> = None;
-            for (fam, hit) in &candidates {
+        .map(|((algo, fam), candidates)| {
+            // Search all candidates for this (algorithm, metric_family) for the highest-ratio positive-delta cycle.
+            let mut best_cycle_match: Option<(SearchHit, DiscoveredCycle)> = None;
+            for hit in &candidates {
                 if let Some(cyc) = discover_best_cycle(hit, cfg.max_cycle_states)? {
                     let replace = match &best_cycle_match {
                         None => true,
-                        Some((_, _, prev)) => cyc.cmp_quality(prev) == std::cmp::Ordering::Greater,
+                        Some((_, prev)) => cyc.cmp_quality(prev) == std::cmp::Ordering::Greater,
                     };
                     if replace {
-                        best_cycle_match = Some((fam.clone(), hit.clone(), cyc));
+                        best_cycle_match = Some((hit.clone(), cyc));
                     }
                 }
             }
 
-            if let Some((fam, base_hit, cyc)) = best_cycle_match {
+            if let Some((base_hit, cyc)) = best_cycle_match {
                 let extended =
                     extend_hit_with_cycle(&base_hit, &cyc, cfg.cycle_reps, cfg.max_extended_len)?;
                 // Also run metric weight amplification on the extended cyclic witness to maximize
@@ -1004,7 +1007,7 @@ pub fn run_phase_b_generalizer(
             }
 
             // No finite cycle discovered -> greedy delta-horizon extension on best ratio candidate.
-            if let Some((fam, best_hit)) = candidates.into_iter().max_by(|(_, a), (_, b)| {
+            if let Some(best_hit) = candidates.into_iter().max_by(|a, b| {
                 if is_strictly_better_ratio(&a.eval, &b.eval) {
                     std::cmp::Ordering::Greater
                 } else if is_strictly_better_ratio(&b.eval, &a.eval) {

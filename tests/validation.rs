@@ -727,14 +727,34 @@ fn algorithmic_phase_b_generalizer_maximizes_ratios_and_discovers_cycles() {
     assert!(har_ext.sequence.len() > har_seed.sequence.len());
     assert!(har_ext.eval.additive_diff > har_seed.eval.additive_diff);
 
-    // 4. End-to-end pipeline from Phase A Witness structs -> Phase B Witnesses + valid SVGs.
+    // 4. End-to-end pipeline from Phase A Witness structs -> Phase B Witnesses + valid SVGs,
+    //    including two metric families for the same algorithm (`harmonic` on `line` and `tree`)
+    //    to verify Track 2 runs independently per (algorithm, metric_family) without shadowing.
+    let har_tree = MetricSpace::Tree(TreeMetric::new(3, vec![(0, 1, 1), (1, 2, 9)]).unwrap());
+    let har_tree_init = InitialConfigPair::distinct_nested(vec![1], 2);
+    let har_tree_seed =
+        evaluate_hit(AlgorithmKind::Harmonic, har_tree, har_tree_init, vec![0]).unwrap();
+
     let phase_a = vec![
         finalize_witness("seed_fifo".to_string(), &fifo_seed, 42).unwrap(),
         finalize_witness("seed_bal".to_string(), &bal_seed, 42).unwrap(),
-        finalize_witness("seed_har".to_string(), &har_seed, 42).unwrap(),
+        finalize_witness("seed_har_line".to_string(), &har_seed, 42).unwrap(),
+        finalize_witness("seed_har_tree".to_string(), &har_tree_seed, 42).unwrap(),
     ];
     let phase_b = run_phase_b_generalizer(&phase_a, &cfg).unwrap();
-    assert!(phase_b.len() >= 5);
+    assert!(phase_b.len() >= 7);
+    assert!(
+        phase_b
+            .iter()
+            .any(|w| w.id == "phaseb_harmonic_line_k1_horizon_ext"),
+        "Track 2 must emit harmonic horizon extension for line"
+    );
+    assert!(
+        phase_b
+            .iter()
+            .any(|w| w.id == "phaseb_harmonic_tree_k1_horizon_ext"),
+        "Track 2 must emit harmonic horizon extension for tree independently of line"
+    );
     for w in &phase_b {
         let svg = render_trajectory_svg_checked(w)
             .unwrap_or_else(|e| panic!("SVG replay failed for {}: {e}", w.id));

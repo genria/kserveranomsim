@@ -33,8 +33,8 @@ podman run --rm k-server-anomalies bash -c \
 
 All code in this repository encodes only the problem space itself (algorithms, metric spaces, exact simulation, and generic search/optimization)—nothing about specific anomalies is assumed or hardcoded. The intended workflow is:
 1. **Phase A (`explore` + `report`):** Automated exact/heuristic sweep across all algorithms and metrics $\to$ `./witnesses` and `./reports`.
-2. **Phase B (`generalize`):** Deterministic, witness-agnostic ratio maximization, cycle discovery, and sequence extension on Phase A outputs $\to$ `./witnesses_generalized` and `./reports_generalized`.
-3. **Post-Phase-B Semantic Analysis (Agentic LLM):** Run the prompt in [`prompts/phase_b_llm_analysis.md`](prompts/phase_b_llm_analysis.md) against `./witnesses_generalized/` and `./reports_generalized/` (`summary.md` + step-by-step SVG traces). The LLM constructs parameterized **input families** (formal metric/configuration/sequence rules + mathematical rationale) in `./reports_llm/ANOMALY_FAMILIES.md`, writes verified canonical sample witnesses (with sufficiently long inputs whenever added cost $\Delta$ grows with $|\sigma|$) to `./witnesses_llm/*.json`, and runs `report` to verify exact replay and render `./reports_llm/summary.md` and `./reports_llm/trajectories/*.svg`.
+2. **Phase B (`generalize`):** Deterministic, witness-agnostic ratio maximization and cycle/horizon discovery **per `(algorithm, metric_family)` pair** on Phase A outputs (so a cycle in one metric family never shadows another) $\to$ `./witnesses_generalized` and `./reports_generalized`.
+3. **Post-Phase-B Semantic Analysis (Agentic LLM):** Run the prompt in [`prompts/phase_b_llm_analysis.md`](prompts/phase_b_llm_analysis.md) against `./witnesses_generalized/` and `./reports_generalized/` (`summary.md` + step-by-step SVG traces). The LLM constructs parameterized **input families** (formal metric/configuration/sequence rules + mathematical rationale) in `./reports_llm/ANOMALY_FAMILIES.md`, explicitly checks every bounded-length `(algorithm, metric_family)` pair for additional `unbounded_cycle` constructions, writes verified canonical sample witnesses (with sufficiently long inputs whenever added cost $\Delta$ grows with $|\sigma|$) to `./witnesses_llm/*.json`, and runs `report` to verify exact replay and render `./reports_llm/summary.md` and `./reports_llm/trajectories/*.svg`.
 
 ```bash
 mkdir -p witnesses reports witnesses_generalized reports_generalized witnesses_llm reports_llm
@@ -84,7 +84,7 @@ podman run --rm \
 - `report [OPTIONS]`
   - `--witness-dir <PATH>` (default: `witnesses`)
   - `--report-dir <PATH>` (default: `reports`)
-- `generalize [OPTIONS]` — Deterministic Phase B engine (zero hardcoded templates): reads Phase A witnesses, maximizes exact $\rho$ via equivalence-class/threshold weight scaling and coupled scale-and-pump SA, extracts/extends maximum-ratio cycles via BFS + `i128` Bellman–Ford, and renders SVGs.
+- `generalize [OPTIONS]` — Deterministic Phase B engine (zero hardcoded templates): reads Phase A witnesses, maximizes exact $\rho$ via equivalence-class/threshold weight scaling and coupled scale-and-pump SA, extracts/extends maximum-ratio cycles (or greedy $\Delta$-horizons) independently **per `(algorithm, metric_family)`** via BFS + `i128` Bellman–Ford, and renders SVGs.
   - `--input-witness-dir <PATH>` (default: `witnesses`)
   - `--seed <u64>` (default: `42`), `--max-weight <i64>` (default: `200`), `--cycle-reps <usize>` (default: `3`)
   - `--witness-dir <PATH>` (default: `witnesses_generalized`), `--report-dir <PATH>` (default: `reports_generalized`)
