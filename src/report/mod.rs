@@ -1,7 +1,9 @@
 //! Post-discovery witness pipeline, JSON export, Markdown reporting, and SVG plotting.
 
+pub mod html;
 pub mod json;
 pub mod markdown;
+pub mod rationale;
 pub mod svg;
 pub mod trace;
 

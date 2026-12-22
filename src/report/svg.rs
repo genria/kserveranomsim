@@ -25,7 +25,7 @@ use crate::report::trace::{
 };
 use crate::search::{TieBreakTag, Witness};
 
-const SERVER_COLORS: &[&str] = &[
+pub const SERVER_COLORS: &[&str] = &[
     "#2563eb", // s0: blue
     "#dc2626", // s1: red
     "#16a34a", // s2: green
@@ -39,10 +39,382 @@ const SERVER_COLORS: &[&str] = &[
 const MARGIN_X: i64 = 16;
 const STEP_COL_W: i64 = 132;
 const CELL_W: i64 = 410;
+/// Public width of a single metric snapshot cell (`viewBox` width) for interactive HTML reuse.
+pub const SNAPSHOT_CELL_W: i64 = CELL_W;
 const COST_COL_W: i64 = 196;
 const COL_GAP: i64 = 8;
 const TOTAL_W: i64 = MARGIN_X * 2 + STEP_COL_W + CELL_W * 2 + COST_COL_W + COL_GAP * 3;
 const ROW_GAP: i64 = 8;
+
+/// Pre-rendered pure-integer SVG assets for an interactive step-by-step HTML trace viewer.
+#[derive(Debug, Clone)]
+pub struct InteractiveSvgBundle {
+    /// Width of each individual metric snapshot (`viewBox` width).
+    pub cell_w: i64,
+    /// Height of each individual metric snapshot (`viewBox` height).
+    pub cell_h: i64,
+    /// Shared `<defs>` block declaring server arrowhead markers (`arr-0..`, `arr-virt`).
+    pub defs_svg: String,
+    /// Per-step inner SVG markup for the `k`-server side (`0..=|sigma|`, origin `(0, 0)`).
+    pub step_svgs_k: Vec<String>,
+    /// Per-step inner SVG markup for the `(k+1)`-server side (`0..=|sigma|`, origin `(0, 0)`).
+    pub step_svgs_k1: Vec<String>,
+    /// Standalone interactive cumulative cost progression `<svg>` with clickable step targets.
+    pub cost_chart_svg: String,
+    /// Exact integer `(x, y_k, y_k1)` chart coordinates for each step `t = 0..=|sigma|`.
+    pub cost_chart_points: Vec<(i64, i64, i64)>,
+}
+
+/// Renders reusable per-step SVG snapshot frames and an interactive cumulative cost chart
+/// from a verified `VisualTrace` using the exact same pure-integer geometry as §6.4.
+pub fn render_interactive_svg_bundle(
+    witness: &Witness,
+    trace: &VisualTrace,
+) -> InteractiveSvgBundle {
+    let layout = MetricLayout::compute(&trace.metric, trace.algorithm);
+    let defs_svg = render_marker_defs();
+
+    let mut step_svgs_k = Vec::with_capacity(trace.rows.len());
+    let mut step_svgs_k1 = Vec::with_capacity(trace.rows.len());
+
+    for row in &trace.rows {
+        let (stroke, stroke_w) = row_border_style(row);
+        let mut sk = String::with_capacity(2048);
+        draw_metric_snapshot(
+            &mut sk,
+            witness,
+            trace,
+            &layout,
+            &row.side_k,
+            row.request,
+            false,
+            0,
+            0,
+            stroke,
+            stroke_w,
+        );
+        step_svgs_k.push(sk);
+
+        let mut sk1 = String::with_capacity(2048);
+        draw_metric_snapshot(
+            &mut sk1,
+            witness,
+            trace,
+            &layout,
+            &row.side_k1,
+            row.request,
+            true,
+            0,
+            0,
+            stroke,
+            stroke_w,
+        );
+        step_svgs_k1.push(sk1);
+    }
+
+    let (cost_chart_svg, cost_chart_points) = render_interactive_cost_chart(witness, trace);
+
+    InteractiveSvgBundle {
+        cell_w: CELL_W,
+        cell_h: layout.cell_h,
+        defs_svg,
+        step_svgs_k,
+        step_svgs_k1,
+        cost_chart_svg,
+        cost_chart_points,
+    }
+}
+
+fn render_marker_defs() -> String {
+    let mut defs = String::with_capacity(1024);
+    let _ = writeln!(defs, "<defs>");
+    for (idx, color) in SERVER_COLORS.iter().enumerate() {
+        let _ = writeln!(
+            defs,
+            r##"  <marker id="arr-{idx}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="{color}"/></marker>"##
+        );
+    }
+    let _ = writeln!(
+        defs,
+        r##"  <marker id="arr-virt" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/></marker>"##
+    );
+    let _ = writeln!(defs, "</defs>");
+    defs
+}
+
+fn row_border_style(row: &StepRow) -> (&'static str, &'static str) {
+    if row.is_anomaly_origin {
+        ("#dc2626", "2")
+    } else if row.is_penalty {
+        ("#f87171", "1.4")
+    } else if row.is_first_diverge {
+        ("#f59e0b", "1.4")
+    } else {
+        ("#cbd5e1", "1")
+    }
+}
+
+fn render_interactive_cost_chart(
+    witness: &Witness,
+    trace: &VisualTrace,
+) -> (String, Vec<(i64, i64, i64)>) {
+    const W: i64 = 960;
+    const H: i64 = 152;
+    const PLOT_X: i64 = 64;
+    const PLOT_Y: i64 = 24;
+    const PLOT_W: i64 = 754;
+    const PLOT_H: i64 = 96;
+
+    let steps = witness.sequence.len();
+    let mut max_cost = BigRational::zero();
+    for row in &trace.rows {
+        if row.side_k.cum_cost() > &max_cost {
+            max_cost = row.side_k.cum_cost().clone();
+        }
+        if row.side_k1.cum_cost() > &max_cost {
+            max_cost = row.side_k1.cum_cost().clone();
+        }
+    }
+    if max_cost.is_zero() {
+        max_cost = BigRational::from_integer(BigInt::from(1));
+    }
+
+    let x_for = |t: usize| -> i64 {
+        if steps == 0 {
+            PLOT_X
+        } else {
+            PLOT_X + (t as i64 * PLOT_W) / (steps as i64)
+        }
+    };
+    let y_for = |val: &BigRational| -> i64 {
+        PLOT_Y + PLOT_H - big_rational_scale_i64(val, &max_cost, PLOT_H - 8) - 4
+    };
+
+    let mut points = Vec::with_capacity(trace.rows.len());
+    for row in &trace.rows {
+        points.push((
+            x_for(row.step),
+            y_for(row.side_k.cum_cost()),
+            y_for(row.side_k1.cum_cost()),
+        ));
+    }
+
+    let mut svg = String::with_capacity(4096);
+    let _ = writeln!(
+        svg,
+        r##"<svg id="cost-chart-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" class="cost-chart-svg" role="img" aria-label="Cumulative cost progression chart">"##
+    );
+    let _ = writeln!(
+        svg,
+        r##"  <rect x="0" y="0" width="{W}" height="{H}" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>"##
+    );
+    let _ = writeln!(
+        svg,
+        r##"  <text x="14" y="17" class="col-hdr">Cumulative Cost Progression: k={} (blue) vs k+1={} (red) — click any step to jump</text>"##,
+        witness.k,
+        witness.k + 1
+    );
+    let _ = writeln!(
+        svg,
+        r##"  <rect x="{PLOT_X}" y="{PLOT_Y}" width="{PLOT_W}" height="{PLOT_H}" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>"##
+    );
+
+    // Optional in-sequence positive-Delta cycle highlight band.
+    if let Some((cs, ce)) = trace.in_seq_cycle {
+        let x1 = x_for(cs);
+        let x2 = x_for(ce);
+        let _ = writeln!(
+            svg,
+            r##"  <rect x="{x1}" y="{PLOT_Y}" width="{}" height="{PLOT_H}" fill="#ede9fe" fill-opacity="0.55"/>"##,
+            (x2 - x1).max(2)
+        );
+    }
+
+    // Shade intervals where cum_{k+1}(t) > cum_k(t).
+    for pair in trace.rows.windows(2) {
+        let a = &pair[0];
+        let b = &pair[1];
+        if a.cum_delta.is_positive() || b.cum_delta.is_positive() {
+            let (x1, y1_k, y1_k1) = points[a.step];
+            let (x2, y2_k, y2_k1) = points[b.step];
+            let _ = writeln!(
+                svg,
+                r##"  <polygon points="{x1},{y1_k1} {x2},{y2_k1} {x2},{y2_k} {x1},{y1_k}" fill="#fecaca" fill-opacity="0.58"/>"##
+            );
+        }
+    }
+
+    // Vertical grid & thinned tick labels for readability on long sequences.
+    let label_stride = if steps <= 18 {
+        1
+    } else if steps <= 36 {
+        2
+    } else if steps <= 75 {
+        5
+    } else {
+        10
+    };
+    for t in 0..=steps {
+        let xt = x_for(t);
+        let is_major = t == 0 || t == steps || t % label_stride == 0;
+        let stroke = if is_major { "#e2e8f0" } else { "#f1f5f9" };
+        let _ = writeln!(
+            svg,
+            r##"  <line x1="{xt}" y1="{PLOT_Y}" x2="{xt}" y2="{}" stroke="{stroke}" stroke-width="1"/>"##,
+            PLOT_Y + PLOT_H
+        );
+        if is_major && (t == steps || steps.saturating_sub(t) >= label_stride.div_ceil(2) || t == 0)
+        {
+            let _ = writeln!(
+                svg,
+                r##"  <text x="{xt}" y="{}" text-anchor="middle" class="w-lbl">t={t}</text>"##,
+                PLOT_Y + PLOT_H + 14
+            );
+        }
+    }
+
+    // Y-axis endpoints and midpoint.
+    let _ = writeln!(
+        svg,
+        r##"  <text x="{}" y="{}" text-anchor="end" class="w-lbl">0</text>"##,
+        PLOT_X - 6,
+        PLOT_Y + PLOT_H
+    );
+    let _ = writeln!(
+        svg,
+        r##"  <text x="{}" y="{}" text-anchor="end" class="w-lbl">{}</text>"##,
+        PLOT_X - 6,
+        PLOT_Y + 9,
+        escape_xml(&compact_rational(&max_cost))
+    );
+
+    // Anomaly origin marker.
+    if let Some(origin_t) = trace.anomaly_origin_step {
+        let xo = x_for(origin_t);
+        let _ = writeln!(
+            svg,
+            r##"  <line x1="{xo}" y1="{PLOT_Y}" x2="{xo}" y2="{}" stroke="#991b1b" stroke-width="1.5" stroke-dasharray="4,2"/>"##,
+            PLOT_Y + PLOT_H
+        );
+        let _ = writeln!(
+            svg,
+            r##"  <text x="{}" y="{}" class="cost-bad">t={origin_t} (Δ&gt;0)</text>"##,
+            (xo + 4).min(PLOT_X + PLOT_W - 88),
+            PLOT_Y + 13
+        );
+    }
+
+    // Polylines and data dots.
+    let mut pts_k = String::new();
+    let mut pts_k1 = String::new();
+    for (idx, &(xt, yk, yk1)) in points.iter().enumerate() {
+        if idx > 0 {
+            pts_k.push(' ');
+            pts_k1.push(' ');
+        }
+        let _ = write!(pts_k, "{xt},{yk}");
+        let _ = write!(pts_k1, "{xt},{yk1}");
+    }
+    let _ = writeln!(
+        svg,
+        r##"  <polyline fill="none" stroke="#2563eb" stroke-width="2.4" points="{pts_k}"/>"##
+    );
+    let _ = writeln!(
+        svg,
+        r##"  <polyline fill="none" stroke="#dc2626" stroke-width="2.4" points="{pts_k1}"/>"##
+    );
+    let dot_r = if steps > 40 { "2" } else { "2.8" };
+    for &(xt, yk, yk1) in &points {
+        let _ = writeln!(
+            svg,
+            r##"  <circle cx="{xt}" cy="{yk}" r="{dot_r}" fill="#2563eb"/>"##
+        );
+        let _ = writeln!(
+            svg,
+            r##"  <circle cx="{xt}" cy="{yk1}" r="{dot_r}" fill="#dc2626"/>"##
+        );
+    }
+
+    // Active step cursor & highlighted markers (updated live by viewer.js).
+    let (init_x, init_yk, init_yk1) = points.first().copied().unwrap_or((PLOT_X, PLOT_Y, PLOT_Y));
+    let _ = writeln!(
+        svg,
+        r##"  <line id="cost-cursor" x1="{init_x}" y1="{PLOT_Y}" x2="{init_x}" y2="{}" stroke="#0f172a" stroke-width="2" stroke-dasharray="3,2"/>"##,
+        PLOT_Y + PLOT_H
+    );
+    let _ = writeln!(
+        svg,
+        r##"  <circle id="cost-dot-k" cx="{init_x}" cy="{init_yk}" r="5" fill="#2563eb" stroke="#ffffff" stroke-width="1.8"/>"##
+    );
+    let _ = writeln!(
+        svg,
+        r##"  <circle id="cost-dot-k1" cx="{init_x}" cy="{init_yk1}" r="5" fill="#dc2626" stroke="#ffffff" stroke-width="1.8"/>"##
+    );
+
+    // Clickable step hit-zones for scrubbing.
+    for (t, row) in trace.rows.iter().enumerate().take(steps + 1) {
+        let xt = x_for(t);
+        let left = if t == 0 {
+            PLOT_X
+        } else {
+            (x_for(t - 1) + xt) / 2
+        };
+        let right = if t == steps {
+            PLOT_X + PLOT_W
+        } else {
+            (xt + x_for(t + 1)) / 2
+        };
+        let hw = (right - left).max(4);
+        let tip = format!(
+            "t={t} | k={} | k+1={} | Δ={}",
+            compact_rational(row.side_k.cum_cost()),
+            compact_rational(row.side_k1.cum_cost()),
+            signed_rational(&row.cum_delta)
+        );
+        let _ = writeln!(
+            svg,
+            r##"  <rect class="chart-hit" data-step="{t}" x="{left}" y="{PLOT_Y}" width="{hw}" height="{PLOT_H}" fill="transparent"><title>{}</title></rect>"##,
+            escape_xml(&tip)
+        );
+    }
+
+    // Right-side summary callout (final totals).
+    if let Some(last) = trace.rows.last() {
+        let rx = PLOT_X + PLOT_W + 14;
+        let _ = writeln!(
+            svg,
+            r##"  <text x="{rx}" y="{}" class="cost-txt" fill="#2563eb">Final k:   {}</text>"##,
+            PLOT_Y + 24,
+            escape_xml(&compact_rational(last.side_k.cum_cost()))
+        );
+        let _ = writeln!(
+            svg,
+            r##"  <text x="{rx}" y="{}" class="cost-bad">Final k+1: {}</text>"##,
+            PLOT_Y + 44,
+            escape_xml(&compact_rational(last.side_k1.cum_cost()))
+        );
+        let delta_cls = if last.cum_delta.is_positive() {
+            "cost-bad"
+        } else {
+            "cost-good"
+        };
+        let _ = writeln!(
+            svg,
+            r##"  <text x="{rx}" y="{}" class="{delta_cls}">Final Δ:   {}</text>"##,
+            PLOT_Y + 64,
+            escape_xml(&signed_rational(&last.cum_delta))
+        );
+        let _ = writeln!(
+            svg,
+            r##"  <text x="{rx}" y="{}" class="w-lbl">Ratio ρ:   {}</text>"##,
+            PLOT_Y + 84,
+            escape_xml(&witness.metrics.ratio)
+        );
+    }
+
+    let _ = writeln!(svg, "</svg>");
+    (svg, points)
+}
 
 /// Renders a standalone metric-embedded SVG algorithm-trace visualization for `witness`.
 ///
@@ -2076,7 +2448,7 @@ fn draw_pill_badge(svg: &mut String, x: i64, y: i64, w: i64, h: i64, fill: &str,
     );
 }
 
-fn format_tree_point(tree: Option<&TreeMetric>, p: TreePoint) -> String {
+pub(crate) fn format_tree_point(tree: Option<&TreeMetric>, p: TreePoint) -> String {
     match p {
         TreePoint::Vertex(v) => format!("v{v}"),
         TreePoint::Edge { edge_id, offset } => {
@@ -2090,7 +2462,7 @@ fn format_tree_point(tree: Option<&TreeMetric>, p: TreePoint) -> String {
     }
 }
 
-fn compact_ratio(r: Rational) -> String {
+pub(crate) fn compact_ratio(r: Rational) -> String {
     if *r.denom() == 1 {
         r.numer().to_string()
     } else {
@@ -2098,12 +2470,12 @@ fn compact_ratio(r: Rational) -> String {
     }
 }
 
-fn compact_rational(r: &BigRational) -> String {
+pub(crate) fn compact_rational(r: &BigRational) -> String {
     let full = format_big_rational(r);
     full.strip_suffix("/1").unwrap_or(&full).to_string()
 }
 
-fn signed_rational(r: &BigRational) -> String {
+pub(crate) fn signed_rational(r: &BigRational) -> String {
     let body = compact_rational(r);
     if r.is_positive() {
         format!("+{body}")
@@ -2121,7 +2493,7 @@ fn truncate_str(s: &str, max_chars: usize) -> String {
     }
 }
 
-fn escape_xml(input: &str) -> String {
+pub(crate) fn escape_xml(input: &str) -> String {
     input
         .replace('&', "&amp;")
         .replace('<', "&lt;")

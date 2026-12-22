@@ -805,3 +805,199 @@ fn non_anomaly_witness_renders_and_is_flagged_in_svg_and_markdown() {
     // Discovery Matrix must exclude non-anomalous inputs from confirmed cells.
     assert!(md.contains("| `lru` | None |"));
 }
+
+#[test]
+fn rationale_parser_and_offline_math_formatter_work_without_cdns() {
+    use k_server_anomalies::report::rationale::{
+        AnomalyFamiliesIndex, format_markdown_inline_to_html, render_families_markdown_to_html,
+        render_latex_to_html,
+    };
+
+    // 1. Offline LaTeX math conversion (Greek, fractions, sub/superscripts, operators).
+    let math_html = render_latex_to_html(r"\rho = \frac{2D + g}{D + 2g} \to 2, \Delta_t \ge 0");
+    assert!(math_html.contains('ρ'));
+    assert!(math_html.contains("frac-num"));
+    assert!(math_html.contains("frac-den"));
+    assert!(math_html.contains('→'));
+    assert!(math_html.contains("Δ<sub>t</sub>"));
+    assert!(math_html.contains('≥'));
+
+    let inline_html = format_markdown_inline_to_html(
+        "Cost $\\text{cost}_2 = 20$ via [SVG](trajectories/llm_demo.svg)",
+        Some(""),
+    );
+    assert!(inline_html.contains("<span class=\"math-text\">cost</span><sub>2</sub>"));
+    assert!(inline_html.contains("href=\"traces/llm_demo.html\""));
+
+    // 2. Structured parsing of ANOMALY_FAMILIES.md syntax.
+    let sample_md = r#"# Parameterized Families
+
+| Family | Algo | Metric | $k \to k+1$ | Init | Tag | Growth Class | Asymptotic $\rho$ / $\Delta$ | Sample $|\sigma|$ | Exact Sample $\rho$ | Exact Sample $\Delta$ | Witness JSON | SVG Trace |
+| :--- | :--- | :--- | :---: | :--- | :--- | :--- | :--- | :---: | :---: | :---: | :--- | :--- |
+| **1A. Belady Cycle** | `fifo` | `uniform` | $3 \to 4$ | `distinct_nested` | `strict` | `unbounded_cycle` | $\rho \to 2$, $\Delta \sim \frac{1}{2}|\sigma|$ | 12 | `10/9` | `1/1` | [JSON](../witnesses_llm/llm_fifo_demo.json) | [SVG](trajectories/llm_fifo_demo.svg) |
+
+### 1. `fifo` × `uniform`
+
+*Unbounded-cycle check:* Always cyclic on $K_5$.
+
+#### Family 1A: Belady Queue Cycle (`distinct_nested`, `strict`, `unbounded_cycle`)
+- **Metric space:** Uniform $K_5$.
+- **Mathematical rationale:** Queue phase desynchronization forces misses in $S_4$.
+- **Exact cost behavior:** $\rho \to 2$.
+- **Verified sample:** $\text{cost}_3 = 9$. [Witness JSON](../witnesses_llm/llm_fifo_demo.json) | [SVG Trace](trajectories/llm_fifo_demo.svg).
+"#;
+
+    let idx = AnomalyFamiliesIndex::parse(sample_md);
+    let fam = idx
+        .get("llm_fifo_demo")
+        .expect("witness ID must be extracted from family block");
+    assert_eq!(fam.short_name, "1A. Belady Cycle");
+    assert_eq!(fam.growth_class, "unbounded_cycle");
+    assert!(fam.asymptotic_summary.contains("|\\sigma|"));
+    assert!(
+        fam.rationale
+            .as_deref()
+            .unwrap_or("")
+            .contains("Queue phase desynchronization")
+    );
+    assert!(
+        fam.section_context
+            .as_deref()
+            .unwrap_or("")
+            .contains("Always cyclic")
+    );
+
+    let rendered_doc = render_families_markdown_to_html(sample_md, "");
+    assert!(rendered_doc.contains("href=\"traces/llm_fifo_demo.html\""));
+    assert!(rendered_doc.contains("href=\"witnesses/llm_fifo_demo.json\""));
+    assert!(!rendered_doc.contains("\\frac"));
+    assert!(!rendered_doc.contains("http://"));
+    assert!(!rendered_doc.contains("https://"));
+}
+
+#[test]
+fn interactive_html_site_generation_and_non_anomaly_flagging() {
+    use k_server_anomalies::report::html::{
+        SuiteSpec, generate_multi_suite_site, generate_single_suite_site,
+    };
+    use k_server_anomalies::report::rationale::AnomalyFamiliesIndex;
+    use k_server_anomalies::report::svg::render_interactive_svg_bundle;
+    use k_server_anomalies::report::trace::replay_visual_trace;
+    use k_server_anomalies::search::{Witness, WitnessMetrics};
+
+    // Confirmed Balance anomaly on a weighted 1D line.
+    let line = MetricSpace::Line(LineMetric::new(vec![0, 1, 11]).unwrap());
+    let bal_init = InitialConfigPair::colocated(1, 2);
+    let bal_hit = evaluate_hit(AlgorithmKind::Balance, line, bal_init, vec![0, 1]).unwrap();
+    let bal_w = finalize_witness("llm_balance_line_k1_demo".to_string(), &bal_hit, 42).unwrap();
+
+    // Verify reusable per-step SVG bundle.
+    let vt = replay_visual_trace(&bal_w).unwrap();
+    let bundle = render_interactive_svg_bundle(&bal_w, &vt);
+    assert_eq!(bundle.step_svgs_k.len(), bal_w.sequence.len() + 1);
+    assert_eq!(bundle.step_svgs_k1.len(), bal_w.sequence.len() + 1);
+    assert_eq!(bundle.cost_chart_points.len(), bal_w.sequence.len() + 1);
+    assert!(bundle.cost_chart_svg.contains("cost-cursor"));
+    assert!(bundle.cost_chart_svg.contains("chart-hit"));
+
+    // Non-anomalous LRU witness to verify §6.5 HTML flagging.
+    let u4 = MetricSpace::Uniform(UniformMetric::new(4).unwrap());
+    let lru_init = InitialConfigPair::distinct_nested(vec![0, 1], 2);
+    let lru_seq = vec![3, 0, 1, 2];
+    let (lru_eval, lru_trace) =
+        evaluate_sequence(AlgorithmKind::Lru, &u4, &lru_init, &lru_seq, true).unwrap();
+    let lru_w = Witness {
+        id: "phase_a_lru_non_anomaly".to_string(),
+        algorithm: "lru".to_string(),
+        metric: u4.to_spec(),
+        k: lru_init.k,
+        init_mode: lru_init.mode,
+        initial_k: lru_init.initial_k,
+        initial_k1: lru_init.initial_k1,
+        sequence: lru_seq,
+        metrics: WitnessMetrics::from(&lru_eval),
+        tie_break_tag: TieBreakTag::Unchecked,
+        cycle_detected: false,
+        seed: 0,
+        trace: lru_trace,
+    };
+
+    let fam_md = r#"# Families
+#### Family 8A: Debt Overshoot (`colocated`, `strict`, `bounded_length_weight_scaling`)
+- **Metric space:** 3-vertex line $[0, 1, 11]$.
+- **Mathematical rationale:** Server $s_0$ accumulates debt $c_0 = 11$, triggering $s_1$ across distance $10$.
+- **Verified sample:** [Witness JSON](../witnesses_llm/llm_balance_line_k1_demo.json) | [SVG Trace](trajectories/llm_balance_line_k1_demo.svg).
+"#;
+    let fam_idx = AnomalyFamiliesIndex::parse(fam_md);
+
+    let tmp_dir = std::env::temp_dir().join("kserver_html_site_test");
+    if tmp_dir.exists() {
+        let _ = std::fs::remove_dir_all(&tmp_dir);
+    }
+
+    let phase_a_list = vec![lru_w];
+    let llm_list = vec![bal_w];
+    let suites = vec![
+        SuiteSpec {
+            slug: "phase_a",
+            title: "Phase A",
+            short_title: "Phase A",
+            description: "Phase A test suite",
+            witnesses: &phase_a_list,
+            families: None,
+        },
+        SuiteSpec {
+            slug: "llm",
+            title: "LLM Families",
+            short_title: "LLM Families",
+            description: "LLM test suite",
+            witnesses: &llm_list,
+            families: Some(&fam_idx),
+        },
+    ];
+
+    let summary = generate_multi_suite_site(&tmp_dir, &suites).unwrap();
+    assert_eq!(summary.suites_written, 2);
+    assert_eq!(summary.traces_written, 2);
+    assert_eq!(summary.non_anomaly_count, 1);
+
+    // Verify site files and zero external CDN links.
+    assert!(tmp_dir.join(".nojekyll").exists());
+    assert!(tmp_dir.join("index.html").exists());
+    assert!(tmp_dir.join("assets/viewer.css").exists());
+    assert!(tmp_dir.join("assets/viewer.js").exists());
+    assert!(tmp_dir.join("llm/families.html").exists());
+    assert!(
+        tmp_dir
+            .join("llm/witnesses/llm_balance_line_k1_demo.json")
+            .exists()
+    );
+
+    let llm_trace_html =
+        std::fs::read_to_string(tmp_dir.join("llm/traces/llm_balance_line_k1_demo.html")).unwrap();
+    assert!(llm_trace_html.contains("LLM Input Family Rationale"));
+    assert!(llm_trace_html.contains("accumulates debt"));
+    assert!(llm_trace_html.contains("id=\"trace-data\""));
+    // Zero external CDN requests (only the standard inline SVG namespace URI may appear).
+    assert!(!llm_trace_html.contains("https://"));
+    assert!(!llm_trace_html.contains("src=\"http"));
+    assert!(!llm_trace_html.contains("href=\"http"));
+
+    let non_anom_html =
+        std::fs::read_to_string(tmp_dir.join("phase_a/traces/phase_a_lru_non_anomaly.html"))
+            .unwrap();
+    assert!(non_anom_html.contains("NON-ANOMALY"));
+
+    // Verify single-suite helper (`report --html`).
+    let single_dir = tmp_dir.join("single_suite");
+    let single_summary = generate_single_suite_site(&single_dir, &suites[1]).unwrap();
+    assert_eq!(single_summary.traces_written, 1);
+    assert!(single_dir.join("index.html").exists());
+    assert!(
+        single_dir
+            .join("traces/llm_balance_line_k1_demo.html")
+            .exists()
+    );
+
+    let _ = std::fs::remove_dir_all(&tmp_dir);
+}

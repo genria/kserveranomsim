@@ -10,7 +10,7 @@ See [PLAN.md](PLAN.md) for formal definitions, edge-case rules, parameter ranges
 - **Algorithms:** Validation baselines (`fifo`, `lru`) + offline `OPT` monotonicity check, and core $k$-server algorithms (`greedy`, `lazy-dc`, `balance`, `balance2`, `wfa`, `harmonic`).
 - **Metric spaces:** Uniform ($K_n$), 1D Line (unit & integer-weighted), Weighted Stars & Trees (with exact continuous path geometry), and General Finite Metrics (closed via Floyd–Warshall).
 - **Initial configurations:** Tests both **Co-located** and **Distinct Nested** regimes for $k$ vs. $k + 1$ servers.
-- **Post-discovery pipeline:** Witness minimization (requests & unused vertices), integer-scaled perturbation tagging (`strict` vs. `tie_dependent`), positive-$\Delta$ cycle detection, JSON witness export, Markdown summary with ASCII traces and Tier 3 near-misses, and SVG trajectory plots.
+- **Post-discovery pipeline:** Witness minimization (requests & unused vertices), integer-scaled perturbation tagging (`strict` vs. `tie_dependent`), positive-$\Delta$ cycle detection, JSON witness export, Markdown summary with ASCII traces and Tier 3 near-misses, static SVG trajectory plots, and a 100% self-contained interactive HTML trace explorer (with LLM rationale panels) published to GitHub Pages via `docs/`.
 
 ## Quick Start (Containerized — Ubuntu 26.04 + Rust 1.100.1)
 
@@ -70,7 +70,27 @@ podman run --rm \
   k-server-anomalies cargo run --release -- report \
     --witness-dir witnesses_llm \
     --report-dir reports_llm
+
+# Interactive HTML Site (GitHub Pages): Aggregate all available local suites (Phase A, Phase B,
+# and LLM Families with rationales from reports_llm/ANOMALY_FAMILIES.md) into tracked ./docs/
+mkdir -p docs
+podman run --rm \
+  -v "$(pwd)/witnesses:/app/witnesses:ro" \
+  -v "$(pwd)/witnesses_generalized:/app/witnesses_generalized:ro" \
+  -v "$(pwd)/witnesses_llm:/app/witnesses_llm:ro" \
+  -v "$(pwd)/reports_llm:/app/reports_llm:ro" \
+  -v "$(pwd)/docs:/app/docs" \
+  k-server-anomalies cargo run --release -- site --output-dir docs
 ```
+
+### 4. Publishing the Latest Local Run to GitHub Pages
+
+The `site` subcommand builds a 100% self-contained, zero-CDN static site into `docs/` (including `docs/.nojekyll`, interactive step-by-step trace viewers, downloadable raw witness JSONs, and LLM mathematical rationales parsed from `reports_llm/ANOMALY_FAMILIES.md`):
+
+1. Run the `site` command above after your latest local simulation/analysis run.
+2. Open `docs/index.html` locally in a browser to preview (works directly over `file://`).
+3. Commit and push `docs/` to `main`.
+4. In your GitHub repository: **Settings → Pages → Source: Deploy from a branch → Branch: `main`, Folder: `/docs`**.
 
 ## CLI Reference
 
@@ -84,10 +104,15 @@ podman run --rm \
 - `report [OPTIONS]`
   - `--witness-dir <PATH>` (default: `witnesses`)
   - `--report-dir <PATH>` (default: `reports`)
+  - `--html` — also emit a self-contained single-suite interactive HTML explorer in `<report-dir>/html/`
 - `generalize [OPTIONS]` — Deterministic Phase B engine (zero hardcoded templates): reads Phase A witnesses, maximizes exact $\rho$ via equivalence-class/threshold weight scaling and coupled scale-and-pump SA, extracts/extends maximum-ratio cycles (or greedy $\Delta$-horizons) independently **per `(algorithm, metric_family)`** via BFS + `i128` Bellman–Ford, and renders SVGs.
   - `--input-witness-dir <PATH>` (default: `witnesses`)
   - `--seed <u64>` (default: `42`), `--max-weight <i64>` (default: `200`), `--cycle-reps <usize>` (default: `3`)
   - `--witness-dir <PATH>` (default: `witnesses_generalized`), `--report-dir <PATH>` (default: `reports_generalized`)
+- `site [OPTIONS]` — Generates a unified, zero-CDN multi-suite interactive HTML explorer in `--output-dir` (default: `docs`) ready for offline viewing and GitHub Pages publishing (`main /docs`).
+  - `--output-dir <PATH>` (default: `docs`)
+  - `--phase-a-witnesses <PATH>` (default: `witnesses`), `--phase-b-witnesses <PATH>` (default: `witnesses_generalized`), `--llm-witnesses <PATH>` (default: `witnesses_llm`)
+  - `--llm-families-md <PATH>` (default: `reports_llm/ANOMALY_FAMILIES.md`)
 
 ## Repository Layout
 
@@ -100,15 +125,16 @@ podman run --rm \
 ├── prompts/
 │   └── phase_b_llm_analysis.md # Post-Phase-B LLM prompt for input-family synthesis & SVG verification
 ├── src/
-│   ├── main.rs            # CLI entry point (validate, explore, report, generalize)
+│   ├── main.rs            # CLI entry point (validate, explore, report, generalize, site)
 │   ├── lib.rs             # Library root (#![forbid(unsafe_code)])
 │   ├── metric/            # Uniform, Line, Tree (exact TreePoint geometry), General
 │   ├── algo/              # FIFO, LRU, OPT, Greedy, LazyDC, Balance(alpha), WFA, Harmonic
 │   ├── search/            # Tier 1 exact BFS and Tier 2 randomized + SA search
 │   ├── generalize.rs      # Deterministic Phase B ratio maximizer & cycle extractor
-│   └── report/            # Minimization, perturbation tagging, cycle check, JSON, Markdown, SVG
+│   └── report/            # Minimization, perturbation tagging, cycle check, JSON, Markdown, SVG, Rationale, HTML
+├── docs/                  # Tracked GitHub Pages static interactive trace explorer (`site` subcommand)
 └── tests/
-    └── validation.rs      # Automated axiom, baseline, algorithm, and pipeline tests
+    └── validation.rs      # Automated axiom, baseline, algorithm, SVG, rationale, and HTML tests
 ```
 
-Generated directories (`witnesses*/` and `reports*/`, including Phase A, Phase B, and LLM-synthesized outputs) are excluded from version control via `.gitignore` and can be regenerated deterministically with the commands above.
+Generated raw simulation directories (`witnesses*/` and `reports*/`, including Phase A, Phase B, and LLM-synthesized outputs) are excluded from version control via `.gitignore` and can be regenerated deterministically with the commands above, while `docs/` stores the tracked static HTML snapshot published to GitHub Pages.

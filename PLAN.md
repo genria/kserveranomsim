@@ -9,6 +9,7 @@ This project investigates **Belady-like anomalies** in online algorithms for the
 - **Phase A (Exploration & Discovery):** Build a high-performance, exact-arithmetic simulation and search engine in **Rust 1.100.1 (Edition 2024)** running inside an **Ubuntu 26.04** container to discover Belady-like anomalies across core $k$-server algorithms and metric spaces, verify and minimize counterexamples, and emit structured JSON witnesses, Markdown reports, and step-by-step metric-embedded SVG/ASCII algorithm-trace visualizations (`witnesses/` and `reports/`).
 - **Phase B (Deterministic Generalization & Cost Maximization):** Using the witnesses from Phase A, run a witness-agnostic, deterministic generalizer (`generalize`) that runs two independent tracks **per `(algorithm, metric_family)` pair**: (1) ratio maximization ($\rho$, while keeping all alternative cost metrics computable) and (2) positive-$\Delta$ cycle discovery / greedy horizon extension (grouped per `(algorithm, metric_family)` so a cycle in one metric family never shadows cycle discovery in another), rendering generalized witnesses and SVGs (`witnesses_generalized/` and `reports_generalized/`).
 - **Post-Phase-B Semantic Analysis (LLM Input-Family Synthesis):** Pass `witnesses_generalized/` and `reports_generalized/` to an agentic LLM using [`prompts/phase_b_llm_analysis.md`](prompts/phase_b_llm_analysis.md) to abstract the discovered anomalies into parameterized **input families** (formal construction rules + mathematical rationale in `reports_llm/ANOMALY_FAMILIES.md`), explicitly check whether any `(algorithm, metric_family)` pair with only a bounded-length Phase B witness also admits an `unbounded_cycle` construction, instantiate concrete canonical `Witness` JSON files in `witnesses_llm/` (with sufficiently long inputs whenever added cost $\Delta$ grows with $|\sigma|$), and verify exact replay, anomaly status (§6.5), and SVG rendering via `report --witness-dir witnesses_llm --report-dir reports_llm`.
+- **Interactive HTML Trace Explorer & GitHub Pages Publishing:** Extend the reporting pipeline with a zero-dependency static HTML site generator (`site` subcommand and optional `report --html`) covering all generated report suites (`reports/`, `reports_generalized/`, `reports_llm/`). Visitors can browse report suites, filter/sort witnesses via an interactive Discovery Matrix, step forward and backward through each anomaly trace with synchronized metric snapshots and cumulative cost curves, read LLM-authored mathematical rationales parsed from `reports_llm/ANOMALY_FAMILIES.md`, download raw witness JSONs, and publish the latest local run publicly via GitHub Pages from a tracked `docs/` directory (§6.6).
 
 ---
 
@@ -151,17 +152,27 @@ k-server-anomalies/
 │       ├── mod.rs             # Witness minimizer, perturbation tagger, cycle detector
 │       ├── json.rs            # Reproducible JSON witness export
 │       ├── markdown.rs        # Summary tables & ASCII step-by-step traces
-│       └── svg.rs             # Step-by-step metric-embedded SVG algorithm-trace visualizations
-├── witnesses/                 # Phase A output JSON witnesses (bind-mounted)
+│       ├── trace.rs           # Deterministic witness replay for visual traces
+│       ├── svg.rs             # Step-by-step metric-embedded SVG algorithm-trace visualizations & reusable per-step snapshot primitives
+│       ├── rationale.rs       # Parser for reports_llm/ANOMALY_FAMILIES.md & offline LaTeX-to-HTML/Unicode math formatter
+│       └── html.rs            # Self-contained interactive HTML trace explorer & multi-suite static site generator
+├── docs/                      # Tracked GitHub Pages static site built from the latest local run (`site` subcommand)
+│   ├── .nojekyll              # Disables Jekyll processing on GitHub Pages
+│   ├── index.html             # Multi-suite landing page
+│   ├── assets/                # Shared viewer.css and viewer.js (zero external CDNs)
+│   ├── phase_a/               # Phase A suite index, interactive trace HTMLs, raw witness JSONs
+│   ├── phase_b/               # Phase B generalized suite index, interactive trace HTMLs, raw witness JSONs
+│   └── llm/                   # LLM families suite index, families.html, interactive trace HTMLs (with rationales), raw JSONs
+├── witnesses/                 # Phase A output JSON witnesses (bind-mounted, gitignored)
 ├── reports/
-│   ├── summary.md             # Phase A exploration summary (bind-mounted)
-│   └── trajectories/          # Phase A SVG algorithm-trace diagrams (bind-mounted)
-├── witnesses_generalized/     # Phase B generalized JSON witnesses (bind-mounted)
-├── reports_generalized/       # Phase B summary & SVG traces (bind-mounted)
-├── witnesses_llm/             # Post-Phase-B LLM input-family sample JSON witnesses (bind-mounted)
-├── reports_llm/               # Post-Phase-B ANOMALY_FAMILIES.md, summary.md & verified SVG traces
+│   ├── summary.md             # Phase A exploration summary (bind-mounted, gitignored)
+│   └── trajectories/          # Phase A SVG algorithm-trace diagrams (bind-mounted, gitignored)
+├── witnesses_generalized/     # Phase B generalized JSON witnesses (bind-mounted, gitignored)
+├── reports_generalized/       # Phase B summary & SVG traces (bind-mounted, gitignored)
+├── witnesses_llm/             # Post-Phase-B LLM input-family sample JSON witnesses (bind-mounted, gitignored)
+├── reports_llm/               # Post-Phase-B ANOMALY_FAMILIES.md, summary.md & verified SVG traces (gitignored)
 └── tests/
-    └── validation.rs          # Metric axioms, FIFO anomaly, LRU no-anomaly, OPT invariant
+    └── validation.rs          # Metric axioms, FIFO anomaly, LRU no-anomaly, OPT invariant, SVG & HTML tests
 ```
 
 ### 6.2 CLI & Container Contract
@@ -184,8 +195,9 @@ podman run --rm \
 **CLI Subcommands:**
 - `validate` — Runs built-in verification suite (metric axioms, FIFO $k=3 \to 4$ anomaly, LRU no-anomaly, OPT invariant).
 - `explore --algo <all|fifo|lru|greedy|lazy-dc|balance|balance2|wfa|harmonic> --metric <all|uniform|line|tree|general> --tier <all|1|2> --seed <u64>` — Runs exploration, post-processes witnesses, and writes JSON files to `witnesses/`.
-- `report [--witness-dir <PATH>] [--report-dir <PATH>]` — Reads canonical JSON witnesses from `<witness-dir>` (default: `witnesses`), deterministically replays each witness per §6.4 to verify exact `cost_k` and `cost_k1`, and generates `<report-dir>/summary.md` (with ASCII traces) and step-by-step metric-embedded SVG algorithm traces in `<report-dir>/trajectories/<witness_id>.svg`. Also used in the Post-Phase-B LLM workflow (`--witness-dir witnesses_llm --report-dir reports_llm`) to verify LLM-synthesized input-family samples and render their SVGs.
+- `report [--witness-dir <PATH>] [--report-dir <PATH>] [--html]` — Reads canonical JSON witnesses from `<witness-dir>` (default: `witnesses`), deterministically replays each witness per §6.4 to verify exact `cost_k` and `cost_k1`, and generates `<report-dir>/summary.md` (with ASCII traces) and step-by-step metric-embedded SVG algorithm traces in `<report-dir>/trajectories/<witness_id>.svg`. When `--html` is passed, also emits a self-contained single-suite interactive HTML explorer in `<report-dir>/html/` (auto-detecting `<report-dir>/ANOMALY_FAMILIES.md` if present). Also used in the Post-Phase-B LLM workflow (`--witness-dir witnesses_llm --report-dir reports_llm`) to verify LLM-synthesized input-family samples and render their SVGs.
 - `generalize [--input-witness-dir <PATH>] [--seed <u64>] [--max-weight <i64>] [--cycle-reps <usize>] [--witness-dir <PATH>] [--report-dir <PATH>]` — Runs the deterministic Phase B generalizer on Phase A witnesses to maximize exact $\rho$, extract/extend positive-$\Delta$ cycles and horizons, and emit generalized witnesses and SVGs.
+- `site [--output-dir <PATH>] [--phase-a-witnesses <PATH>] [--phase-b-witnesses <PATH>] [--llm-witnesses <PATH>] [--llm-families-md <PATH>]` — Aggregates all available local suites (defaulting to `witnesses`, `witnesses_generalized`, and `witnesses_llm` plus `reports_llm/ANOMALY_FAMILIES.md`) into a unified, 100% self-contained static HTML site in `<output-dir>` (default: `docs`) ready for local browsing and GitHub Pages publication (§6.6).
 
 ### 6.3 Canonical JSON Witness Schema
 Every file in `witnesses/<algo>_<metric>_<id>.json` serializes exact rationals as `"num/den"` strings (or `"inf"` when `cost_k == 0`) alongside exact integers where applicable:
@@ -276,6 +288,52 @@ Because LLM-synthesized inputs in `witnesses_llm/` are constructed externally ra
   2. **SVG Header Banner:** Display a prominent `NON-ANOMALY (cost_{k+1} <= cost_k)` badge/status marker so the diagram cannot be mistaken for a confirmed Belady-like anomaly.
   3. **Markdown Summary (`summary.md`) & Discovery Matrix:** Flag the row as `non_anomaly` and exclude non-anomalous inputs from the Discovery Matrix's confirmed anomaly counts / best-$\rho$ entries.
 
+### 6.6 Interactive HTML Trace Explorer, LLM Rationale Integration & GitHub Pages Publishing
+
+To make discovered anomalies significantly easier to inspect and understand than static, vertically stacked SVGs, the reporting layer generates a 100% self-contained static `.html` site that lets visitors navigate across report suites and interactively step through every trace.
+
+#### 1. Multi-Page HTML Navigation Flow
+1. **Landing Page (`docs/index.html`):**
+   - Project overview, brief explanation of Belady-like anomalies in the $k$-server problem, and suite cards linking into each available report suite from the latest local run:
+     - **Phase A — Exploration Sweep** (`phase_a/`, sourced from `witnesses/`)
+     - **Phase B — Deterministic Generalization** (`phase_b/`, sourced from `witnesses_generalized/`)
+     - **Post-Phase-B — LLM Input Families** (`llm/`, sourced from `witnesses_llm/` + `reports_llm/ANOMALY_FAMILIES.md`)
+   - High-level stats per suite (confirmed anomaly count, covered `(algorithm, metric_family)` pairs, peak $\rho$, cycle count) and quick navigation links.
+2. **Report Suite Browser (`docs/<suite>/index.html`):**
+   - Breadcrumb navigation back to the landing page and top bar switcher across suites.
+   - Interactive **Discovery Matrix** across `(algorithm, metric_family)` pairs (clicking a cell filters the witness table to that pair; confirmed anomalies only per §6.5).
+   - Filterable & sortable witness table: filter by algorithm, metric family, `init_mode`, `tie_break_tag` (`strict` / `tie_dependent`), `cycle_detected`, and search by witness ID / family name; sort by $\rho$, $\Delta$, $|\sigma|$, or $k$.
+   - For the LLM suite (`llm/`), surfaces family metadata (family name, growth class such as `unbounded_cycle` / `unbounded_horizon` / `bounded_length_weight_scaling`, asymptotic $\rho$ / $\Delta$) and links to the rendered family synthesis overview (`docs/llm/families.html`).
+3. **Interactive Trace Viewer (`docs/<suite>/traces/<witness_id>.html`):**
+   - **Header & Status Strip:** Witness ID, algorithm (with $\alpha$ for Balance), metric family & $|M|$, $k \to k + 1$, `init_mode`, exact final `cost_k`, `cost_k1`, $\rho$, $\Delta$, `tie_break_tag`, `cycle_detected`, `NON-ANOMALY` warning badge if applicable (§6.5), link to download/view the raw canonical witness JSON (`../witnesses/<witness_id>.json`), and previous/next trace navigation within the suite.
+   - **Interactive Playback & Step Controls:**
+     - Step Backward (`Prev` / `←`), Step Forward (`Next` / `→`), Jump to Initial State (`t = 0` / `Home`), Jump to Final State (`t = |\sigma|` / `End`), and Play / Pause (`Space`) auto-advance with adjustable playback speed (`0.5x`, `1x`, `2x`, `4x`).
+     - **Milestone Quick-Jump Buttons:** One-click jumps to **First Divergence** (`DIVERGE`), **Anomaly Origin** (first step where $\Delta(t) > 0$), and **Cycle Start / End** (`CYCLE`), when present.
+     - **Interactive Request Timeline & Scrubber:** Clickable request chips (`t=0`, `t=1: v_r`, ...) color-coded by step status (`DIVERGE`, `PENALTY`, `ADVANTAGE`, `ANOMALY ORIGIN`, `CYCLE`) plus a synchronized **Cumulative Cost Progression Chart** ($\text{cum}_k(t)$ vs. $\text{cum}_{k+1}(t)$) with a live current-step vertical cursor supporting click-to-jump to any step $t$.
+   - **Side-by-Side Metric-Embedded Stage ($k$ vs. $k + 1$ at Step $t$):**
+     - Reuses the exact pure-integer `MetricLayout` and SVG snapshot drawing primitives refactored out of `src/report/svg.rs` (§6.4) so both the $k$-server and $(k+1)$-server snapshots at step $t$ preserve 100% of the exact-arithmetic visual fidelity: exact vertex coordinates/weights, compact distance matrix reference for `general` metrics, server tokens, dashed extra server $s_k$, directed movement arrow `s_i (+cost)`, `HIT (+0)` badges, Lazy DC exact rational virtual diamonds & virtual motion, Balance($\alpha$) cumulative costs & candidate scores, WFA candidate scores, FIFO/LRU cache slot queues, and Harmonic exact marginal occupancy & probability distribution.
+     - **Current-Step Decision & Cost Diff Panel:** Structured readout for step $t$ explaining the requested vertex $r_t$, exact move/decision comparison between $k$ and $k+1$ (including tie-break alerts and algorithm-specific scores), step costs (`+c_k`, `+c_{k+1}`, $\delta_t$), and running totals (`cum_k`, `cum_{k+1}`, $\Delta(t)$).
+   - **LLM Rationale & Family Context Panel (LLM Suite Traces):**
+     - Displayed prominently alongside/below the interactive trace stage for witnesses in `llm/`, showing the **Family Name**, **Growth Class**, **Parameterized Construction Rules** (metric space, initial configurations, request sequence), **Mathematical Rationale**, and **Exact / Asymptotic Cost Behavior**.
+4. **LLM Families Synthesis Page (`docs/llm/families.html`):**
+   - Clean, offline-rendered HTML version of `reports_llm/ANOMALY_FAMILIES.md` with formatted math, Executive Summary, Master Summary Table, and per-family cards linking directly into each family's interactive trace (`traces/<witness_id>.html`) and raw witness JSON (`witnesses/<witness_id>.json`).
+
+#### 2. LLM Rationale Parsing & Zero-CDN Math Formatting (`src/report/rationale.rs`)
+- **Zero schema changes:** Parses `reports_llm/ANOMALY_FAMILIES.md` automatically by matching each `#### Family ...` section's `witnesses_llm/<id>.json` / `trajectories/<id>.svg` reference (and cross-checking Master Summary Table rows) to attach structured rationale metadata to the matching `Witness.id`. Works immediately with existing `witnesses_llm/` and `reports_llm/ANOMALY_FAMILIES.md` files without altering §6.3 `Witness` JSON.
+- **100% Self-Contained Offline Math Rendering:** Zero external CDNs, external fonts, or JS frameworks. Inline LaTeX formulas (`$...$`) in `ANOMALY_FAMILIES.md` are converted in Rust into clean semantic HTML/Unicode math (Greek symbols `\rho`, `\Delta`, `\alpha`, `\sigma`, `\pi`, `\gamma`, operators `\to`, `\le`, `\ge`, `\neq`, `\infty`, `\approx`, `\in`, `\notin`, `\subseteq`, `\times`, `\cdot`, `\frac{a}{b}`, `\text{...}`, superscripts `<sup>`, subscripts `<sub>`) so every page renders crisply offline (`file://`) and on GitHub Pages.
+
+#### 3. Coexistence with Static SVGs & CLI Workflow
+- **Static SVGs preserved locally:** `report` continues generating `summary.md` and full stacked static `<witness_id>.svg` diagrams unchanged by default. Passing `report --html` additionally generates a self-contained single-suite interactive HTML explorer in `<report-dir>/html/`.
+- **Lean GitHub Pages bundle (`site`):** `cargo run --release -- site` aggregates all present local suites (`witnesses/`, `witnesses_generalized/`, `witnesses_llm/` + `reports_llm/ANOMALY_FAMILIES.md`) into `docs/`, bundling interactive HTML traces + downloadable raw `<witness_id>.json` files while intentionally omitting the large stacked static `.svg` files to keep git commits compact. Stale generated files under `docs/` are cleared on each `site` run so `docs/` always reflects the latest local run cleanly.
+
+#### 4. GitHub Pages Publishing (Tracked `docs/` on `main`)
+- `witnesses*/` and `reports*/` remain excluded in `.gitignore`, while `docs/` is tracked on `main` and includes `docs/.nojekyll`.
+- Publishing workflow after any local run:
+  1. Run `explore` / `report` / `generalize` (and Post-Phase-B LLM analysis as needed) locally via `podman`.
+  2. Run `podman run --rm -v "$(pwd):/app/work" ... site` (or bind-mounting `witnesses*`, `reports_llm`, and `docs`) to regenerate `docs/` from the latest local outputs.
+  3. Commit and push `docs/` to `main`.
+  4. Configure GitHub repository Settings → Pages → Source: **Deploy from a branch** → Branch: `main`, Folder: `/docs`.
+
 ---
 
 ## 7. Code Quality, Environment & Engineering Standards
@@ -302,6 +360,7 @@ Code must be written so another developer can read, understand, and modify it ea
   3. Offline $\text{OPT}$ monotonicity invariant (never exhibits an anomaly under Co-located or Distinct Nested initial configs).
   4. Algorithm-specific unit tests (Lazy DC rational midpoints on lines/trees, Balance($\alpha$) cumulative costs, WFA DP consistency, Harmonic hand-checked expected costs).
   5. SVG algorithm-trace rendering tests covering all metric families (`uniform`, `line`, `tree`, `general`) and algorithm state annotations (`fifo`, `greedy`, `lazy-dc`, `balance`, `wfa`, `harmonic`), verifying metric geometry/weights, side-by-side server configurations, algorithm state, and anomaly-origin markers.
+  6. Interactive HTML & rationale tests verifying `ANOMALY_FAMILIES.md` parsing across all 33 LLM witness IDs, offline LaTeX-to-HTML/Unicode conversion, per-step SVG snapshot parity, `NON-ANOMALY` flagging in HTML, and multi-suite static site structure (`index.html`, `.nojekyll`, `assets/`, suite pages, trace pages, and raw JSON copies with zero external CDN URLs).
 
 ---
 
@@ -314,3 +373,4 @@ Execute in order, verifying `fmt`, `clippy`, and `test` inside the Ubuntu 26.04 
 3. **Milestone 3 — Core $k$-Server Algorithms:** Implement `Greedy`, `LazyDC` (line & tree with exact rational virtual positions), `Balance(alpha)` ($\alpha = 1, 2$), `WFA`, and `Harmonic` (exact `BigRational` DP), each with hand-checked unit tests.
 4. **Milestone 4 — Heuristic Search & Post-Discovery Pipeline:** Implement Tier 2 randomized + simulated annealing/evolutionary search (`src/search/heuristic.rs`), Tier 3 near-miss retention, witness minimizer, integer-scaled perturbation tagger, and cycle detector.
 5. **Milestone 5 — Reporting, Visualization & Initial Sweep:** Implement JSON witness export, `reports/summary.md` with ASCII traces, step-by-step metric-embedded SVG algorithm-trace visualizations (§6.4) with server configurations, algorithm state, and anomaly-origin highlights, CLI subcommands, and run the initial exploration sweep across all v1 algorithms and metrics.
+6. **Milestone 6 — Interactive HTML Trace Explorer & GitHub Pages Publishing:** Expose reusable pure-integer per-step SVG snapshot & cost-strip primitives from `src/report/svg.rs`, implement `src/report/rationale.rs` (`ANOMALY_FAMILIES.md` parser + zero-CDN LaTeX-to-HTML/Unicode formatter) and `src/report/html.rs` (multi-suite landing page, interactive Discovery Matrix / filterable suite browsers, step-by-step interactive trace viewer with milestone jumps, synchronized cost scrubber, decision diff panel, and LLM rationale panel), wire the `site` subcommand and `report --html` flag in `src/main.rs`, add automated tests, update `README.md` with GitHub Pages instructions, and generate `docs/` from the current local run (§6.6).

@@ -20,10 +20,14 @@ use k_server_anomalies::generalize::{PhaseBConfig, run_phase_b_generalizer};
 use k_server_anomalies::metric::{
     Distance, GeneralMetric, LineMetric, Metric, MetricSpace, TreeMetric, UniformMetric,
 };
+use k_server_anomalies::report::html::{
+    SuiteSpec, generate_multi_suite_site, generate_single_suite_site,
+};
 use k_server_anomalies::report::json::{
     NearMissRecord, load_near_misses, load_witnesses, write_near_misses, write_witness,
 };
 use k_server_anomalies::report::markdown::render_summary_markdown;
+use k_server_anomalies::report::rationale::AnomalyFamiliesIndex;
 use k_server_anomalies::report::svg::render_trajectory_svg_verified;
 use k_server_anomalies::report::{finalize_witness, format_eval_brief};
 use k_server_anomalies::search::exact::{ExactSearchConfig, exact_bfs_search, insert_near_miss};
@@ -70,7 +74,8 @@ enum Commands {
         witness_dir: PathBuf,
     },
 
-    /// Read JSON witnesses and generate Markdown summary + SVG trajectory visualizations.
+    /// Read JSON witnesses and generate Markdown summary + SVG trajectory visualizations
+    /// (and optionally a self-contained single-suite interactive HTML explorer).
     Report {
         /// Directory containing JSON witness files.
         #[arg(long, default_value = "witnesses")]
@@ -79,6 +84,10 @@ enum Commands {
         /// Directory for output Markdown summary and SVG trajectory plots.
         #[arg(long, default_value = "reports")]
         report_dir: PathBuf,
+
+        /// Also emit a self-contained single-suite interactive HTML explorer in `<report-dir>/html`.
+        #[arg(long, default_value_t = false)]
+        html: bool,
     },
 
     /// Run the algorithmic Phase B generalizer on Phase A witnesses to maximize cost ratios,
@@ -107,6 +116,30 @@ enum Commands {
         /// Output directory for Phase B Markdown summary and SVG trajectory plots.
         #[arg(long, default_value = "reports_generalized")]
         report_dir: PathBuf,
+    },
+
+    /// Build a self-contained, zero-CDN multi-suite interactive HTML site from local witness
+    /// directories (and LLM rationales) ready for local viewing and GitHub Pages publishing.
+    Site {
+        /// Output directory for the generated static HTML site (default: `docs` for GitHub Pages).
+        #[arg(long, default_value = "docs")]
+        output_dir: PathBuf,
+
+        /// Phase A exploration JSON witness directory.
+        #[arg(long, default_value = "witnesses")]
+        phase_a_witnesses: PathBuf,
+
+        /// Phase B deterministic generalized JSON witness directory.
+        #[arg(long, default_value = "witnesses_generalized")]
+        phase_b_witnesses: PathBuf,
+
+        /// Post-Phase-B LLM input-family JSON witness directory.
+        #[arg(long, default_value = "witnesses_llm")]
+        llm_witnesses: PathBuf,
+
+        /// Path to `ANOMALY_FAMILIES.md` containing mathematical rationales for LLM witnesses.
+        #[arg(long, default_value = "reports_llm/ANOMALY_FAMILIES.md")]
+        llm_families_md: PathBuf,
     },
 }
 
@@ -183,7 +216,8 @@ fn main() -> ExitCode {
         Commands::Report {
             witness_dir,
             report_dir,
-        } => run_report(&witness_dir, &report_dir),
+            html,
+        } => run_report(&witness_dir, &report_dir, html),
         Commands::Generalize {
             input_witness_dir,
             seed,
@@ -198,6 +232,19 @@ fn main() -> ExitCode {
             cycle_reps,
             &witness_dir,
             &report_dir,
+        ),
+        Commands::Site {
+            output_dir,
+            phase_a_witnesses,
+            phase_b_witnesses,
+            llm_witnesses,
+            llm_families_md,
+        } => run_site(
+            &output_dir,
+            &phase_a_witnesses,
+            &phase_b_witnesses,
+            &llm_witnesses,
+            &llm_families_md,
         ),
     };
 
@@ -628,7 +675,7 @@ fn update_best_hit(
     }
 }
 
-fn run_report(witness_dir: &Path, report_dir: &Path) -> Result<(), String> {
+fn run_report(witness_dir: &Path, report_dir: &Path, emit_html: bool) -> Result<(), String> {
     let witnesses = load_witnesses(witness_dir)?;
     let near_misses = load_near_misses(witness_dir)?;
 
@@ -669,6 +716,34 @@ fn run_report(witness_dir: &Path, report_dir: &Path) -> Result<(), String> {
             summary_path.display(),
             witnesses.len(),
             traj_dir.display()
+        );
+    }
+
+    if emit_html {
+        let families_path = report_dir.join("ANOMALY_FAMILIES.md");
+        let families = if families_path.exists() {
+            Some(AnomalyFamiliesIndex::load_from_path(&families_path)?)
+        } else {
+            None
+        };
+        let suite_name = report_dir
+            .file_name()
+            .and_then(|s| s.to_str())
+            .unwrap_or("report");
+        let suite = SuiteSpec {
+            slug: suite_name,
+            title: &format!("Interactive Trace Report ({suite_name})"),
+            short_title: suite_name,
+            description: "Interactive step-by-step trace viewer generated directly from canonical exact-arithmetic witnesses.",
+            witnesses: &witnesses,
+            families: families.as_ref(),
+        };
+        let html_dir = report_dir.join("html");
+        let summary = generate_single_suite_site(&html_dir, &suite)?;
+        println!(
+            "Interactive HTML explorer generated: '{}/index.html' ({} traces).",
+            html_dir.display(),
+            summary.traces_written
         );
     }
     Ok(())
@@ -737,5 +812,111 @@ fn run_generalize(
         }
     }
 
-    run_report(witness_dir, report_dir)
+    run_report(witness_dir, report_dir, false)
+}
+
+fn run_site(
+    output_dir: &Path,
+    phase_a_dir: &Path,
+    phase_b_dir: &Path,
+    llm_dir: &Path,
+    llm_families_md: &Path,
+) -> Result<(), String> {
+    let load_optional =
+        |dir: &Path, label: &str| -> Result<Vec<k_server_anomalies::search::Witness>, String> {
+            if !dir.exists() {
+                println!("  [SKIP] {label}: directory '{}' not found", dir.display());
+                return Ok(Vec::new());
+            }
+            let list = load_witnesses(dir)?;
+            if list.is_empty() {
+                println!(
+                    "  [SKIP] {label}: no witness JSON files in '{}'",
+                    dir.display()
+                );
+            } else {
+                println!(
+                    "  [LOAD] {label}: {} witnesses from '{}'",
+                    list.len(),
+                    dir.display()
+                );
+            }
+            Ok(list)
+        };
+
+    let phase_a_witnesses = load_optional(phase_a_dir, "Phase A")?;
+    let phase_b_witnesses = load_optional(phase_b_dir, "Phase B (Generalized)")?;
+    let llm_witnesses = load_optional(llm_dir, "Post-Phase-B (LLM Families)")?;
+
+    let llm_families = if !llm_witnesses.is_empty() && llm_families_md.exists() {
+        let idx = AnomalyFamiliesIndex::load_from_path(llm_families_md)?;
+        println!(
+            "  [LOAD] LLM rationales: {} families parsed from '{}'",
+            idx.by_witness.len(),
+            llm_families_md.display()
+        );
+        Some(idx)
+    } else {
+        None
+    };
+
+    let mut suites = Vec::new();
+    if !phase_a_witnesses.is_empty() {
+        suites.push(SuiteSpec {
+            slug: "phase_a",
+            title: "Phase A — Exploration Sweep",
+            short_title: "Phase A",
+            description: "Automated Tier 1 exact BFS and Tier 2 heuristic/SA discovery sweep across all v1 algorithms, metric families, and initial configuration regimes.",
+            witnesses: &phase_a_witnesses,
+            families: None,
+        });
+    }
+    if !phase_b_witnesses.is_empty() {
+        suites.push(SuiteSpec {
+            slug: "phase_b",
+            title: "Phase B — Deterministic Generalization",
+            short_title: "Phase B",
+            description: "Witness-agnostic ratio maximization (weight scaling & coupled SA) and positive-Δ cycle / horizon extension per (algorithm, metric_family) pair.",
+            witnesses: &phase_b_witnesses,
+            families: None,
+        });
+    }
+    if !llm_witnesses.is_empty() {
+        suites.push(SuiteSpec {
+            slug: "llm",
+            title: "Post-Phase-B — LLM Parameterized Input Families",
+            short_title: "LLM Families",
+            description: "Clean parameterized anomaly input families synthesized from Phase B results, verified under exact replay, and paired with mathematical rationales.",
+            witnesses: &llm_witnesses,
+            families: llm_families.as_ref(),
+        });
+    }
+
+    if suites.is_empty() {
+        return Err(
+            "no witnesses found in any configured suite directory; run `explore`, `generalize`, or populate `witnesses_llm/` first"
+                .to_string(),
+        );
+    }
+
+    let summary = generate_multi_suite_site(output_dir, &suites)?;
+    if summary.non_anomaly_count > 0 {
+        println!(
+            "Interactive HTML site generated in '{}': {} suites, {} traces ({} flagged NON-ANOMALY). Open '{}/index.html'.",
+            output_dir.display(),
+            summary.suites_written,
+            summary.traces_written,
+            summary.non_anomaly_count,
+            output_dir.display()
+        );
+    } else {
+        println!(
+            "Interactive HTML site generated in '{}': {} suites, {} traces. Open '{}/index.html'.",
+            output_dir.display(),
+            summary.suites_written,
+            summary.traces_written,
+            output_dir.display()
+        );
+    }
+    Ok(())
 }
