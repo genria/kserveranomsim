@@ -1,0 +1,133 @@
+{
+  "id": "llm_balance2_general_k1_colocated_pull",
+  "algorithm": "balance2",
+  "metric": {
+    "kind": "general",
+    "n": 3,
+    "distances": [
+      [
+        0,
+        29,
+        5
+      ],
+      [
+        29,
+        0,
+        29
+      ],
+      [
+        5,
+        29,
+        0
+      ]
+    ]
+  },
+  "k": 1,
+  "init_mode": "colocated",
+  "initial_k": [
+    1
+  ],
+  "initial_k1": [
+    1,
+    1
+  ],
+  "sequence": [
+    2,
+    0,
+    2,
+    0,
+    2,
+    0
+  ],
+  "metrics": {
+    "cost_k": "54/1",
+    "cost_k1": "78/1",
+    "ratio": "13/9",
+    "additive_diff": "24/1",
+    "per_request_diff": "4/1",
+    "normalized_diff": "24/29"
+  },
+  "tie_break_tag": "strict",
+  "cycle_detected": false,
+  "seed": 0,
+  "trace": [
+    {
+      "step": 1,
+      "request": 2,
+      "servers_k": [
+        2
+      ],
+      "step_cost_k": "29/1",
+      "servers_k1": [
+        2,
+        1
+      ],
+      "step_cost_k1": "29/1"
+    },
+    {
+      "step": 2,
+      "request": 0,
+      "servers_k": [
+        0
+      ],
+      "step_cost_k": "5/1",
+      "servers_k1": [
+        0,
+        1
+      ],
+      "step_cost_k1": "5/1"
+    },
+    {
+      "step": 3,
+      "request": 2,
+      "servers_k": [
+        2
+      ],
+      "step_cost_k": "5/1",
+      "servers_k1": [
+        2,
+        1
+      ],
+      "step_cost_k1": "5/1"
+    },
+    {
+      "step": 4,
+      "request": 0,
+      "servers_k": [
+        0
+      ],
+      "step_cost_k": "5/1",
+      "servers_k1": [
+        0,
+        1
+      ],
+      "step_cost_k1": "5/1"
+    },
+    {
+      "step": 5,
+      "request": 2,
+      "servers_k": [
+        2
+      ],
+      "step_cost_k": "5/1",
+      "servers_k1": [
+        2,
+        1
+      ],
+      "step_cost_k1": "5/1"
+    },
+    {
+      "step": 6,
+      "request": 0,
+      "servers_k": [
+        0
+      ],
+      "step_cost_k": "5/1",
+      "servers_k1": [
+        2,
+        0
+      ],
+      "step_cost_k1": "29/1"
+    }
+  ]
+}

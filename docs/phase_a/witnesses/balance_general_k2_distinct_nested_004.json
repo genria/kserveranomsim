@@ -1,0 +1,108 @@
+{
+  "id": "balance_general_k2_distinct_nested_004",
+  "algorithm": "balance",
+  "metric": {
+    "kind": "general",
+    "n": 4,
+    "distances": [
+      [
+        0,
+        12,
+        25,
+        16
+      ],
+      [
+        12,
+        0,
+        15,
+        22
+      ],
+      [
+        25,
+        15,
+        0,
+        20
+      ],
+      [
+        16,
+        22,
+        20,
+        0
+      ]
+    ]
+  },
+  "k": 2,
+  "init_mode": "distinct_nested",
+  "initial_k": [
+    1,
+    2
+  ],
+  "initial_k1": [
+    1,
+    2,
+    3
+  ],
+  "sequence": [
+    0,
+    1,
+    2
+  ],
+  "metrics": {
+    "cost_k": "42/1",
+    "cost_k1": "47/1",
+    "ratio": "47/42",
+    "additive_diff": "5/1",
+    "per_request_diff": "5/3",
+    "normalized_diff": "1/5"
+  },
+  "tie_break_tag": "strict",
+  "cycle_detected": false,
+  "seed": 42,
+  "trace": [
+    {
+      "step": 1,
+      "request": 0,
+      "servers_k": [
+        0,
+        2
+      ],
+      "step_cost_k": "12/1",
+      "servers_k1": [
+        0,
+        2,
+        3
+      ],
+      "step_cost_k1": "12/1"
+    },
+    {
+      "step": 2,
+      "request": 1,
+      "servers_k": [
+        0,
+        1
+      ],
+      "step_cost_k": "15/1",
+      "servers_k1": [
+        0,
+        1,
+        3
+      ],
+      "step_cost_k1": "15/1"
+    },
+    {
+      "step": 3,
+      "request": 2,
+      "servers_k": [
+        0,
+        2
+      ],
+      "step_cost_k": "15/1",
+      "servers_k1": [
+        0,
+        1,
+        2
+      ],
+      "step_cost_k1": "20/1"
+    }
+  ]
+}

@@ -1,0 +1,581 @@
+{
+  "id": "llm_wfa_tree_k1_branch_cycle",
+  "algorithm": "wfa",
+  "metric": {
+    "kind": "tree",
+    "n": 5,
+    "distances": [
+      [
+        0,
+        20,
+        35,
+        25,
+        26
+      ],
+      [
+        20,
+        0,
+        15,
+        5,
+        46
+      ],
+      [
+        35,
+        15,
+        0,
+        20,
+        61
+      ],
+      [
+        25,
+        5,
+        20,
+        0,
+        51
+      ],
+      [
+        26,
+        46,
+        61,
+        51,
+        0
+      ]
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        20
+      ],
+      [
+        0,
+        4,
+        26
+      ],
+      [
+        1,
+        2,
+        15
+      ],
+      [
+        1,
+        3,
+        5
+      ]
+    ]
+  },
+  "k": 1,
+  "init_mode": "colocated",
+  "initial_k": [
+    3
+  ],
+  "initial_k1": [
+    3,
+    3
+  ],
+  "sequence": [
+    4,
+    0,
+    3,
+    1,
+    3,
+    2,
+    3,
+    4,
+    0,
+    3,
+    1,
+    3,
+    2,
+    3,
+    4,
+    0,
+    3,
+    1,
+    3,
+    2,
+    3,
+    4,
+    0,
+    3,
+    1,
+    3,
+    2,
+    3,
+    4,
+    0,
+    3,
+    1,
+    3,
+    2,
+    3
+  ],
+  "metrics": {
+    "cost_k": "760/1",
+    "cost_k1": "950/1",
+    "ratio": "5/4",
+    "additive_diff": "190/1",
+    "per_request_diff": "38/7",
+    "normalized_diff": "190/61"
+  },
+  "tie_break_tag": "strict",
+  "cycle_detected": true,
+  "seed": 0,
+  "trace": [
+    {
+      "step": 1,
+      "request": 4,
+      "servers_k": [
+        4
+      ],
+      "step_cost_k": "51/1",
+      "servers_k1": [
+        4,
+        3
+      ],
+      "step_cost_k1": "51/1"
+    },
+    {
+      "step": 2,
+      "request": 0,
+      "servers_k": [
+        0
+      ],
+      "step_cost_k": "26/1",
+      "servers_k1": [
+        4,
+        0
+      ],
+      "step_cost_k1": "25/1"
+    },
+    {
+      "step": 3,
+      "request": 3,
+      "servers_k": [
+        3
+      ],
+      "step_cost_k": "25/1",
+      "servers_k1": [
+        4,
+        3
+      ],
+      "step_cost_k1": "25/1"
+    },
+    {
+      "step": 4,
+      "request": 1,
+      "servers_k": [
+        1
+      ],
+      "step_cost_k": "5/1",
+      "servers_k1": [
+        4,
+        1
+      ],
+      "step_cost_k1": "5/1"
+    },
+    {
+      "step": 5,
+      "request": 3,
+      "servers_k": [
+        3
+      ],
+      "step_cost_k": "5/1",
+      "servers_k1": [
+        4,
+        3
+      ],
+      "step_cost_k1": "5/1"
+    },
+    {
+      "step": 6,
+      "request": 2,
+      "servers_k": [
+        2
+      ],
+      "step_cost_k": "20/1",
+      "servers_k1": [
+        4,
+        2
+      ],
+      "step_cost_k1": "20/1"
+    },
+    {
+      "step": 7,
+      "request": 3,
+      "servers_k": [
+        3
+      ],
+      "step_cost_k": "20/1",
+      "servers_k1": [
+        3,
+        2
+      ],
+      "step_cost_k1": "51/1"
+    },
+    {
+      "step": 8,
+      "request": 4,
+      "servers_k": [
+        4
+      ],
+      "step_cost_k": "51/1",
+      "servers_k1": [
+        3,
+        4
+      ],
+      "step_cost_k1": "61/1"
+    },
+    {
+      "step": 9,
+      "request": 0,
+      "servers_k": [
+        0
+      ],
+      "step_cost_k": "26/1",
+      "servers_k1": [
+        0,
+        4
+      ],
+      "step_cost_k1": "25/1"
+    },
+    {
+      "step": 10,
+      "request": 3,
+      "servers_k": [
+        3
+      ],
+      "step_cost_k": "25/1",
+      "servers_k1": [
+        3,
+        4
+      ],
+      "step_cost_k1": "25/1"
+    },
+    {
+      "step": 11,
+      "request": 1,
+      "servers_k": [
+        1
+      ],
+      "step_cost_k": "5/1",
+      "servers_k1": [
+        1,
+        4
+      ],
+      "step_cost_k1": "5/1"
+    },
+    {
+      "step": 12,
+      "request": 3,
+      "servers_k": [
+        3
+      ],
+      "step_cost_k": "5/1",
+      "servers_k1": [
+        3,
+        4
+      ],
+      "step_cost_k1": "5/1"
+    },
+    {
+      "step": 13,
+      "request": 2,
+      "servers_k": [
+        2
+      ],
+      "step_cost_k": "20/1",
+      "servers_k1": [
+        2,
+        4
+      ],
+      "step_cost_k1": "20/1"
+    },
+    {
+      "step": 14,
+      "request": 3,
+      "servers_k": [
+        3
+      ],
+      "step_cost_k": "20/1",
+      "servers_k1": [
+        2,
+        3
+      ],
+      "step_cost_k1": "51/1"
+    },
+    {
+      "step": 15,
+      "request": 4,
+      "servers_k": [
+        4
+      ],
+      "step_cost_k": "51/1",
+      "servers_k1": [
+        4,
+        3
+      ],
+      "step_cost_k1": "61/1"
+    },
+    {
+      "step": 16,
+      "request": 0,
+      "servers_k": [
+        0
+      ],
+      "step_cost_k": "26/1",
+      "servers_k1": [
+        4,
+        0
+      ],
+      "step_cost_k1": "25/1"
+    },
+    {
+      "step": 17,
+      "request": 3,
+      "servers_k": [
+        3
+      ],
+      "step_cost_k": "25/1",
+      "servers_k1": [
+        4,
+        3
+      ],
+      "step_cost_k1": "25/1"
+    },
+    {
+      "step": 18,
+      "request": 1,
+      "servers_k": [
+        1
+      ],
+      "step_cost_k": "5/1",
+      "servers_k1": [
+        4,
+        1
+      ],
+      "step_cost_k1": "5/1"
+    },
+    {
+      "step": 19,
+      "request": 3,
+      "servers_k": [
+        3
+      ],
+      "step_cost_k": "5/1",
+      "servers_k1": [
+        4,
+        3
+      ],
+      "step_cost_k1": "5/1"
+    },
+    {
+      "step": 20,
+      "request": 2,
+      "servers_k": [
+        2
+      ],
+      "step_cost_k": "20/1",
+      "servers_k1": [
+        4,
+        2
+      ],
+      "step_cost_k1": "20/1"
+    },
+    {
+      "step": 21,
+      "request": 3,
+      "servers_k": [
+        3
+      ],
+      "step_cost_k": "20/1",
+      "servers_k1": [
+        3,
+        2
+      ],
+      "step_cost_k1": "51/1"
+    },
+    {
+      "step": 22,
+      "request": 4,
+      "servers_k": [
+        4
+      ],
+      "step_cost_k": "51/1",
+      "servers_k1": [
+        3,
+        4
+      ],
+      "step_cost_k1": "61/1"
+    },
+    {
+      "step": 23,
+      "request": 0,
+      "servers_k": [
+        0
+      ],
+      "step_cost_k": "26/1",
+      "servers_k1": [
+        0,
+        4
+      ],
+      "step_cost_k1": "25/1"
+    },
+    {
+      "step": 24,
+      "request": 3,
+      "servers_k": [
+        3
+      ],
+      "step_cost_k": "25/1",
+      "servers_k1": [
+        3,
+        4
+      ],
+      "step_cost_k1": "25/1"
+    },
+    {
+      "step": 25,
+      "request": 1,
+      "servers_k": [
+        1
+      ],
+      "step_cost_k": "5/1",
+      "servers_k1": [
+        1,
+        4
+      ],
+      "step_cost_k1": "5/1"
+    },
+    {
+      "step": 26,
+      "request": 3,
+      "servers_k": [
+        3
+      ],
+      "step_cost_k": "5/1",
+      "servers_k1": [
+        3,
+        4
+      ],
+      "step_cost_k1": "5/1"
+    },
+    {
+      "step": 27,
+      "request": 2,
+      "servers_k": [
+        2
+      ],
+      "step_cost_k": "20/1",
+      "servers_k1": [
+        2,
+        4
+      ],
+      "step_cost_k1": "20/1"
+    },
+    {
+      "step": 28,
+      "request": 3,
+      "servers_k": [
+        3
+      ],
+      "step_cost_k": "20/1",
+      "servers_k1": [
+        2,
+        3
+      ],
+      "step_cost_k1": "51/1"
+    },
+    {
+      "step": 29,
+      "request": 4,
+      "servers_k": [
+        4
+      ],
+      "step_cost_k": "51/1",
+      "servers_k1": [
+        4,
+        3
+      ],
+      "step_cost_k1": "61/1"
+    },
+    {
+      "step": 30,
+      "request": 0,
+      "servers_k": [
+        0
+      ],
+      "step_cost_k": "26/1",
+      "servers_k1": [
+        4,
+        0
+      ],
+      "step_cost_k1": "25/1"
+    },
+    {
+      "step": 31,
+      "request": 3,
+      "servers_k": [
+        3
+      ],
+      "step_cost_k": "25/1",
+      "servers_k1": [
+        4,
+        3
+      ],
+      "step_cost_k1": "25/1"
+    },
+    {
+      "step": 32,
+      "request": 1,
+      "servers_k": [
+        1
+      ],
+      "step_cost_k": "5/1",
+      "servers_k1": [
+        4,
+        1
+      ],
+      "step_cost_k1": "5/1"
+    },
+    {
+      "step": 33,
+      "request": 3,
+      "servers_k": [
+        3
+      ],
+      "step_cost_k": "5/1",
+      "servers_k1": [
+        4,
+        3
+      ],
+      "step_cost_k1": "5/1"
+    },
+    {
+      "step": 34,
+      "request": 2,
+      "servers_k": [
+        2
+      ],
+      "step_cost_k": "20/1",
+      "servers_k1": [
+        4,
+        2
+      ],
+      "step_cost_k1": "20/1"
+    },
+    {
+      "step": 35,
+      "request": 3,
+      "servers_k": [
+        3
+      ],
+      "step_cost_k": "20/1",
+      "servers_k1": [
+        3,
+        2
+      ],
+      "step_cost_k1": "51/1"
+    }
+  ]
+}

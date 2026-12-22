@@ -1,0 +1,89 @@
+{
+  "id": "llm_balance_tree_k1_colocated_debt",
+  "algorithm": "balance",
+  "metric": {
+    "kind": "tree",
+    "n": 3,
+    "distances": [
+      [
+        0,
+        1,
+        100
+      ],
+      [
+        1,
+        0,
+        101
+      ],
+      [
+        100,
+        101,
+        0
+      ]
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        2,
+        100
+      ]
+    ]
+  },
+  "k": 1,
+  "init_mode": "colocated",
+  "initial_k": [
+    2
+  ],
+  "initial_k1": [
+    2,
+    2
+  ],
+  "sequence": [
+    1,
+    0
+  ],
+  "metrics": {
+    "cost_k": "102/1",
+    "cost_k1": "201/1",
+    "ratio": "67/34",
+    "additive_diff": "99/1",
+    "per_request_diff": "99/2",
+    "normalized_diff": "99/101"
+  },
+  "tie_break_tag": "strict",
+  "cycle_detected": false,
+  "seed": 0,
+  "trace": [
+    {
+      "step": 1,
+      "request": 1,
+      "servers_k": [
+        1
+      ],
+      "step_cost_k": "101/1",
+      "servers_k1": [
+        1,
+        2
+      ],
+      "step_cost_k1": "101/1"
+    },
+    {
+      "step": 2,
+      "request": 0,
+      "servers_k": [
+        0
+      ],
+      "step_cost_k": "1/1",
+      "servers_k1": [
+        1,
+        0
+      ],
+      "step_cost_k1": "100/1"
+    }
+  ]
+}

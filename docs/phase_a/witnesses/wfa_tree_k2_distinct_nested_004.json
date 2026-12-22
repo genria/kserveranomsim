@@ -1,0 +1,173 @@
+{
+  "id": "wfa_tree_k2_distinct_nested_004",
+  "algorithm": "wfa",
+  "metric": {
+    "kind": "tree",
+    "n": 4,
+    "distances": [
+      [
+        0,
+        21,
+        20,
+        28
+      ],
+      [
+        21,
+        0,
+        41,
+        49
+      ],
+      [
+        20,
+        41,
+        0,
+        8
+      ],
+      [
+        28,
+        49,
+        8,
+        0
+      ]
+    ],
+    "edges": [
+      [
+        0,
+        2,
+        20
+      ],
+      [
+        0,
+        1,
+        21
+      ],
+      [
+        2,
+        3,
+        8
+      ]
+    ]
+  },
+  "k": 2,
+  "init_mode": "distinct_nested",
+  "initial_k": [
+    1,
+    2
+  ],
+  "initial_k1": [
+    1,
+    2,
+    0
+  ],
+  "sequence": [
+    3,
+    2,
+    3,
+    2,
+    3,
+    2
+  ],
+  "metrics": {
+    "cost_k": "48/1",
+    "cost_k1": "60/1",
+    "ratio": "5/4",
+    "additive_diff": "12/1",
+    "per_request_diff": "2/1",
+    "normalized_diff": "12/49"
+  },
+  "tie_break_tag": "strict",
+  "cycle_detected": false,
+  "seed": 42,
+  "trace": [
+    {
+      "step": 1,
+      "request": 3,
+      "servers_k": [
+        1,
+        3
+      ],
+      "step_cost_k": "8/1",
+      "servers_k1": [
+        1,
+        3,
+        0
+      ],
+      "step_cost_k1": "8/1"
+    },
+    {
+      "step": 2,
+      "request": 2,
+      "servers_k": [
+        1,
+        2
+      ],
+      "step_cost_k": "8/1",
+      "servers_k1": [
+        1,
+        2,
+        0
+      ],
+      "step_cost_k1": "8/1"
+    },
+    {
+      "step": 3,
+      "request": 3,
+      "servers_k": [
+        1,
+        3
+      ],
+      "step_cost_k": "8/1",
+      "servers_k1": [
+        1,
+        3,
+        0
+      ],
+      "step_cost_k1": "8/1"
+    },
+    {
+      "step": 4,
+      "request": 2,
+      "servers_k": [
+        1,
+        2
+      ],
+      "step_cost_k": "8/1",
+      "servers_k1": [
+        1,
+        2,
+        0
+      ],
+      "step_cost_k1": "8/1"
+    },
+    {
+      "step": 5,
+      "request": 3,
+      "servers_k": [
+        1,
+        3
+      ],
+      "step_cost_k": "8/1",
+      "servers_k1": [
+        1,
+        3,
+        0
+      ],
+      "step_cost_k1": "8/1"
+    },
+    {
+      "step": 6,
+      "request": 2,
+      "servers_k": [
+        1,
+        2
+      ],
+      "step_cost_k": "8/1",
+      "servers_k1": [
+        1,
+        3,
+        2
+      ],
+      "step_cost_k1": "20/1"
+    }
+  ]
+}

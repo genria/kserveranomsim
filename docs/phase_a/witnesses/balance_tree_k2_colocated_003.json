@@ -1,0 +1,125 @@
+{
+  "id": "balance_tree_k2_colocated_003",
+  "algorithm": "balance",
+  "metric": {
+    "kind": "tree",
+    "n": 4,
+    "distances": [
+      [
+        0,
+        5,
+        40,
+        41
+      ],
+      [
+        5,
+        0,
+        45,
+        46
+      ],
+      [
+        40,
+        45,
+        0,
+        1
+      ],
+      [
+        41,
+        46,
+        1,
+        0
+      ]
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        5
+      ],
+      [
+        0,
+        2,
+        40
+      ],
+      [
+        2,
+        3,
+        1
+      ]
+    ]
+  },
+  "k": 2,
+  "init_mode": "colocated",
+  "initial_k": [
+    0,
+    0
+  ],
+  "initial_k1": [
+    0,
+    0,
+    0
+  ],
+  "sequence": [
+    1,
+    3,
+    2
+  ],
+  "metrics": {
+    "cost_k": "47/1",
+    "cost_k1": "86/1",
+    "ratio": "86/47",
+    "additive_diff": "39/1",
+    "per_request_diff": "13/1",
+    "normalized_diff": "39/46"
+  },
+  "tie_break_tag": "strict",
+  "cycle_detected": false,
+  "seed": 42,
+  "trace": [
+    {
+      "step": 1,
+      "request": 1,
+      "servers_k": [
+        1,
+        0
+      ],
+      "step_cost_k": "5/1",
+      "servers_k1": [
+        1,
+        0,
+        0
+      ],
+      "step_cost_k1": "5/1"
+    },
+    {
+      "step": 2,
+      "request": 3,
+      "servers_k": [
+        1,
+        3
+      ],
+      "step_cost_k": "41/1",
+      "servers_k1": [
+        1,
+        3,
+        0
+      ],
+      "step_cost_k1": "41/1"
+    },
+    {
+      "step": 3,
+      "request": 2,
+      "servers_k": [
+        1,
+        2
+      ],
+      "step_cost_k": "1/1",
+      "servers_k1": [
+        1,
+        3,
+        2
+      ],
+      "step_cost_k1": "40/1"
+    }
+  ]
+}

@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Post-Phase-B — LLM Parameterized Input Families — k-Server Anomalies</title>
+  <link rel="stylesheet" href="../assets/viewer.css"/>
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner">
+  <a class="brand" href="../index.html"><span class="brand-mark">k+1</span> k-Server Anomalies</a>
+  <nav class="topbar-nav" aria-label="Report suites">
+    <a class="nav-link" href="../index.html">Overview</a>
+    <a class="nav-link" href="../phase_a/index.html">Phase A</a>
+    <a class="nav-link" href="../phase_b/index.html">Phase B</a>
+    <a class="nav-link active" href="../llm/index.html">LLM Families</a>
+  </nav>
+</div></header>
+<main class="container">
+<div class="breadcrumbs"><a href="../index.html">Overview</a> <span>/</span> <span>LLM Families</span></div>
+<section class="suite-header">
+  <div class="suite-header-row">
+    <div>
+      <h1>Post-Phase-B — LLM Parameterized Input Families</h1>
+      <p class="muted">Clean parameterized anomaly input families synthesized from Phase B results, verified under exact replay, and paired with mathematical rationales.</p>
+    </div>
+    <div class="header-actions"><a class="btn btn-secondary" href="families.html">Read Full Families Synthesis →</a></div>
+  </div>
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-val">37</div><div class="kpi-lbl">Confirmed Anomalies</div></div>
+    <div class="kpi"><div class="kpi-val">21</div><div class="kpi-lbl">(Algo, Metric) Pairs</div></div>
+    <div class="kpi"><div class="kpi-val"><code>250/21</code></div><div class="kpi-lbl">Best Exact ρ</div></div>
+    <div class="kpi"><div class="kpi-val">21</div><div class="kpi-lbl">Positive-Δ Cycles</div></div>
+  </div>
+</section>
+<section class="section">
+  <div class="section-head"><h2 class="section-title">Discovery Matrix</h2><span class="muted">Click any populated cell to filter the table below</span></div>
+  <div class="table-wrap"><table class="matrix-table">
+    <thead><tr><th>Algorithm</th><th>Uniform (K<sub>n</sub>)</th><th>1D Line</th><th>Tree / Star</th><th>General Metric</th></tr></thead><tbody>
+    <tr><th><code>fifo</code></th><td><button type="button" class="matrix-cell" data-matrix-algo="fifo" data-matrix-metric="uniform"><span class="matrix-cnt">1</span><span class="matrix-rho">max ρ = 11/7</span></button></td><td class="matrix-na">N/A</td><td class="matrix-na">N/A</td><td class="matrix-na">N/A</td></tr>
+    <tr><th><code>lru</code></th><td class="matrix-none">None</td><td class="matrix-na">N/A</td><td class="matrix-na">N/A</td><td class="matrix-na">N/A</td></tr>
+    <tr><th><code>greedy</code></th><td class="matrix-none">None</td><td><button type="button" class="matrix-cell" data-matrix-algo="greedy" data-matrix-metric="line"><span class="matrix-cnt">2</span><span class="matrix-rho">max ρ = 250/21</span></button></td><td><button type="button" class="matrix-cell" data-matrix-algo="greedy" data-matrix-metric="tree"><span class="matrix-cnt">1</span><span class="matrix-rho">max ρ = 250/21</span></button></td><td><button type="button" class="matrix-cell" data-matrix-algo="greedy" data-matrix-metric="general"><span class="matrix-cnt">1</span><span class="matrix-rho">max ρ = 250/21</span></button></td></tr>
+    <tr><th><code>lazy-dc</code></th><td class="matrix-na">N/A</td><td><button type="button" class="matrix-cell" data-matrix-algo="lazy-dc" data-matrix-metric="line"><span class="matrix-cnt">2</span><span class="matrix-rho">max ρ = 200/101</span></button></td><td><button type="button" class="matrix-cell" data-matrix-algo="lazy-dc" data-matrix-metric="tree"><span class="matrix-cnt">3</span><span class="matrix-rho">max ρ = 67/34</span></button></td><td class="matrix-na">N/A</td></tr>
+    <tr><th><code>balance</code></th><td><button type="button" class="matrix-cell" data-matrix-algo="balance" data-matrix-metric="uniform"><span class="matrix-cnt">1</span><span class="matrix-rho">max ρ = 11/7</span></button></td><td><button type="button" class="matrix-cell" data-matrix-algo="balance" data-matrix-metric="line"><span class="matrix-cnt">2</span><span class="matrix-rho">max ρ = 67/34</span></button></td><td><button type="button" class="matrix-cell" data-matrix-algo="balance" data-matrix-metric="tree"><span class="matrix-cnt">2</span><span class="matrix-rho">max ρ = 67/34</span></button></td><td><button type="button" class="matrix-cell" data-matrix-algo="balance" data-matrix-metric="general"><span class="matrix-cnt">2</span><span class="matrix-rho">max ρ = 200/101</span></button></td></tr>
+    <tr><th><code>balance2</code></th><td><button type="button" class="matrix-cell" data-matrix-algo="balance2" data-matrix-metric="uniform"><span class="matrix-cnt">1</span><span class="matrix-rho">max ρ = 11/7</span></button></td><td><button type="button" class="matrix-cell" data-matrix-algo="balance2" data-matrix-metric="line"><span class="matrix-cnt">2</span><span class="matrix-rho">max ρ = 93/64</span></button></td><td><button type="button" class="matrix-cell" data-matrix-algo="balance2" data-matrix-metric="tree"><span class="matrix-cnt">2</span><span class="matrix-rho">max ρ = 93/64</span></button></td><td><button type="button" class="matrix-cell" data-matrix-algo="balance2" data-matrix-metric="general"><span class="matrix-cnt">2</span><span class="matrix-rho">max ρ = 13/9</span></button></td></tr>
+    <tr><th><code>wfa</code></th><td><button type="button" class="matrix-cell" data-matrix-algo="wfa" data-matrix-metric="uniform"><span class="matrix-cnt">1</span><span class="matrix-rho">max ρ = 43/39</span></button></td><td><button type="button" class="matrix-cell" data-matrix-algo="wfa" data-matrix-metric="line"><span class="matrix-cnt">2</span><span class="matrix-rho">max ρ = 75/49</span></button></td><td><button type="button" class="matrix-cell" data-matrix-algo="wfa" data-matrix-metric="tree"><span class="matrix-cnt">2</span><span class="matrix-rho">max ρ = 62/43</span></button></td><td><button type="button" class="matrix-cell" data-matrix-algo="wfa" data-matrix-metric="general"><span class="matrix-cnt">2</span><span class="matrix-rho">max ρ = 3/2</span></button></td></tr>
+    <tr><th><code>harmonic</code></th><td class="matrix-none">None</td><td><button type="button" class="matrix-cell" data-matrix-algo="harmonic" data-matrix-metric="line"><span class="matrix-cnt">2</span><span class="matrix-rho">max ρ = 7782765416017/4187916496638</span></button></td><td><button type="button" class="matrix-cell" data-matrix-algo="harmonic" data-matrix-metric="tree"><span class="matrix-cnt">2</span><span class="matrix-rho">max ρ = 7782765416017/4187916496638</span></button></td><td><button type="button" class="matrix-cell" data-matrix-algo="harmonic" data-matrix-metric="general"><span class="matrix-cnt">2</span><span class="matrix-rho">max ρ = 149474213237622312046491140100/80463194926633561843254379807</span></button></td></tr>
+    </tbody></table></div>
+</section>
+<section class="section">
+  <div class="section-head">
+    <h2 class="section-title">Traces (37)</h2>
+    <span id="filter-count" class="muted">Showing 37 of 37 traces</span>
+  </div>
+  <div class="filter-bar">
+    <label class="filter-field filter-search">Search
+      <input id="filter-search" type="search" placeholder="Filter by witness ID, family, algo, metric..."/>
+    </label>
+    <label class="filter-field">Algorithm
+      <select id="filter-algo">
+        <option value="">All algorithms</option>
+        <option value="fifo">fifo</option>
+        <option value="lru">lru</option>
+        <option value="greedy">greedy</option>
+        <option value="lazy-dc">lazy-dc</option>
+        <option value="balance">balance (α=1)</option>
+        <option value="balance2">balance2 (α=2)</option>
+        <option value="wfa">wfa</option>
+        <option value="harmonic">harmonic</option>
+      </select>
+    </label>
+    <label class="filter-field">Metric
+      <select id="filter-metric">
+        <option value="">All metrics</option>
+        <option value="uniform">uniform</option>
+        <option value="line">line</option>
+        <option value="tree">tree</option>
+        <option value="general">general</option>
+      </select>
+    </label>
+    <label class="filter-field">Init Mode
+      <select id="filter-init">
+        <option value="">All modes</option>
+        <option value="colocated">colocated</option>
+        <option value="distinct_nested">distinct_nested</option>
+      </select>
+    </label>
+    <label class="filter-field">Tag
+      <select id="filter-tag">
+        <option value="">All tags</option>
+        <option value="strict">strict</option>
+        <option value="tie_dependent">tie_dependent</option>
+        <option value="unchecked">unchecked</option>
+      </select>
+    </label>
+    <label class="filter-field">Cycle
+      <select id="filter-cycle">
+        <option value="">All</option>
+        <option value="yes">Cycle only</option>
+        <option value="no">No cycle</option>
+      </select>
+    </label>
+    <label class="filter-field">Growth
+      <select id="filter-growth">
+        <option value="">All classes</option>
+        <option value="unbounded_cycle">unbounded_cycle</option>
+        <option value="unbounded_horizon">unbounded_horizon</option>
+        <option value="bounded_length_weight_scaling">bounded_length_weight_scaling</option>
+      </select>
+    </label>
+    <label class="filter-field">Sort by
+      <select id="sort-by">
+        <option value="default">Default (Algo / Metric)</option>
+        <option value="ratio-desc">Ratio ρ (High → Low)</option>
+        <option value="delta-desc">Delta Δ (High → Low)</option>
+        <option value="len-asc">Length |σ| (Short → Long)</option>
+        <option value="len-desc">Length |σ| (Long → Short)</option>
+        <option value="k-asc">k (Low → High)</option>
+      </select>
+    </label>
+    <button id="filter-reset" type="button" class="btn btn-ghost">Reset</button>
+  </div>
+  <div class="table-wrap"><table id="witness-table" class="data-table">
+    <thead><tr>
+      <th>Witness &amp; Family</th>
+      <th>Algo</th><th>Metric</th><th>k → k+1</th><th>Init</th><th>|σ|</th><th>Exact Costs</th><th>Ratio ρ</th><th>Delta Δ</th><th>Tag</th><th>Cycle</th><th>Open</th>
+    </tr></thead><tbody>
+      <tr data-idx="0" data-algo="balance" data-metric="general" data-init="distinct_nested" data-tag="strict" data-cycle="yes" data-growth="unbounded_cycle" data-ratio-rank="26" data-delta-rank="34" data-len="24" data-k="1" data-search="llm_balance_general_k1_c4_cycle balance general strict unbounded_cycle family 10b: weighted-$c_4$ 4-step debt-alternation cycle">
+        <td><a class="trace-link" href="traces/llm_balance_general_k1_c4_cycle.html"><code>llm_balance_general_k1_c4_cycle</code></a><div class="table-sub">10B. Weighted-<span class="math">C<sub>4</sub></span> Debt Cycle  <span class="pill pill-growth">unbounded_cycle</span></div></td>
+        <td><code>balance</code></td>
+        <td><code>general</code> <span class="muted">(|M|=4)</span></td>
+        <td>1 → 2</td>
+        <td><code>distinct_nested</code></td>
+        <td>24</td>
+        <td><code>612</code> → <code>1200</code></td>
+        <td><strong><code>100/51</code></strong></td>
+        <td><code>588</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="pill pill-cycle">cycle</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/llm_balance_general_k1_c4_cycle.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/llm_balance_general_k1_c4_cycle.json">JSON</a></td>
+      </tr>
+      <tr data-idx="1" data-algo="balance" data-metric="general" data-init="colocated" data-tag="strict" data-cycle="no" data-growth="bounded_length_weight_scaling" data-ratio-rank="31" data-delta-rank="20" data-len="2" data-k="1" data-search="llm_balance_general_k1_isosceles_debt balance general strict bounded_length_weight_scaling family 10a: isosceles triangle colocated debt overshoot">
+        <td><a class="trace-link" href="traces/llm_balance_general_k1_isosceles_debt.html"><code>llm_balance_general_k1_isosceles_debt</code></a><div class="table-sub">10A. Isosceles Debt Overshoot  <span class="pill pill-growth">bounded_length_weight_scaling</span></div></td>
+        <td><code>balance</code></td>
+        <td><code>general</code> <span class="muted">(|M|=3)</span></td>
+        <td>1 → 2</td>
+        <td><code>colocated</code></td>
+        <td>2</td>
+        <td><code>101</code> → <code>200</code></td>
+        <td><strong><code>200/101</code></strong></td>
+        <td><code>99</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="muted">—</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/llm_balance_general_k1_isosceles_debt.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/llm_balance_general_k1_isosceles_debt.json">JSON</a></td>
+      </tr>
+      <tr data-idx="2" data-algo="balance" data-metric="line" data-init="colocated" data-tag="strict" data-cycle="no" data-growth="bounded_length_weight_scaling" data-ratio-rank="28" data-delta-rank="21" data-len="2" data-k="1" data-search="llm_balance_line_k1_colocated_debt balance line strict bounded_length_weight_scaling family 8a: colocated 2-step cumulative-debt overshoot">
+        <td><a class="trace-link" href="traces/llm_balance_line_k1_colocated_debt.html"><code>llm_balance_line_k1_colocated_debt</code></a><div class="table-sub">8A. Colocated Debt Overshoot  <span class="pill pill-growth">bounded_length_weight_scaling</span></div></td>
+        <td><code>balance</code></td>
+        <td><code>line</code> <span class="muted">(|M|=3)</span></td>
+        <td>1 → 2</td>
+        <td><code>colocated</code></td>
+        <td>2</td>
+        <td><code>102</code> → <code>201</code></td>
+        <td><strong><code>67/34</code></strong></td>
+        <td><code>99</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="muted">—</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/llm_balance_line_k1_colocated_debt.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/llm_balance_line_k1_colocated_debt.json">JSON</a></td>
+      </tr>
+      <tr data-idx="3" data-algo="balance" data-metric="line" data-init="distinct_nested" data-tag="strict" data-cycle="yes" data-growth="unbounded_cycle" data-ratio-rank="27" data-delta-rank="35" data-len="24" data-k="1" data-search="llm_balance_line_k1_two_cluster_cycle balance line strict unbounded_cycle family 8b: two-cluster 4-step debt-alternation cycle">
+        <td><a class="trace-link" href="traces/llm_balance_line_k1_two_cluster_cycle.html"><code>llm_balance_line_k1_two_cluster_cycle</code></a><div class="table-sub">8B. Two-Cluster Debt Cycle  <span class="pill pill-growth">unbounded_cycle</span></div></td>
+        <td><code>balance</code></td>
+        <td><code>line</code> <span class="muted">(|M|=4)</span></td>
+        <td>1 → 2</td>
+        <td><code>distinct_nested</code></td>
+        <td>24</td>
+        <td><code>612</code> → <code>1200</code></td>
+        <td><strong><code>100/51</code></strong></td>
+        <td><code>588</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="pill pill-cycle">cycle</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/llm_balance_line_k1_two_cluster_cycle.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/llm_balance_line_k1_two_cluster_cycle.json">JSON</a></td>
+      </tr>
+      <tr data-idx="4" data-algo="balance" data-metric="tree" data-init="colocated" data-tag="strict" data-cycle="no" data-growth="bounded_length_weight_scaling" data-ratio-rank="29" data-delta-rank="22" data-len="2" data-k="1" data-search="llm_balance_tree_k1_colocated_debt balance tree strict bounded_length_weight_scaling family 9a: colocated 2-step tree debt overshoot">
+        <td><a class="trace-link" href="traces/llm_balance_tree_k1_colocated_debt.html"><code>llm_balance_tree_k1_colocated_debt</code></a><div class="table-sub">9A. Tree Colocated Debt  <span class="pill pill-growth">bounded_length_weight_scaling</span></div></td>
+        <td><code>balance</code></td>
+        <td><code>tree</code> <span class="muted">(|M|=3)</span></td>
+        <td>1 → 2</td>
+        <td><code>colocated</code></td>
+        <td>2</td>
+        <td><code>102</code> → <code>201</code></td>
+        <td><strong><code>67/34</code></strong></td>
+        <td><code>99</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="muted">—</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/llm_balance_tree_k1_colocated_debt.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/llm_balance_tree_k1_colocated_debt.json">JSON</a></td>
+      </tr>
+      <tr data-idx="5" data-algo="balance" data-metric="tree" data-init="distinct_nested" data-tag="strict" data-cycle="yes" data-growth="unbounded_cycle" data-ratio-rank="25" data-delta-rank="36" data-len="24" data-k="1" data-search="llm_balance_tree_k1_dumbbell_cycle balance tree strict unbounded_cycle family 9b: branching dumbbell-tree 4-step debt cycle">
+        <td><a class="trace-link" href="traces/llm_balance_tree_k1_dumbbell_cycle.html"><code>llm_balance_tree_k1_dumbbell_cycle</code></a><div class="table-sub">9B. Dumbbell-Tree Debt Cycle  <span class="pill pill-growth">unbounded_cycle</span></div></td>
+        <td><code>balance</code></td>
+        <td><code>tree</code> <span class="muted">(|M|=5)</span></td>
+        <td>1 → 2</td>
+        <td><code>distinct_nested</code></td>
+        <td>24</td>
+        <td><code>636</code> → <code>1236</code></td>
+        <td><strong><code>103/53</code></strong></td>
+        <td><code>600</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="pill pill-cycle">cycle</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/llm_balance_tree_k1_dumbbell_cycle.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/llm_balance_tree_k1_dumbbell_cycle.json">JSON</a></td>
+      </tr>
+      <tr data-idx="6" data-algo="balance" data-metric="uniform" data-init="distinct_nested" data-tag="tie_dependent" data-cycle="yes" data-growth="unbounded_cycle" data-ratio-rank="19" data-delta-rank="6" data-len="36" data-k="3" data-search="llm_balance_uniform_k3_belady_cycle balance uniform tie_dependent unbounded_cycle family 7a: uniform round-robin belady cycle">
+        <td><a class="trace-link" href="traces/llm_balance_uniform_k3_belady_cycle.html"><code>llm_balance_uniform_k3_belady_cycle</code></a><div class="table-sub">7A. Round-Robin Belady Cycle  <span class="pill pill-growth">unbounded_cycle</span></div></td>
+        <td><code>balance</code></td>
+        <td><code>uniform</code> <span class="muted">(|M|=5)</span></td>
+        <td>3 → 4</td>
+        <td><code>distinct_nested</code></td>
+        <td>36</td>
+        <td><code>21</code> → <code>33</code></td>
+        <td><strong><code>11/7</code></strong></td>
+        <td><code>12</code></td>
+        <td><span class="pill pill-tie">tie_dep</span></td>
+        <td><span class="pill pill-cycle">cycle</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/llm_balance_uniform_k3_belady_cycle.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/llm_balance_uniform_k3_belady_cycle.json">JSON</a></td>
+      </tr>
+      <tr data-idx="7" data-algo="balance2" data-metric="general" data-init="distinct_nested" data-tag="strict" data-cycle="yes" data-growth="unbounded_cycle" data-ratio-rank="10" data-delta-rank="25" data-len="24" data-k="1" data-search="llm_balance2_general_k1_c4_cycle balance2 general strict unbounded_cycle family 14b: non-tree weighted-$c_4$ 4-step slack cycle">
+        <td><a class="trace-link" href="traces/llm_balance2_general_k1_c4_cycle.html"><code>llm_balance2_general_k1_c4_cycle</code></a><div class="table-sub">14B. Weighted-<span class="math">C<sub>4</sub></span> Slack Cycle  <span class="pill pill-growth">unbounded_cycle</span></div></td>
+        <td><code>balance2</code></td>
+        <td><code>general</code> <span class="muted">(|M|=4)</span></td>
+        <td>1 → 2</td>
+        <td><code>distinct_nested</code></td>
+        <td>24</td>
+        <td><code>348</code> → <code>456</code></td>
+        <td><strong><code>38/29</code></strong></td>
+        <td><code>108</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="pill pill-cycle">cycle</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/llm_balance2_general_k1_c4_cycle.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/llm_balance2_general_k1_c4_cycle.json">JSON</a></td>
+      </tr>
+      <tr data-idx="8" data-algo="balance2" data-metric="general" data-init="colocated" data-tag="strict" data-cycle="no" data-growth="bounded_length_weight_scaling" data-ratio-rank="14" data-delta-rank="15" data-len="6" data-k="1" data-search="llm_balance2_general_k1_colocated_pull balance2 general strict bounded_length_weight_scaling family 14a: isosceles triangle colocated slack pull">
+        <td><a class="trace-link" href="traces/llm_balance2_general_k1_colocated_pull.html"><code>llm_balance2_general_k1_colocated_pull</code></a><div class="table-sub">14A. Isosceles Slack Pull  <span class="pill pill-growth">bounded_length_weight_scaling</span></div></td>
+        <td><code>balance2</code></td>
+        <td><code>general</code> <span class="muted">(|M|=3)</span></td>
+        <td>1 → 2</td>
+        <td><code>colocated</code></td>
+        <td>6</td>
+        <td><code>54</code> → <code>78</code></td>
+        <td><strong><code>13/9</code></strong></td>
+        <td><code>24</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="muted">—</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/llm_balance2_general_k1_colocated_pull.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/llm_balance2_general_k1_colocated_pull.json">JSON</a></td>
+      </tr>
+      <tr data-idx="9" data-algo="balance2" data-metric="line" data-init="colocated" data-tag="strict" data-cycle="no" data-growth="bounded_length_weight_scaling" data-ratio-rank="15" data-delta-rank="17" data-len="6" data-k="1" data-search="llm_balance2_line_k1_colocated_bounce balance2 line strict bounded_length_weight_scaling family 12a: colocated $m$-bounce threshold pull">
+        <td><a class="trace-link" href="traces/llm_balance2_line_k1_colocated_bounce.html"><code>llm_balance2_line_k1_colocated_bounce</code></a><div class="table-sub">12A. <span class="math">m</span>-Bounce Threshold Pull  <span class="pill pill-growth">bounded_length_weight_scaling</span></div></td>
+        <td><code>balance2</code></td>
+        <td><code>line</code> <span class="muted">(|M|=3)</span></td>
+        <td>1 → 2</td>
+        <td><code>colocated</code></td>
+        <td>6</td>
+        <td><code>64</code> → <code>93</code></td>
+        <td><strong><code>93/64</code></strong></td>
+        <td><code>29</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="muted">—</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/llm_balance2_line_k1_colocated_bounce.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/llm_balance2_line_k1_colocated_bounce.json">JSON</a></td>
+      </tr>
+      <tr data-idx="10" data-algo="balance2" data-metric="line" data-init="distinct_nested" data-tag="strict" data-cycle="yes" data-growth="unbounded_cycle" data-ratio-rank="11" data-delta-rank="26" data-len="24" data-k="1" data-search="llm_balance2_line_k1_slack_cycle balance2 line strict unbounded_cycle family 12b: sub-threshold 4-step slack cycle">
+        <td><a class="trace-link" href="traces/llm_balance2_line_k1_slack_cycle.html"><code>llm_balance2_line_k1_slack_cycle</code></a><div class="table-sub">12B. 4-Step Slack Cycle  <span class="pill pill-growth">unbounded_cycle</span></div></td>
+        <td><code>balance2</code></td>
+        <td><code>line</code> <span class="muted">(|M|=4)</span></td>
+        <td>1 → 2</td>
+        <td><code>distinct_nested</code></td>
+        <td>24</td>
+        <td><code>348</code> → <code>456</code></td>
+        <td><strong><code>38/29</code></strong></td>
+        <td><code>108</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="pill pill-cycle">cycle</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/llm_balance2_line_k1_slack_cycle.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/llm_balance2_line_k1_slack_cycle.json">JSON</a></td>
+      </tr>
+      <tr data-idx="11" data-algo="balance2" data-metric="tree" data-init="distinct_nested" data-tag="strict" data-cycle="yes" data-growth="unbounded_cycle" data-ratio-rank="5" data-delta-rank="19" data-len="24" data-k="1" data-search="llm_balance2_tree_k1_branch_cycle balance2 tree strict unbounded_cycle family 13b: branching-tree 4-step slack cycle">
+        <td><a class="trace-link" href="traces/llm_balance2_tree_k1_branch_cycle.html"><code>llm_balance2_tree_k1_branch_cycle</code></a><div class="table-sub">13B. Branching-Tree Slack Cycle  <span class="pill pill-growth">unbounded_cycle</span></div></td>
+        <td><code>balance2</code></td>
+        <td><code>tree</code> <span class="muted">(|M|=5)</span></td>
+        <td>1 → 2</td>
+        <td><code>distinct_nested</code></td>
+        <td>24</td>
+        <td><code>360</code> → <code>432</code></td>
+        <td><strong><code>6/5</code></strong></td>
+        <td><code>72</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="pill pill-cycle">cycle</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/llm_balance2_tree_k1_branch_cycle.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/llm_balance2_tree_k1_branch_cycle.json">JSON</a></td>
+      </tr>
+      <tr data-idx="12" data-algo="balance2" data-metric="tree" data-init="colocated" data-tag="strict" data-cycle="no" data-growth="bounded_length_weight_scaling" data-ratio-rank="16" data-delta-rank="18" data-len="6" data-k="1" data-search="llm_balance2_tree_k1_colocated_bounce balance2 tree strict bounded_length_weight_scaling family 13a: colocated tree $m$-bounce threshold pull">
+        <td><a class="trace-link" href="traces/llm_balance2_tree_k1_colocated_bounce.html"><code>llm_balance2_tree_k1_colocated_bounce</code></a><div class="table-sub">13A. Tree <span class="math">m</span>-Bounce Pull  <span class="pill pill-growth">bounded_length_weight_scaling</span></div></td>
+        <td><code>balance2</code></td>
+        <td><code>tree</code> <span class="muted">(|M|=3)</span></td>
+        <td>1 → 2</td>
+        <td><code>colocated</code></td>
+        <td>6</td>
+        <td><code>64</code> → <code>93</code></td>
+        <td><strong><code>93/64</code></strong></td>
+        <td><code>29</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="muted">—</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/llm_balance2_tree_k1_colocated_bounce.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/llm_balance2_tree_k1_colocated_bounce.json">JSON</a></td>
+      </tr>
+      <tr data-idx="13" data-algo="balance2" data-metric="uniform" data-init="distinct_nested" data-tag="tie_dependent" data-cycle="yes" data-growth="unbounded_cycle" data-ratio-rank="20" data-delta-rank="7" data-len="36" data-k="3" data-search="llm_balance2_uniform_k3_belady_cycle balance2 uniform tie_dependent unbounded_cycle family 11a: $\alpha = 2$ uniform round-robin belady cycle">
+        <td><a class="trace-link" href="traces/llm_balance2_uniform_k3_belady_cycle.html"><code>llm_balance2_uniform_k3_belady_cycle</code></a><div class="table-sub">11A. <span class="math">α=2</span> Belady Cycle  <span class="pill pill-growth">unbounded_cycle</span></div></td>
+        <td><code>balance2</code></td>
+        <td><code>uniform</code> <span class="muted">(|M|=5)</span></td>
+        <td>3 → 4</td>
+        <td><code>distinct_nested</code></td>
+        <td>36</td>
+        <td><code>21</code> → <code>33</code></td>
+        <td><strong><code>11/7</code></strong></td>
+        <td><code>12</code></td>
+        <td><span class="pill pill-tie">tie_dep</span></td>
+        <td><span class="pill pill-cycle">cycle</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/llm_balance2_uniform_k3_belady_cycle.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/llm_balance2_uniform_k3_belady_cycle.json">JSON</a></td>
+      </tr>
+      <tr data-idx="14" data-algo="fifo" data-metric="uniform" data-init="distinct_nested" data-tag="strict" data-cycle="yes" data-growth="unbounded_cycle" data-ratio-rank="21" data-delta-rank="8" data-len="36" data-k="3" data-search="llm_fifo_uniform_k3_belady_cycle fifo uniform strict unbounded_cycle family 1a: classic belady phase-desynchronization cycle">
+        <td><a class="trace-link" href="traces/llm_fifo_uniform_k3_belady_cycle.html"><code>llm_fifo_uniform_k3_belady_cycle</code></a><div class="table-sub">1A. Belady Cycle  <span class="pill pill-growth">unbounded_cycle</span></div></td>
+        <td><code>fifo</code></td>
+        <td><code>uniform</code> <span class="muted">(|M|=5)</span></td>
+        <td>3 → 4</td>
+        <td><code>distinct_nested</code></td>
+        <td>36</td>
+        <td><code>21</code> → <code>33</code></td>
+        <td><strong><code>11/7</code></strong></td>
+        <td><code>12</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="pill pill-cycle">cycle</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/llm_fifo_uniform_k3_belady_cycle.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/llm_fifo_uniform_k3_belady_cycle.json">JSON</a></td>
+      </tr>
+      <tr data-idx="15" data-algo="greedy" data-metric="general" data-init="distinct_nested" data-tag="tie_dependent" data-cycle="yes" data-growth="unbounded_cycle" data-ratio-rank="34" data-delta-rank="31" data-len="25" data-k="2" data-search="llm_greedy_general_k2_c4_capture greedy general tie_dependent unbounded_cycle family 4a: asymmetric weighted-$c_4$ equidistant capture trap">
+        <td><a class="trace-link" href="traces/llm_greedy_general_k2_c4_capture.html"><code>llm_greedy_general_k2_c4_capture</code></a><div class="table-sub">4A. Weighted-<span class="math">C<sub>4</sub></span> Capture Trap  <span class="pill pill-growth">unbounded_cycle</span></div></td>
+        <td><code>greedy</code></td>
+        <td><code>general</code> <span class="muted">(|M|=4)</span></td>
+        <td>2 → 3</td>
+        <td><code>distinct_nested</code></td>
+        <td>25</td>
+        <td><code>21</code> → <code>250</code></td>
+        <td><strong><code>250/21</code></strong></td>
+        <td><code>229</code></td>
+        <td><span class="pill pill-tie">tie_dep</span></td>
+        <td><span class="pill pill-cycle">cycle</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/llm_greedy_general_k2_c4_capture.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/llm_greedy_general_k2_c4_capture.json">JSON</a></td>
+      </tr>
+      <tr data-idx="16" data-algo="greedy" data-metric="line" data-init="colocated" data-tag="tie_dependent" data-cycle="yes" data-growth="unbounded_cycle" data-ratio-rank="33" data-delta-rank="30" data-len="28" data-k="2" data-search="llm_greedy_line_k2_colocated_trap greedy line tie_dependent unbounded_cycle family 2a: colocated midpoint tie-break oscillation">
+        <td><a class="trace-link" href="traces/llm_greedy_line_k2_colocated_trap.html"><code>llm_greedy_line_k2_colocated_trap</code></a><div class="table-sub">2A. Colocated Midpoint Trap  <span class="pill pill-growth">unbounded_cycle</span></div></td>
+        <td><code>greedy</code></td>
+        <td><code>line</code> <span class="muted">(|M|=4)</span></td>
+        <td>2 → 3</td>
+        <td><code>colocated</code></td>
+        <td>28</td>
+        <td><code>50</code> → <code>270</code></td>
+        <td><strong><code>27/5</code></strong></td>
+        <td><code>220</code></td>
+        <td><span class="pill pill-tie">tie_dep</span></td>
+        <td><span class="pill pill-cycle">cycle</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/llm_greedy_line_k2_colocated_trap.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/llm_greedy_line_k2_colocated_trap.json">JSON</a></td>
+      </tr>
+      <tr data-idx="17" data-algo="greedy" data-metric="line" data-init="distinct_nested" data-tag="tie_dependent" data-cycle="yes" data-growth="unbounded_cycle" data-ratio-rank="35" data-delta-rank="32" data-len="25" data-k="2" data-search="llm_greedy_line_k2_nested_capture greedy line tie_dependent unbounded_cycle family 2b: distinct-nested equidistant capture trap">
+        <td><a class="trace-link" href="traces/llm_greedy_line_k2_nested_capture.html"><code>llm_greedy_line_k2_nested_capture</code></a><div class="table-sub">2B. Nested Capture Trap  <span class="pill pill-growth">unbounded_cycle</span></div></td>
+        <td><code>greedy</code></td>
+        <td><code>line</code> <span class="muted">(|M|=4)</span></td>
+        <td>2 → 3</td>
+        <td><code>distinct_nested</code></td>
+        <td>25</td>
+        <td><code>21</code> → <code>250</code></td>
+        <td><strong><code>250/21</code></strong></td>
+        <td><code>229</code></td>
+        <td><span class="pill pill-tie">tie_dep</span></td>
+        <td><span class="pill pill-cycle">cycle</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/llm_greedy_line_k2_nested_capture.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/llm_greedy_line_k2_nested_capture.json">JSON</a></td>
+      </tr>
+      <tr data-idx="18" data-algo="greedy" data-metric="tree" data-init="distinct_nested" data-tag="tie_dependent" data-cycle="yes" data-growth="unbounded_cycle" data-ratio-rank="36" data-delta-rank="33" data-len="25" data-k="3" data-search="llm_greedy_tree_k3_branch_capture greedy tree tie_dependent unbounded_cycle family 3a: branching-tree equidistant capture trap">
+        <td><a class="trace-link" href="traces/llm_greedy_tree_k3_branch_capture.html"><code>llm_greedy_tree_k3_branch_capture</code></a><div class="table-sub">3A. Branching Capture Trap  <span class="pill pill-growth">unbounded_cycle</span></div></td>
+        <td><code>greedy</code></td>
+        <td><code>tree</code> <span class="muted">(|M|=5)</span></td>
+        <td>3 → 4</td>
+        <td><code>distinct_nested</code></td>
+        <td>25</td>
+        <td><code>21</code> → <code>250</code></td>
+        <td><strong><code>250/21</code></strong></td>
+        <td><code>229</code></td>
+        <td><span class="pill pill-tie">tie_dep</span></td>
+        <td><span class="pill pill-cycle">cycle</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/llm_greedy_tree_k3_branch_capture.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/llm_greedy_tree_k3_branch_capture.json">JSON</a></td>
+      </tr>
+      <tr data-idx="19" data-algo="harmonic" data-metric="general" data-init="distinct_nested" data-tag="strict" data-cycle="no" data-growth="unbounded_horizon" data-ratio-rank="22" data-delta-rank="9" data-len="14" data-k="1" data-search="llm_harmonic_general_k1_isosceles_horizon harmonic general strict unbounded_horizon family 21a: isosceles-triangle local-cluster horizon">
+        <td><a class="trace-link" href="traces/llm_harmonic_general_k1_isosceles_horizon.html"><code>llm_harmonic_general_k1_isosceles_horizon</code></a><div class="table-sub">21A. Isosceles Local Horizon  <span class="pill pill-growth">unbounded_horizon</span></div></td>
+        <td><code>harmonic</code></td>
+        <td><code>general</code> <span class="muted">(|M|=3)</span></td>
+        <td>1 → 2</td>
+        <td><code>distinct_nested</code></td>
+        <td>14</td>
+        <td><code>14</code> → <code>298948426475244624092982280200/11494742132376223120464911401</code></td>
+        <td><strong><code>149474213237622312046491140100/80463194926633561843254379807</code></strong></td>
+        <td><code>138022036621977500406473520586/11494742132376223120464911401</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="muted">—</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/llm_harmonic_general_k1_isosceles_horizon.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/llm_harmonic_general_k1_isosceles_horizon.json">JSON</a></td>
+      </tr>
+      <tr data-idx="20" data-algo="harmonic" data-metric="general" data-init="colocated" data-tag="strict" data-cycle="no" data-growth="unbounded_horizon" data-ratio-rank="0" data-delta-rank="0" data-len="30" data-k="1" data-search="llm_harmonic_general_k1_three_cluster_horizon harmonic general strict unbounded_horizon family 21b: symmetric 3-cluster unbounded horizon">
+        <td><a class="trace-link" href="traces/llm_harmonic_general_k1_three_cluster_horizon.html"><code>llm_harmonic_general_k1_three_cluster_horizon</code></a><div class="table-sub">21B. Symmetric 3-Cluster Horizon  <span class="pill pill-growth">unbounded_horizon</span></div></td>
+        <td><code>harmonic</code></td>
+        <td><code>general</code> <span class="muted">(|M|=6)</span></td>
+        <td>1 → 2</td>
+        <td><code>colocated</code></td>
+        <td>30</td>
+        <td><code>74</code> → <code>39062737622962359421/505447028499293771</code></td>
+        <td><strong><code>39062737622962359421/37403080108947739054</code></strong></td>
+        <td><code>1659657514014620367/505447028499293771</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="muted">—</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/llm_harmonic_general_k1_three_cluster_horizon.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/llm_harmonic_general_k1_three_cluster_horizon.json">JSON</a></td>
+      </tr>
+      <tr data-idx="21" data-algo="harmonic" data-metric="line" data-init="distinct_nested" data-tag="strict" data-cycle="no" data-growth="unbounded_horizon" data-ratio-rank="23" data-delta-rank="10" data-len="14" data-k="1" data-search="llm_harmonic_line_k1_local_horizon harmonic line strict unbounded_horizon family 19a: 3-point local-cluster absorption horizon">
+        <td><a class="trace-link" href="traces/llm_harmonic_line_k1_local_horizon.html"><code>llm_harmonic_line_k1_local_horizon</code></a><div class="table-sub">19A. Local-Cluster Horizon  <span class="pill pill-growth">unbounded_horizon</span></div></td>
+        <td><code>harmonic</code></td>
+        <td><code>line</code> <span class="muted">(|M|=3)</span></td>
+        <td>1 → 2</td>
+        <td><code>distinct_nested</code></td>
+        <td>14</td>
+        <td><code>14</code> → <code>7782765416017/299136892617</code></td>
+        <td><strong><code>7782765416017/4187916496638</code></strong></td>
+        <td><code>3594848919379/299136892617</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="muted">—</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/llm_harmonic_line_k1_local_horizon.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/llm_harmonic_line_k1_local_horizon.json">JSON</a></td>
+      </tr>
+      <tr data-idx="22" data-algo="harmonic" data-metric="line" data-init="distinct_nested" data-tag="strict" data-cycle="no" data-growth="unbounded_horizon" data-ratio-rank="3" data-delta-rank="3" data-len="24" data-k="1" data-search="llm_harmonic_line_k1_three_cluster_horizon harmonic line strict unbounded_horizon family 19b: 3-cluster rotating-pair unbounded horizon">
+        <td><a class="trace-link" href="traces/llm_harmonic_line_k1_three_cluster_horizon.html"><code>llm_harmonic_line_k1_three_cluster_horizon</code></a><div class="table-sub">19B. 3-Cluster Rotating Horizon  <span class="pill pill-growth">unbounded_horizon</span></div></td>
+        <td><code>harmonic</code></td>
+        <td><code>line</code> <span class="muted">(|M|=6)</span></td>
+        <td>1 → 2</td>
+        <td><code>distinct_nested</code></td>
+        <td>24</td>
+        <td><code>51</code> → <code>2154676365449045526877486981/37952282640655661153075200</code></td>
+        <td><strong><code>2154676365449045526877486981/1935566414673438718806835200</code></strong></td>
+        <td><code>219109950775606808070651781/37952282640655661153075200</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="muted">—</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/llm_harmonic_line_k1_three_cluster_horizon.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/llm_harmonic_line_k1_three_cluster_horizon.json">JSON</a></td>
+      </tr>
+      <tr data-idx="23" data-algo="harmonic" data-metric="tree" data-init="distinct_nested" data-tag="strict" data-cycle="no" data-growth="unbounded_horizon" data-ratio-rank="24" data-delta-rank="11" data-len="14" data-k="1" data-search="llm_harmonic_tree_k1_local_horizon harmonic tree strict unbounded_horizon family 20a: 3-vertex weighted-tree local-cluster horizon">
+        <td><a class="trace-link" href="traces/llm_harmonic_tree_k1_local_horizon.html"><code>llm_harmonic_tree_k1_local_horizon</code></a><div class="table-sub">20A. Tree Local Horizon  <span class="pill pill-growth">unbounded_horizon</span></div></td>
+        <td><code>harmonic</code></td>
+        <td><code>tree</code> <span class="muted">(|M|=3)</span></td>
+        <td>1 → 2</td>
+        <td><code>distinct_nested</code></td>
+        <td>14</td>
+        <td><code>14</code> → <code>7782765416017/299136892617</code></td>
+        <td><strong><code>7782765416017/4187916496638</code></strong></td>
+        <td><code>3594848919379/299136892617</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="muted">—</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/llm_harmonic_tree_k1_local_horizon.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/llm_harmonic_tree_k1_local_horizon.json">JSON</a></td>
+      </tr>
+      <tr data-idx="24" data-algo="harmonic" data-metric="tree" data-init="colocated" data-tag="strict" data-cycle="no" data-growth="unbounded_horizon" data-ratio-rank="1" data-delta-rank="2" data-len="30" data-k="1" data-search="llm_harmonic_tree_k1_three_cluster_horizon harmonic tree strict unbounded_horizon family 20b: 3-cluster star-of-pairs unbounded horizon">
+        <td><a class="trace-link" href="traces/llm_harmonic_tree_k1_three_cluster_horizon.html"><code>llm_harmonic_tree_k1_three_cluster_horizon</code></a><div class="table-sub">20B. Star-of-Pairs Horizon  <span class="pill pill-growth">unbounded_horizon</span></div></td>
+        <td><code>harmonic</code></td>
+        <td><code>tree</code> <span class="muted">(|M|=7)</span></td>
+        <td>1 → 2</td>
+        <td><code>colocated</code></td>
+        <td>30</td>
+        <td><code>74</code> → <code>662355475225370408401489/8393528207132049631104</code></td>
+        <td><strong><code>662355475225370408401489/621121087327771672701696</code></strong></td>
+        <td><code>41234387897598735699793/8393528207132049631104</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="muted">—</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/llm_harmonic_tree_k1_three_cluster_horizon.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/llm_harmonic_tree_k1_three_cluster_horizon.json">JSON</a></td>
+      </tr>
+      <tr data-idx="25" data-algo="lazy-dc" data-metric="line" data-init="distinct_nested" data-tag="strict" data-cycle="yes" data-growth="unbounded_cycle" data-ratio-rank="7" data-delta-rank="27" data-len="44" data-k="2" data-search="llm_lazy_dc_line_k2_desync_cycle lazy-dc line strict unbounded_cycle family 5b: 11-step virtual-desynchronization cycle">
+        <td><a class="trace-link" href="traces/llm_lazy_dc_line_k2_desync_cycle.html"><code>llm_lazy_dc_line_k2_desync_cycle</code></a><div class="table-sub">5B. 11-Step Desync Cycle  <span class="pill pill-growth">unbounded_cycle</span></div></td>
+        <td><code>lazy-dc</code></td>
+        <td><code>line</code> <span class="muted">(|M|=5)</span></td>
+        <td>2 → 3</td>
+        <td><code>distinct_nested</code></td>
+        <td>44</td>
+        <td><code>664</code> → <code>816</code></td>
+        <td><strong><code>102/83</code></strong></td>
+        <td><code>152</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="pill pill-cycle">cycle</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/llm_lazy_dc_line_k2_desync_cycle.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/llm_lazy_dc_line_k2_desync_cycle.json">JSON</a></td>
+      </tr>
+      <tr data-idx="26" data-algo="lazy-dc" data-metric="line" data-init="distinct_nested" data-tag="strict" data-cycle="no" data-growth="bounded_length_weight_scaling" data-ratio-rank="32" data-delta-rank="23" data-len="2" data-k="2" data-search="llm_lazy_dc_line_k2_virtual_overshoot lazy-dc line strict bounded_length_weight_scaling family 5a: 2-step virtual-hit physical overshoot">
+        <td><a class="trace-link" href="traces/llm_lazy_dc_line_k2_virtual_overshoot.html"><code>llm_lazy_dc_line_k2_virtual_overshoot</code></a><div class="table-sub">5A. Virtual-Hit Overshoot  <span class="pill pill-growth">bounded_length_weight_scaling</span></div></td>
+        <td><code>lazy-dc</code></td>
+        <td><code>line</code> <span class="muted">(|M|=5)</span></td>
+        <td>2 → 3</td>
+        <td><code>distinct_nested</code></td>
+        <td>2</td>
+        <td><code>101</code> → <code>200</code></td>
+        <td><strong><code>200/101</code></strong></td>
+        <td><code>99</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="muted">—</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/llm_lazy_dc_line_k2_virtual_overshoot.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/llm_lazy_dc_line_k2_virtual_overshoot.json">JSON</a></td>
+      </tr>
+      <tr data-idx="27" data-algo="lazy-dc" data-metric="tree" data-init="distinct_nested" data-tag="strict" data-cycle="no" data-growth="bounded_length_weight_scaling" data-ratio-rank="30" data-delta-rank="24" data-len="2" data-k="2" data-search="llm_lazy_dc_tree_k2_fork_overshoot lazy-dc tree strict bounded_length_weight_scaling family 6a: forked-tree 2-step virtual-hit overshoot">
+        <td><a class="trace-link" href="traces/llm_lazy_dc_tree_k2_fork_overshoot.html"><code>llm_lazy_dc_tree_k2_fork_overshoot</code></a><div class="table-sub">6A. Forked-Tree Overshoot  <span class="pill pill-growth">bounded_length_weight_scaling</span></div></td>
+        <td><code>lazy-dc</code></td>
+        <td><code>tree</code> <span class="muted">(|M|=5)</span></td>
+        <td>2 → 3</td>
+        <td><code>distinct_nested</code></td>
+        <td>2</td>
+        <td><code>102</code> → <code>201</code></td>
+        <td><strong><code>67/34</code></strong></td>
+        <td><code>99</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="muted">—</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/llm_lazy_dc_tree_k2_fork_overshoot.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/llm_lazy_dc_tree_k2_fork_overshoot.json">JSON</a></td>
+      </tr>
+      <tr data-idx="28" data-algo="lazy-dc" data-metric="tree" data-init="distinct_nested" data-tag="strict" data-cycle="yes" data-growth="unbounded_cycle" data-ratio-rank="8" data-delta-rank="28" data-len="44" data-k="2" data-search="llm_lazy_dc_tree_k2_path_cycle lazy-dc tree strict unbounded_cycle family 6c: weighted-tree strict 11-step desynchronization cycle">
+        <td><a class="trace-link" href="traces/llm_lazy_dc_tree_k2_path_cycle.html"><code>llm_lazy_dc_tree_k2_path_cycle</code></a><div class="table-sub">6C. Weighted-Tree Desync Cycle  <span class="pill pill-growth">unbounded_cycle</span></div></td>
+        <td><code>lazy-dc</code></td>
+        <td><code>tree</code> <span class="muted">(|M|=5)</span></td>
+        <td>2 → 3</td>
+        <td><code>distinct_nested</code></td>
+        <td>44</td>
+        <td><code>664</code> → <code>816</code></td>
+        <td><strong><code>102/83</code></strong></td>
+        <td><code>152</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="pill pill-cycle">cycle</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/llm_lazy_dc_tree_k2_path_cycle.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/llm_lazy_dc_tree_k2_path_cycle.json">JSON</a></td>
+      </tr>
+      <tr data-idx="29" data-algo="lazy-dc" data-metric="tree" data-init="colocated" data-tag="tie_dependent" data-cycle="yes" data-growth="unbounded_cycle" data-ratio-rank="12" data-delta-rank="4" data-len="52" data-k="3" data-search="llm_lazy_dc_tree_k3_star_cycle lazy-dc tree tie_dependent unbounded_cycle family 6b: colocated unit-star virtual-drift cycle">
+        <td><a class="trace-link" href="traces/llm_lazy_dc_tree_k3_star_cycle.html"><code>llm_lazy_dc_tree_k3_star_cycle</code></a><div class="table-sub">6B. Unit-Star Drift Cycle  <span class="pill pill-growth">unbounded_cycle</span></div></td>
+        <td><code>lazy-dc</code></td>
+        <td><code>tree</code> <span class="muted">(|M|=5)</span></td>
+        <td>3 → 4</td>
+        <td><code>colocated</code></td>
+        <td>52</td>
+        <td><code>29</code> → <code>40</code></td>
+        <td><strong><code>40/29</code></strong></td>
+        <td><code>11</code></td>
+        <td><span class="pill pill-tie">tie_dep</span></td>
+        <td><span class="pill pill-cycle">cycle</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/llm_lazy_dc_tree_k3_star_cycle.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/llm_lazy_dc_tree_k3_star_cycle.json">JSON</a></td>
+      </tr>
+      <tr data-idx="30" data-algo="wfa" data-metric="general" data-init="colocated" data-tag="strict" data-cycle="yes" data-growth="unbounded_cycle" data-ratio-rank="4" data-delta-rank="12" data-len="50" data-k="1" data-search="llm_wfa_general_k1_weighted_c4_cycle wfa general strict unbounded_cycle family 18b: weighted-$c_4$ strict pumping cycle">
+        <td><a class="trace-link" href="traces/llm_wfa_general_k1_weighted_c4_cycle.html"><code>llm_wfa_general_k1_weighted_c4_cycle</code></a><div class="table-sub">18B. Weighted-<span class="math">C<sub>4</sub></span> Pumping Cycle  <span class="pill pill-growth">unbounded_cycle</span></div></td>
+        <td><code>wfa</code></td>
+        <td><code>general</code> <span class="muted">(|M|=4)</span></td>
+        <td>1 → 2</td>
+        <td><code>colocated</code></td>
+        <td>50</td>
+        <td><code>106</code> → <code>121</code></td>
+        <td><strong><code>121/106</code></strong></td>
+        <td><code>15</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="pill pill-cycle">cycle</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/llm_wfa_general_k1_weighted_c4_cycle.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/llm_wfa_general_k1_weighted_c4_cycle.json">JSON</a></td>
+      </tr>
+      <tr data-idx="31" data-algo="wfa" data-metric="general" data-init="distinct_nested" data-tag="tie_dependent" data-cycle="yes" data-growth="unbounded_cycle" data-ratio-rank="17" data-delta-rank="5" data-len="34" data-k="2" data-search="llm_wfa_general_k2_c4_tie_cycle wfa general tie_dependent unbounded_cycle family 18a: asymmetric-$c_4$ work-function tie-break cycle">
+        <td><a class="trace-link" href="traces/llm_wfa_general_k2_c4_tie_cycle.html"><code>llm_wfa_general_k2_c4_tie_cycle</code></a><div class="table-sub">18A. Asymmetric-<span class="math">C<sub>4</sub></span> Tie Cycle  <span class="pill pill-growth">unbounded_cycle</span></div></td>
+        <td><code>wfa</code></td>
+        <td><code>general</code> <span class="muted">(|M|=4)</span></td>
+        <td>2 → 3</td>
+        <td><code>distinct_nested</code></td>
+        <td>34</td>
+        <td><code>22</code> → <code>33</code></td>
+        <td><strong><code>3/2</code></strong></td>
+        <td><code>11</code></td>
+        <td><span class="pill pill-tie">tie_dep</span></td>
+        <td><span class="pill pill-cycle">cycle</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/llm_wfa_general_k2_c4_tie_cycle.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/llm_wfa_general_k2_c4_tie_cycle.json">JSON</a></td>
+      </tr>
+      <tr data-idx="32" data-algo="wfa" data-metric="line" data-init="colocated" data-tag="strict" data-cycle="yes" data-growth="unbounded_cycle" data-ratio-rank="6" data-delta-rank="14" data-len="50" data-k="1" data-search="llm_wfa_line_k1_asymmetric_cycle wfa line strict unbounded_cycle family 16b: 4-point colocated work-function pumping cycle">
+        <td><a class="trace-link" href="traces/llm_wfa_line_k1_asymmetric_cycle.html"><code>llm_wfa_line_k1_asymmetric_cycle</code></a><div class="table-sub">16B. Asymmetric Pumping Cycle  <span class="pill pill-growth">unbounded_cycle</span></div></td>
+        <td><code>wfa</code></td>
+        <td><code>line</code> <span class="muted">(|M|=4)</span></td>
+        <td>1 → 2</td>
+        <td><code>colocated</code></td>
+        <td>50</td>
+        <td><code>106</code> → <code>129</code></td>
+        <td><strong><code>129/106</code></strong></td>
+        <td><code>23</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="pill pill-cycle">cycle</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/llm_wfa_line_k1_asymmetric_cycle.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/llm_wfa_line_k1_asymmetric_cycle.json">JSON</a></td>
+      </tr>
+      <tr data-idx="33" data-algo="wfa" data-metric="line" data-init="distinct_nested" data-tag="strict" data-cycle="no" data-growth="bounded_length_weight_scaling" data-ratio-rank="18" data-delta-rank="16" data-len="5" data-k="3" data-search="llm_wfa_line_k3_offset_overshoot wfa line strict bounded_length_weight_scaling family 16a: 5-point line work-function offset overshoot">
+        <td><a class="trace-link" href="traces/llm_wfa_line_k3_offset_overshoot.html"><code>llm_wfa_line_k3_offset_overshoot</code></a><div class="table-sub">16A. Line Offset Overshoot  <span class="pill pill-growth">bounded_length_weight_scaling</span></div></td>
+        <td><code>wfa</code></td>
+        <td><code>line</code> <span class="muted">(|M|=5)</span></td>
+        <td>3 → 4</td>
+        <td><code>distinct_nested</code></td>
+        <td>5</td>
+        <td><code>49</code> → <code>75</code></td>
+        <td><strong><code>75/49</code></strong></td>
+        <td><code>26</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="muted">—</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/llm_wfa_line_k3_offset_overshoot.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/llm_wfa_line_k3_offset_overshoot.json">JSON</a></td>
+      </tr>
+      <tr data-idx="34" data-algo="wfa" data-metric="tree" data-init="colocated" data-tag="strict" data-cycle="yes" data-growth="unbounded_cycle" data-ratio-rank="9" data-delta-rank="29" data-len="35" data-k="1" data-search="llm_wfa_tree_k1_branch_cycle wfa tree strict unbounded_cycle family 17b: colocated forked-tree 7-step pumping cycle">
+        <td><a class="trace-link" href="traces/llm_wfa_tree_k1_branch_cycle.html"><code>llm_wfa_tree_k1_branch_cycle</code></a><div class="table-sub">17B. Forked-Tree Pumping Cycle  <span class="pill pill-growth">unbounded_cycle</span></div></td>
+        <td><code>wfa</code></td>
+        <td><code>tree</code> <span class="muted">(|M|=5)</span></td>
+        <td>1 → 2</td>
+        <td><code>colocated</code></td>
+        <td>35</td>
+        <td><code>760</code> → <code>950</code></td>
+        <td><strong><code>5/4</code></strong></td>
+        <td><code>190</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="pill pill-cycle">cycle</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/llm_wfa_tree_k1_branch_cycle.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/llm_wfa_tree_k1_branch_cycle.json">JSON</a></td>
+      </tr>
+      <tr data-idx="35" data-algo="wfa" data-metric="tree" data-init="distinct_nested" data-tag="tie_dependent" data-cycle="no" data-growth="bounded_length_weight_scaling" data-ratio-rank="13" data-delta-rank="13" data-len="2" data-k="1" data-search="llm_wfa_tree_k1_star_tie_overshoot wfa tree tie_dependent bounded_length_weight_scaling family 17a: 3-star asymmetric-tie 2-step overshoot">
+        <td><a class="trace-link" href="traces/llm_wfa_tree_k1_star_tie_overshoot.html"><code>llm_wfa_tree_k1_star_tie_overshoot</code></a><div class="table-sub">17A. 3-Star Tie Overshoot  <span class="pill pill-growth">bounded_length_weight_scaling</span></div></td>
+        <td><code>wfa</code></td>
+        <td><code>tree</code> <span class="muted">(|M|=4)</span></td>
+        <td>1 → 2</td>
+        <td><code>distinct_nested</code></td>
+        <td>2</td>
+        <td><code>43</code> → <code>62</code></td>
+        <td><strong><code>62/43</code></strong></td>
+        <td><code>19</code></td>
+        <td><span class="pill pill-tie">tie_dep</span></td>
+        <td><span class="muted">—</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/llm_wfa_tree_k1_star_tie_overshoot.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/llm_wfa_tree_k1_star_tie_overshoot.json">JSON</a></td>
+      </tr>
+      <tr data-idx="36" data-algo="wfa" data-metric="uniform" data-init="distinct_nested" data-tag="tie_dependent" data-cycle="yes" data-growth="unbounded_cycle" data-ratio-rank="2" data-delta-rank="1" data-len="50" data-k="2" data-search="llm_wfa_uniform_k2_wf_tie_cycle wfa uniform tie_dependent unbounded_cycle family 15a: uniform $k_4$ work-function tie-break cycle">
+        <td><a class="trace-link" href="traces/llm_wfa_uniform_k2_wf_tie_cycle.html"><code>llm_wfa_uniform_k2_wf_tie_cycle</code></a><div class="table-sub">15A. <span class="math">K<sub>4</sub></span> WF Tie Cycle  <span class="pill pill-growth">unbounded_cycle</span></div></td>
+        <td><code>wfa</code></td>
+        <td><code>uniform</code> <span class="muted">(|M|=4)</span></td>
+        <td>2 → 3</td>
+        <td><code>distinct_nested</code></td>
+        <td>50</td>
+        <td><code>39</code> → <code>43</code></td>
+        <td><strong><code>43/39</code></strong></td>
+        <td><code>4</code></td>
+        <td><span class="pill pill-tie">tie_dep</span></td>
+        <td><span class="pill pill-cycle">cycle</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/llm_wfa_uniform_k2_wf_tie_cycle.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/llm_wfa_uniform_k2_wf_tie_cycle.json">JSON</a></td>
+      </tr>
+    </tbody></table></div>
+</section>
+</main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Generated by <strong>k-server-anomalies</strong> (exact integer / rational arithmetic, zero external CDNs).</span>
+    </div>
+  </footer>
+  <script src="../assets/viewer.js"></script>
+</body>
+</html>

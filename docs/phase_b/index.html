@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Phase B — Deterministic Generalization — k-Server Anomalies</title>
+  <link rel="stylesheet" href="../assets/viewer.css"/>
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner">
+  <a class="brand" href="../index.html"><span class="brand-mark">k+1</span> k-Server Anomalies</a>
+  <nav class="topbar-nav" aria-label="Report suites">
+    <a class="nav-link" href="../index.html">Overview</a>
+    <a class="nav-link" href="../phase_a/index.html">Phase A</a>
+    <a class="nav-link active" href="../phase_b/index.html">Phase B</a>
+    <a class="nav-link" href="../llm/index.html">LLM Families</a>
+  </nav>
+</div></header>
+<main class="container">
+<div class="breadcrumbs"><a href="../index.html">Overview</a> <span>/</span> <span>Phase B</span></div>
+<section class="suite-header">
+  <div class="suite-header-row">
+    <div>
+      <h1>Phase B — Deterministic Generalization</h1>
+      <p class="muted">Witness-agnostic ratio maximization (weight scaling &amp; coupled SA) and positive-Δ cycle / horizon extension per (algorithm, metric_family) pair.</p>
+    </div>
+    <div class="header-actions"></div>
+  </div>
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-val">38</div><div class="kpi-lbl">Confirmed Anomalies</div></div>
+    <div class="kpi"><div class="kpi-val">21</div><div class="kpi-lbl">(Algo, Metric) Pairs</div></div>
+    <div class="kpi"><div class="kpi-val"><code>392/29</code></div><div class="kpi-lbl">Best Exact ρ</div></div>
+    <div class="kpi"><div class="kpi-val">17</div><div class="kpi-lbl">Positive-Δ Cycles</div></div>
+  </div>
+</section>
+<section class="section">
+  <div class="section-head"><h2 class="section-title">Discovery Matrix</h2><span class="muted">Click any populated cell to filter the table below</span></div>
+  <div class="table-wrap"><table class="matrix-table">
+    <thead><tr><th>Algorithm</th><th>Uniform (K<sub>n</sub>)</th><th>1D Line</th><th>Tree / Star</th><th>General Metric</th></tr></thead><tbody>
+    <tr><th><code>fifo</code></th><td><button type="button" class="matrix-cell" data-matrix-algo="fifo" data-matrix-metric="uniform"><span class="matrix-cnt">2</span><span class="matrix-rho">max ρ = 8/5</span></button></td><td class="matrix-na">N/A</td><td class="matrix-na">N/A</td><td class="matrix-na">N/A</td></tr>
+    <tr><th><code>lru</code></th><td class="matrix-none">None</td><td class="matrix-na">N/A</td><td class="matrix-na">N/A</td><td class="matrix-na">N/A</td></tr>
+    <tr><th><code>greedy</code></th><td class="matrix-none">None</td><td><button type="button" class="matrix-cell" data-matrix-algo="greedy" data-matrix-metric="line"><span class="matrix-cnt">2</span><span class="matrix-rho">max ρ = 26/5</span></button></td><td><button type="button" class="matrix-cell" data-matrix-algo="greedy" data-matrix-metric="tree"><span class="matrix-cnt">2</span><span class="matrix-rho">max ρ = 392/29</span></button></td><td><button type="button" class="matrix-cell" data-matrix-algo="greedy" data-matrix-metric="general"><span class="matrix-cnt">2</span><span class="matrix-rho">max ρ = 10/1</span></button></td></tr>
+    <tr><th><code>lazy-dc</code></th><td class="matrix-na">N/A</td><td><button type="button" class="matrix-cell" data-matrix-algo="lazy-dc" data-matrix-metric="line"><span class="matrix-cnt">2</span><span class="matrix-rho">max ρ = 17/9</span></button></td><td><button type="button" class="matrix-cell" data-matrix-algo="lazy-dc" data-matrix-metric="tree"><span class="matrix-cnt">2</span><span class="matrix-rho">max ρ = 15/8</span></button></td><td class="matrix-na">N/A</td></tr>
+    <tr><th><code>balance</code></th><td><button type="button" class="matrix-cell" data-matrix-algo="balance" data-matrix-metric="uniform"><span class="matrix-cnt">1</span><span class="matrix-rho">max ρ = 8/7</span></button></td><td><button type="button" class="matrix-cell" data-matrix-algo="balance" data-matrix-metric="line"><span class="matrix-cnt">2</span><span class="matrix-rho">max ρ = 201/101</span></button></td><td><button type="button" class="matrix-cell" data-matrix-algo="balance" data-matrix-metric="tree"><span class="matrix-cnt">2</span><span class="matrix-rho">max ρ = 401/202</span></button></td><td><button type="button" class="matrix-cell" data-matrix-algo="balance" data-matrix-metric="general"><span class="matrix-cnt">2</span><span class="matrix-rho">max ρ = 23/12</span></button></td></tr>
+    <tr><th><code>balance2</code></th><td><button type="button" class="matrix-cell" data-matrix-algo="balance2" data-matrix-metric="uniform"><span class="matrix-cnt">1</span><span class="matrix-rho">max ρ = 8/7</span></button></td><td><button type="button" class="matrix-cell" data-matrix-algo="balance2" data-matrix-metric="line"><span class="matrix-cnt">2</span><span class="matrix-rho">max ρ = 76/53</span></button></td><td><button type="button" class="matrix-cell" data-matrix-algo="balance2" data-matrix-metric="tree"><span class="matrix-cnt">1</span><span class="matrix-rho">max ρ = 10/7</span></button></td><td><button type="button" class="matrix-cell" data-matrix-algo="balance2" data-matrix-metric="general"><span class="matrix-cnt">2</span><span class="matrix-rho">max ρ = 33/23</span></button></td></tr>
+    <tr><th><code>wfa</code></th><td><button type="button" class="matrix-cell" data-matrix-algo="wfa" data-matrix-metric="uniform"><span class="matrix-cnt">2</span><span class="matrix-rho">max ρ = 5/4</span></button></td><td><button type="button" class="matrix-cell" data-matrix-algo="wfa" data-matrix-metric="line"><span class="matrix-cnt">1</span><span class="matrix-rho">max ρ = 3/2</span></button></td><td><button type="button" class="matrix-cell" data-matrix-algo="wfa" data-matrix-metric="tree"><span class="matrix-cnt">2</span><span class="matrix-rho">max ρ = 56/39</span></button></td><td><button type="button" class="matrix-cell" data-matrix-algo="wfa" data-matrix-metric="general"><span class="matrix-cnt">2</span><span class="matrix-rho">max ρ = 3/2</span></button></td></tr>
+    <tr><th><code>harmonic</code></th><td class="matrix-none">None</td><td><button type="button" class="matrix-cell" data-matrix-algo="harmonic" data-matrix-metric="line"><span class="matrix-cnt">2</span><span class="matrix-rho">max ρ = 201/101</span></button></td><td><button type="button" class="matrix-cell" data-matrix-algo="harmonic" data-matrix-metric="tree"><span class="matrix-cnt">2</span><span class="matrix-rho">max ρ = 201/101</span></button></td><td><button type="button" class="matrix-cell" data-matrix-algo="harmonic" data-matrix-metric="general"><span class="matrix-cnt">2</span><span class="matrix-rho">max ρ = 400/201</span></button></td></tr>
+    </tbody></table></div>
+</section>
+<section class="section">
+  <div class="section-head">
+    <h2 class="section-title">Traces (38)</h2>
+    <span id="filter-count" class="muted">Showing 38 of 38 traces</span>
+  </div>
+  <div class="filter-bar">
+    <label class="filter-field filter-search">Search
+      <input id="filter-search" type="search" placeholder="Filter by witness ID, family, algo, metric..."/>
+    </label>
+    <label class="filter-field">Algorithm
+      <select id="filter-algo">
+        <option value="">All algorithms</option>
+        <option value="fifo">fifo</option>
+        <option value="lru">lru</option>
+        <option value="greedy">greedy</option>
+        <option value="lazy-dc">lazy-dc</option>
+        <option value="balance">balance (α=1)</option>
+        <option value="balance2">balance2 (α=2)</option>
+        <option value="wfa">wfa</option>
+        <option value="harmonic">harmonic</option>
+      </select>
+    </label>
+    <label class="filter-field">Metric
+      <select id="filter-metric">
+        <option value="">All metrics</option>
+        <option value="uniform">uniform</option>
+        <option value="line">line</option>
+        <option value="tree">tree</option>
+        <option value="general">general</option>
+      </select>
+    </label>
+    <label class="filter-field">Init Mode
+      <select id="filter-init">
+        <option value="">All modes</option>
+        <option value="colocated">colocated</option>
+        <option value="distinct_nested">distinct_nested</option>
+      </select>
+    </label>
+    <label class="filter-field">Tag
+      <select id="filter-tag">
+        <option value="">All tags</option>
+        <option value="strict">strict</option>
+        <option value="tie_dependent">tie_dependent</option>
+        <option value="unchecked">unchecked</option>
+      </select>
+    </label>
+    <label class="filter-field">Cycle
+      <select id="filter-cycle">
+        <option value="">All</option>
+        <option value="yes">Cycle only</option>
+        <option value="no">No cycle</option>
+      </select>
+    </label>
+    
+    <label class="filter-field">Sort by
+      <select id="sort-by">
+        <option value="default">Default (Algo / Metric)</option>
+        <option value="ratio-desc">Ratio ρ (High → Low)</option>
+        <option value="delta-desc">Delta Δ (High → Low)</option>
+        <option value="len-asc">Length |σ| (Short → Long)</option>
+        <option value="len-desc">Length |σ| (Long → Short)</option>
+        <option value="k-asc">k (Low → High)</option>
+      </select>
+    </label>
+    <button id="filter-reset" type="button" class="btn btn-ghost">Reset</button>
+  </div>
+  <div class="table-wrap"><table id="witness-table" class="data-table">
+    <thead><tr>
+      <th>Witness</th>
+      <th>Algo</th><th>Metric</th><th>k → k+1</th><th>Init</th><th>|σ|</th><th>Exact Costs</th><th>Ratio ρ</th><th>Delta Δ</th><th>Tag</th><th>Cycle</th><th>Open</th>
+    </tr></thead><tbody>
+      <tr data-idx="0" data-algo="balance" data-metric="general" data-init="distinct_nested" data-tag="strict" data-cycle="yes" data-growth="" data-ratio-rank="14" data-delta-rank="33" data-len="36" data-k="1" data-search="phaseb_balance_general_k1_cycle_ext balance general strict  ">
+        <td><a class="trace-link" href="traces/phaseb_balance_general_k1_cycle_ext.html"><code>phaseb_balance_general_k1_cycle_ext</code></a></td>
+        <td><code>balance</code></td>
+        <td><code>general</code> <span class="muted">(|M|=4)</span></td>
+        <td>1 → 2</td>
+        <td><code>distinct_nested</code></td>
+        <td>36</td>
+        <td><code>464</code> → <code>680</code></td>
+        <td><strong><code>85/58</code></strong></td>
+        <td><code>216</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="pill pill-cycle">cycle</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/phaseb_balance_general_k1_cycle_ext.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/phaseb_balance_general_k1_cycle_ext.json">JSON</a></td>
+      </tr>
+      <tr data-idx="1" data-algo="balance" data-metric="general" data-init="colocated" data-tag="strict" data-cycle="no" data-growth="" data-ratio-rank="22" data-delta-rank="23" data-len="3" data-k="1" data-search="phaseb_balance_general_k1_max_ratio balance general strict  ">
+        <td><a class="trace-link" href="traces/phaseb_balance_general_k1_max_ratio.html"><code>phaseb_balance_general_k1_max_ratio</code></a></td>
+        <td><code>balance</code></td>
+        <td><code>general</code> <span class="muted">(|M|=3)</span></td>
+        <td>1 → 2</td>
+        <td><code>colocated</code></td>
+        <td>3</td>
+        <td><code>24</code> → <code>46</code></td>
+        <td><strong><code>23/12</code></strong></td>
+        <td><code>22</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="muted">—</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/phaseb_balance_general_k1_max_ratio.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/phaseb_balance_general_k1_max_ratio.json">JSON</a></td>
+      </tr>
+      <tr data-idx="2" data-algo="balance" data-metric="line" data-init="distinct_nested" data-tag="strict" data-cycle="yes" data-growth="" data-ratio-rank="30" data-delta-rank="36" data-len="12" data-k="1" data-search="phaseb_balance_line_k1_cycle_ext balance line strict  ">
+        <td><a class="trace-link" href="traces/phaseb_balance_line_k1_cycle_ext.html"><code>phaseb_balance_line_k1_cycle_ext</code></a></td>
+        <td><code>balance</code></td>
+        <td><code>line</code> <span class="muted">(|M|=4)</span></td>
+        <td>1 → 2</td>
+        <td><code>distinct_nested</code></td>
+        <td>12</td>
+        <td><code>1212</code> → <code>2412</code></td>
+        <td><strong><code>201/101</code></strong></td>
+        <td><code>1200</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="pill pill-cycle">cycle</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/phaseb_balance_line_k1_cycle_ext.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/phaseb_balance_line_k1_cycle_ext.json">JSON</a></td>
+      </tr>
+      <tr data-idx="3" data-algo="balance" data-metric="line" data-init="colocated" data-tag="strict" data-cycle="no" data-growth="" data-ratio-rank="27" data-delta-rank="31" data-len="2" data-k="1" data-search="phaseb_balance_line_k1_max_ratio balance line strict  ">
+        <td><a class="trace-link" href="traces/phaseb_balance_line_k1_max_ratio.html"><code>phaseb_balance_line_k1_max_ratio</code></a></td>
+        <td><code>balance</code></td>
+        <td><code>line</code> <span class="muted">(|M|=3)</span></td>
+        <td>1 → 2</td>
+        <td><code>colocated</code></td>
+        <td>2</td>
+        <td><code>202</code> → <code>401</code></td>
+        <td><strong><code>401/202</code></strong></td>
+        <td><code>199</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="muted">—</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/phaseb_balance_line_k1_max_ratio.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/phaseb_balance_line_k1_max_ratio.json">JSON</a></td>
+      </tr>
+      <tr data-idx="4" data-algo="balance" data-metric="tree" data-init="distinct_nested" data-tag="strict" data-cycle="yes" data-growth="" data-ratio-rank="26" data-delta-rank="37" data-len="25" data-k="1" data-search="phaseb_balance_tree_k1_cycle_ext balance tree strict  ">
+        <td><a class="trace-link" href="traces/phaseb_balance_tree_k1_cycle_ext.html"><code>phaseb_balance_tree_k1_cycle_ext</code></a></td>
+        <td><code>balance</code></td>
+        <td><code>tree</code> <span class="muted">(|M|=5)</span></td>
+        <td>1 → 2</td>
+        <td><code>distinct_nested</code></td>
+        <td>25</td>
+        <td><code>1431</code> → <code>2826</code></td>
+        <td><strong><code>314/159</code></strong></td>
+        <td><code>1395</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="pill pill-cycle">cycle</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/phaseb_balance_tree_k1_cycle_ext.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/phaseb_balance_tree_k1_cycle_ext.json">JSON</a></td>
+      </tr>
+      <tr data-idx="5" data-algo="balance" data-metric="tree" data-init="colocated" data-tag="strict" data-cycle="no" data-growth="" data-ratio-rank="28" data-delta-rank="32" data-len="2" data-k="1" data-search="phaseb_balance_tree_k1_max_ratio balance tree strict  ">
+        <td><a class="trace-link" href="traces/phaseb_balance_tree_k1_max_ratio.html"><code>phaseb_balance_tree_k1_max_ratio</code></a></td>
+        <td><code>balance</code></td>
+        <td><code>tree</code> <span class="muted">(|M|=3)</span></td>
+        <td>1 → 2</td>
+        <td><code>colocated</code></td>
+        <td>2</td>
+        <td><code>202</code> → <code>401</code></td>
+        <td><strong><code>401/202</code></strong></td>
+        <td><code>199</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="muted">—</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/phaseb_balance_tree_k1_max_ratio.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/phaseb_balance_tree_k1_max_ratio.json">JSON</a></td>
+      </tr>
+      <tr data-idx="6" data-algo="balance" data-metric="uniform" data-init="distinct_nested" data-tag="tie_dependent" data-cycle="no" data-growth="" data-ratio-rank="1" data-delta-rank="3" data-len="10" data-k="3" data-search="phaseb_balance_uniform_k3_max_ratio balance uniform tie_dependent  ">
+        <td><a class="trace-link" href="traces/phaseb_balance_uniform_k3_max_ratio.html"><code>phaseb_balance_uniform_k3_max_ratio</code></a></td>
+        <td><code>balance</code></td>
+        <td><code>uniform</code> <span class="muted">(|M|=5)</span></td>
+        <td>3 → 4</td>
+        <td><code>distinct_nested</code></td>
+        <td>10</td>
+        <td><code>7</code> → <code>8</code></td>
+        <td><strong><code>8/7</code></strong></td>
+        <td><code>1</code></td>
+        <td><span class="pill pill-tie">tie_dep</span></td>
+        <td><span class="muted">—</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/phaseb_balance_uniform_k3_max_ratio.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/phaseb_balance_uniform_k3_max_ratio.json">JSON</a></td>
+      </tr>
+      <tr data-idx="7" data-algo="balance2" data-metric="general" data-init="distinct_nested" data-tag="strict" data-cycle="yes" data-growth="" data-ratio-rank="5" data-delta-rank="11" data-len="16" data-k="1" data-search="phaseb_balance2_general_k1_cycle_ext balance2 general strict  ">
+        <td><a class="trace-link" href="traces/phaseb_balance2_general_k1_cycle_ext.html"><code>phaseb_balance2_general_k1_cycle_ext</code></a></td>
+        <td><code>balance2</code></td>
+        <td><code>general</code> <span class="muted">(|M|=6)</span></td>
+        <td>1 → 2</td>
+        <td><code>distinct_nested</code></td>
+        <td>16</td>
+        <td><code>47</code> → <code>56</code></td>
+        <td><strong><code>56/47</code></strong></td>
+        <td><code>9</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="pill pill-cycle">cycle</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/phaseb_balance2_general_k1_cycle_ext.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/phaseb_balance2_general_k1_cycle_ext.json">JSON</a></td>
+      </tr>
+      <tr data-idx="8" data-algo="balance2" data-metric="general" data-init="colocated" data-tag="strict" data-cycle="no" data-growth="" data-ratio-rank="12" data-delta-rank="12" data-len="4" data-k="1" data-search="phaseb_balance2_general_k1_max_ratio balance2 general strict  ">
+        <td><a class="trace-link" href="traces/phaseb_balance2_general_k1_max_ratio.html"><code>phaseb_balance2_general_k1_max_ratio</code></a></td>
+        <td><code>balance2</code></td>
+        <td><code>general</code> <span class="muted">(|M|=5)</span></td>
+        <td>1 → 2</td>
+        <td><code>colocated</code></td>
+        <td>4</td>
+        <td><code>23</code> → <code>33</code></td>
+        <td><strong><code>33/23</code></strong></td>
+        <td><code>10</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="muted">—</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/phaseb_balance2_general_k1_max_ratio.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/phaseb_balance2_general_k1_max_ratio.json">JSON</a></td>
+      </tr>
+      <tr data-idx="9" data-algo="balance2" data-metric="line" data-init="distinct_nested" data-tag="strict" data-cycle="yes" data-growth="" data-ratio-rank="4" data-delta-rank="34" data-len="116" data-k="1" data-search="phaseb_balance2_line_k1_cycle_ext balance2 line strict  ">
+        <td><a class="trace-link" href="traces/phaseb_balance2_line_k1_cycle_ext.html"><code>phaseb_balance2_line_k1_cycle_ext</code></a></td>
+        <td><code>balance2</code></td>
+        <td><code>line</code> <span class="muted">(|M|=4)</span></td>
+        <td>1 → 2</td>
+        <td><code>distinct_nested</code></td>
+        <td>116</td>
+        <td><code>1860</code> → <code>2160</code></td>
+        <td><strong><code>36/31</code></strong></td>
+        <td><code>300</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="pill pill-cycle">cycle</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/phaseb_balance2_line_k1_cycle_ext.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/phaseb_balance2_line_k1_cycle_ext.json">JSON</a></td>
+      </tr>
+      <tr data-idx="10" data-algo="balance2" data-metric="line" data-init="colocated" data-tag="strict" data-cycle="no" data-growth="" data-ratio-rank="11" data-delta-rank="24" data-len="4" data-k="1" data-search="phaseb_balance2_line_k1_max_ratio balance2 line strict  ">
+        <td><a class="trace-link" href="traces/phaseb_balance2_line_k1_max_ratio.html"><code>phaseb_balance2_line_k1_max_ratio</code></a></td>
+        <td><code>balance2</code></td>
+        <td><code>line</code> <span class="muted">(|M|=3)</span></td>
+        <td>1 → 2</td>
+        <td><code>colocated</code></td>
+        <td>4</td>
+        <td><code>53</code> → <code>76</code></td>
+        <td><strong><code>76/53</code></strong></td>
+        <td><code>23</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="muted">—</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/phaseb_balance2_line_k1_max_ratio.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/phaseb_balance2_line_k1_max_ratio.json">JSON</a></td>
+      </tr>
+      <tr data-idx="11" data-algo="balance2" data-metric="tree" data-init="colocated" data-tag="strict" data-cycle="no" data-growth="" data-ratio-rank="10" data-delta-rank="18" data-len="4" data-k="1" data-search="phaseb_balance2_tree_k1_max_ratio balance2 tree strict  ">
+        <td><a class="trace-link" href="traces/phaseb_balance2_tree_k1_max_ratio.html"><code>phaseb_balance2_tree_k1_max_ratio</code></a></td>
+        <td><code>balance2</code></td>
+        <td><code>tree</code> <span class="muted">(|M|=3)</span></td>
+        <td>1 → 2</td>
+        <td><code>colocated</code></td>
+        <td>4</td>
+        <td><code>35</code> → <code>50</code></td>
+        <td><strong><code>10/7</code></strong></td>
+        <td><code>15</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="muted">—</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/phaseb_balance2_tree_k1_max_ratio.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/phaseb_balance2_tree_k1_max_ratio.json">JSON</a></td>
+      </tr>
+      <tr data-idx="12" data-algo="balance2" data-metric="uniform" data-init="distinct_nested" data-tag="tie_dependent" data-cycle="no" data-growth="" data-ratio-rank="2" data-delta-rank="4" data-len="10" data-k="3" data-search="phaseb_balance2_uniform_k3_max_ratio balance2 uniform tie_dependent  ">
+        <td><a class="trace-link" href="traces/phaseb_balance2_uniform_k3_max_ratio.html"><code>phaseb_balance2_uniform_k3_max_ratio</code></a></td>
+        <td><code>balance2</code></td>
+        <td><code>uniform</code> <span class="muted">(|M|=5)</span></td>
+        <td>3 → 4</td>
+        <td><code>distinct_nested</code></td>
+        <td>10</td>
+        <td><code>7</code> → <code>8</code></td>
+        <td><strong><code>8/7</code></strong></td>
+        <td><code>1</code></td>
+        <td><span class="pill pill-tie">tie_dep</span></td>
+        <td><span class="muted">—</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/phaseb_balance2_uniform_k3_max_ratio.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/phaseb_balance2_uniform_k3_max_ratio.json">JSON</a></td>
+      </tr>
+      <tr data-idx="13" data-algo="fifo" data-metric="uniform" data-init="distinct_nested" data-tag="strict" data-cycle="yes" data-growth="" data-ratio-rank="18" data-delta-rank="16" data-len="35" data-k="3" data-search="phaseb_fifo_uniform_k3_cycle_ext fifo uniform strict  ">
+        <td><a class="trace-link" href="traces/phaseb_fifo_uniform_k3_cycle_ext.html"><code>phaseb_fifo_uniform_k3_cycle_ext</code></a></td>
+        <td><code>fifo</code></td>
+        <td><code>uniform</code> <span class="muted">(|M|=5)</span></td>
+        <td>3 → 4</td>
+        <td><code>distinct_nested</code></td>
+        <td>35</td>
+        <td><code>20</code> → <code>32</code></td>
+        <td><strong><code>8/5</code></strong></td>
+        <td><code>12</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="pill pill-cycle">cycle</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/phaseb_fifo_uniform_k3_cycle_ext.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/phaseb_fifo_uniform_k3_cycle_ext.json">JSON</a></td>
+      </tr>
+      <tr data-idx="14" data-algo="fifo" data-metric="uniform" data-init="distinct_nested" data-tag="strict" data-cycle="no" data-growth="" data-ratio-rank="3" data-delta-rank="5" data-len="10" data-k="3" data-search="phaseb_fifo_uniform_k3_max_ratio fifo uniform strict  ">
+        <td><a class="trace-link" href="traces/phaseb_fifo_uniform_k3_max_ratio.html"><code>phaseb_fifo_uniform_k3_max_ratio</code></a></td>
+        <td><code>fifo</code></td>
+        <td><code>uniform</code> <span class="muted">(|M|=5)</span></td>
+        <td>3 → 4</td>
+        <td><code>distinct_nested</code></td>
+        <td>10</td>
+        <td><code>7</code> → <code>8</code></td>
+        <td><strong><code>8/7</code></strong></td>
+        <td><code>1</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="muted">—</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/phaseb_fifo_uniform_k3_max_ratio.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/phaseb_fifo_uniform_k3_max_ratio.json">JSON</a></td>
+      </tr>
+      <tr data-idx="15" data-algo="greedy" data-metric="general" data-init="distinct_nested" data-tag="tie_dependent" data-cycle="yes" data-growth="" data-ratio-rank="33" data-delta-rank="26" data-len="8" data-k="2" data-search="phaseb_greedy_general_k2_cycle_ext greedy general tie_dependent  ">
+        <td><a class="trace-link" href="traces/phaseb_greedy_general_k2_cycle_ext.html"><code>phaseb_greedy_general_k2_cycle_ext</code></a></td>
+        <td><code>greedy</code></td>
+        <td><code>general</code> <span class="muted">(|M|=4)</span></td>
+        <td>2 → 3</td>
+        <td><code>distinct_nested</code></td>
+        <td>8</td>
+        <td><code>11</code> → <code>40</code></td>
+        <td><strong><code>40/11</code></strong></td>
+        <td><code>29</code></td>
+        <td><span class="pill pill-tie">tie_dep</span></td>
+        <td><span class="pill pill-cycle">cycle</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/phaseb_greedy_general_k2_cycle_ext.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/phaseb_greedy_general_k2_cycle_ext.json">JSON</a></td>
+      </tr>
+      <tr data-idx="16" data-algo="greedy" data-metric="general" data-init="distinct_nested" data-tag="tie_dependent" data-cycle="yes" data-growth="" data-ratio-rank="36" data-delta-rank="21" data-len="27" data-k="3" data-search="phaseb_greedy_general_k3_max_ratio greedy general tie_dependent  ">
+        <td><a class="trace-link" href="traces/phaseb_greedy_general_k3_max_ratio.html"><code>phaseb_greedy_general_k3_max_ratio</code></a></td>
+        <td><code>greedy</code></td>
+        <td><code>general</code> <span class="muted">(|M|=5)</span></td>
+        <td>3 → 4</td>
+        <td><code>distinct_nested</code></td>
+        <td>27</td>
+        <td><code>2</code> → <code>20</code></td>
+        <td><strong><code>10/1</code></strong></td>
+        <td><code>18</code></td>
+        <td><span class="pill pill-tie">tie_dep</span></td>
+        <td><span class="pill pill-cycle">cycle</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/phaseb_greedy_general_k3_max_ratio.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/phaseb_greedy_general_k3_max_ratio.json">JSON</a></td>
+      </tr>
+      <tr data-idx="17" data-algo="greedy" data-metric="line" data-init="distinct_nested" data-tag="tie_dependent" data-cycle="yes" data-growth="" data-ratio-rank="21" data-delta-rank="27" data-len="11" data-k="2" data-search="phaseb_greedy_line_k2_cycle_ext greedy line tie_dependent  ">
+        <td><a class="trace-link" href="traces/phaseb_greedy_line_k2_cycle_ext.html"><code>phaseb_greedy_line_k2_cycle_ext</code></a></td>
+        <td><code>greedy</code></td>
+        <td><code>line</code> <span class="muted">(|M|=5)</span></td>
+        <td>2 → 3</td>
+        <td><code>distinct_nested</code></td>
+        <td>11</td>
+        <td><code>43</code> → <code>82</code></td>
+        <td><strong><code>82/43</code></strong></td>
+        <td><code>39</code></td>
+        <td><span class="pill pill-tie">tie_dep</span></td>
+        <td><span class="pill pill-cycle">cycle</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/phaseb_greedy_line_k2_cycle_ext.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/phaseb_greedy_line_k2_cycle_ext.json">JSON</a></td>
+      </tr>
+      <tr data-idx="18" data-algo="greedy" data-metric="line" data-init="colocated" data-tag="tie_dependent" data-cycle="yes" data-growth="" data-ratio-rank="35" data-delta-rank="22" data-len="27" data-k="2" data-search="phaseb_greedy_line_k2_max_ratio greedy line tie_dependent  ">
+        <td><a class="trace-link" href="traces/phaseb_greedy_line_k2_max_ratio.html"><code>phaseb_greedy_line_k2_max_ratio</code></a></td>
+        <td><code>greedy</code></td>
+        <td><code>line</code> <span class="muted">(|M|=4)</span></td>
+        <td>2 → 3</td>
+        <td><code>colocated</code></td>
+        <td>27</td>
+        <td><code>5</code> → <code>26</code></td>
+        <td><strong><code>26/5</code></strong></td>
+        <td><code>21</code></td>
+        <td><span class="pill pill-tie">tie_dep</span></td>
+        <td><span class="pill pill-cycle">cycle</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/phaseb_greedy_line_k2_max_ratio.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/phaseb_greedy_line_k2_max_ratio.json">JSON</a></td>
+      </tr>
+      <tr data-idx="19" data-algo="greedy" data-metric="tree" data-init="distinct_nested" data-tag="tie_dependent" data-cycle="yes" data-growth="" data-ratio-rank="34" data-delta-rank="29" data-len="8" data-k="2" data-search="phaseb_greedy_tree_k2_cycle_ext greedy tree tie_dependent  ">
+        <td><a class="trace-link" href="traces/phaseb_greedy_tree_k2_cycle_ext.html"><code>phaseb_greedy_tree_k2_cycle_ext</code></a></td>
+        <td><code>greedy</code></td>
+        <td><code>tree</code> <span class="muted">(|M|=4)</span></td>
+        <td>2 → 3</td>
+        <td><code>distinct_nested</code></td>
+        <td>8</td>
+        <td><code>29</code> → <code>112</code></td>
+        <td><strong><code>112/29</code></strong></td>
+        <td><code>83</code></td>
+        <td><span class="pill pill-tie">tie_dep</span></td>
+        <td><span class="pill pill-cycle">cycle</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/phaseb_greedy_tree_k2_cycle_ext.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/phaseb_greedy_tree_k2_cycle_ext.json">JSON</a></td>
+      </tr>
+      <tr data-idx="20" data-algo="greedy" data-metric="tree" data-init="distinct_nested" data-tag="tie_dependent" data-cycle="yes" data-growth="" data-ratio-rank="37" data-delta-rank="35" data-len="28" data-k="2" data-search="phaseb_greedy_tree_k2_max_ratio greedy tree tie_dependent  ">
+        <td><a class="trace-link" href="traces/phaseb_greedy_tree_k2_max_ratio.html"><code>phaseb_greedy_tree_k2_max_ratio</code></a></td>
+        <td><code>greedy</code></td>
+        <td><code>tree</code> <span class="muted">(|M|=4)</span></td>
+        <td>2 → 3</td>
+        <td><code>distinct_nested</code></td>
+        <td>28</td>
+        <td><code>29</code> → <code>392</code></td>
+        <td><strong><code>392/29</code></strong></td>
+        <td><code>363</code></td>
+        <td><span class="pill pill-tie">tie_dep</span></td>
+        <td><span class="pill pill-cycle">cycle</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/phaseb_greedy_tree_k2_max_ratio.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/phaseb_greedy_tree_k2_max_ratio.json">JSON</a></td>
+      </tr>
+      <tr data-idx="21" data-algo="harmonic" data-metric="general" data-init="distinct_nested" data-tag="strict" data-cycle="no" data-growth="" data-ratio-rank="23" data-delta-rank="13" data-len="12" data-k="1" data-search="phaseb_harmonic_general_k1_horizon_ext harmonic general strict  ">
+        <td><a class="trace-link" href="traces/phaseb_harmonic_general_k1_horizon_ext.html"><code>phaseb_harmonic_general_k1_horizon_ext</code></a></td>
+        <td><code>harmonic</code></td>
+        <td><code>general</code> <span class="muted">(|M|=3)</span></td>
+        <td>1 → 2</td>
+        <td><code>distinct_nested</code></td>
+        <td>12</td>
+        <td><code>12</code> → <code>101052926958796093505056960400/4348632317396990233762642401</code></td>
+        <td><strong><code>25263231739699023376264240100/13045896952190970701287927203</code></strong></td>
+        <td><code>48869339150032210699905251588/4348632317396990233762642401</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="muted">—</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/phaseb_harmonic_general_k1_horizon_ext.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/phaseb_harmonic_general_k1_horizon_ext.json">JSON</a></td>
+      </tr>
+      <tr data-idx="22" data-algo="harmonic" data-metric="general" data-init="distinct_nested" data-tag="strict" data-cycle="no" data-growth="" data-ratio-rank="29" data-delta-rank="0" data-len="1" data-k="1" data-search="phaseb_harmonic_general_k1_max_ratio harmonic general strict  ">
+        <td><a class="trace-link" href="traces/phaseb_harmonic_general_k1_max_ratio.html"><code>phaseb_harmonic_general_k1_max_ratio</code></a></td>
+        <td><code>harmonic</code></td>
+        <td><code>general</code> <span class="muted">(|M|=3)</span></td>
+        <td>1 → 2</td>
+        <td><code>distinct_nested</code></td>
+        <td>1</td>
+        <td><code>1</code> → <code>400/201</code></td>
+        <td><strong><code>400/201</code></strong></td>
+        <td><code>199/201</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="muted">—</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/phaseb_harmonic_general_k1_max_ratio.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/phaseb_harmonic_general_k1_max_ratio.json">JSON</a></td>
+      </tr>
+      <tr data-idx="23" data-algo="harmonic" data-metric="line" data-init="distinct_nested" data-tag="strict" data-cycle="no" data-growth="" data-ratio-rank="24" data-delta-rank="14" data-len="12" data-k="1" data-search="phaseb_harmonic_line_k1_horizon_ext harmonic line strict  ">
+        <td><a class="trace-link" href="traces/phaseb_harmonic_line_k1_horizon_ext.html"><code>phaseb_harmonic_line_k1_horizon_ext</code></a></td>
+        <td><code>harmonic</code></td>
+        <td><code>line</code> <span class="muted">(|M|=3)</span></td>
+        <td>1 → 2</td>
+        <td><code>distinct_nested</code></td>
+        <td>12</td>
+        <td><code>12</code> → <code>24669580391001/1061520150601</code></td>
+        <td><strong><code>8223193463667/4246080602404</code></strong></td>
+        <td><code>11931338583789/1061520150601</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="muted">—</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/phaseb_harmonic_line_k1_horizon_ext.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/phaseb_harmonic_line_k1_horizon_ext.json">JSON</a></td>
+      </tr>
+      <tr data-idx="24" data-algo="harmonic" data-metric="line" data-init="distinct_nested" data-tag="strict" data-cycle="no" data-growth="" data-ratio-rank="31" data-delta-rank="1" data-len="1" data-k="1" data-search="phaseb_harmonic_line_k1_max_ratio harmonic line strict  ">
+        <td><a class="trace-link" href="traces/phaseb_harmonic_line_k1_max_ratio.html"><code>phaseb_harmonic_line_k1_max_ratio</code></a></td>
+        <td><code>harmonic</code></td>
+        <td><code>line</code> <span class="muted">(|M|=3)</span></td>
+        <td>1 → 2</td>
+        <td><code>distinct_nested</code></td>
+        <td>1</td>
+        <td><code>1</code> → <code>201/101</code></td>
+        <td><strong><code>201/101</code></strong></td>
+        <td><code>100/101</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="muted">—</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/phaseb_harmonic_line_k1_max_ratio.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/phaseb_harmonic_line_k1_max_ratio.json">JSON</a></td>
+      </tr>
+      <tr data-idx="25" data-algo="harmonic" data-metric="tree" data-init="distinct_nested" data-tag="strict" data-cycle="no" data-growth="" data-ratio-rank="25" data-delta-rank="15" data-len="12" data-k="1" data-search="phaseb_harmonic_tree_k1_horizon_ext harmonic tree strict  ">
+        <td><a class="trace-link" href="traces/phaseb_harmonic_tree_k1_horizon_ext.html"><code>phaseb_harmonic_tree_k1_horizon_ext</code></a></td>
+        <td><code>harmonic</code></td>
+        <td><code>tree</code> <span class="muted">(|M|=3)</span></td>
+        <td>1 → 2</td>
+        <td><code>distinct_nested</code></td>
+        <td>12</td>
+        <td><code>12</code> → <code>24669580391001/1061520150601</code></td>
+        <td><strong><code>8223193463667/4246080602404</code></strong></td>
+        <td><code>11931338583789/1061520150601</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="muted">—</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/phaseb_harmonic_tree_k1_horizon_ext.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/phaseb_harmonic_tree_k1_horizon_ext.json">JSON</a></td>
+      </tr>
+      <tr data-idx="26" data-algo="harmonic" data-metric="tree" data-init="distinct_nested" data-tag="strict" data-cycle="no" data-growth="" data-ratio-rank="32" data-delta-rank="2" data-len="1" data-k="1" data-search="phaseb_harmonic_tree_k1_max_ratio harmonic tree strict  ">
+        <td><a class="trace-link" href="traces/phaseb_harmonic_tree_k1_max_ratio.html"><code>phaseb_harmonic_tree_k1_max_ratio</code></a></td>
+        <td><code>harmonic</code></td>
+        <td><code>tree</code> <span class="muted">(|M|=3)</span></td>
+        <td>1 → 2</td>
+        <td><code>distinct_nested</code></td>
+        <td>1</td>
+        <td><code>1</code> → <code>201/101</code></td>
+        <td><strong><code>201/101</code></strong></td>
+        <td><code>100/101</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="muted">—</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/phaseb_harmonic_tree_k1_max_ratio.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/phaseb_harmonic_tree_k1_max_ratio.json">JSON</a></td>
+      </tr>
+      <tr data-idx="27" data-algo="lazy-dc" data-metric="line" data-init="distinct_nested" data-tag="strict" data-cycle="yes" data-growth="" data-ratio-rank="7" data-delta-rank="30" data-len="33" data-k="2" data-search="phaseb_lazy_dc_line_k2_cycle_ext lazy-dc line strict  ">
+        <td><a class="trace-link" href="traces/phaseb_lazy_dc_line_k2_cycle_ext.html"><code>phaseb_lazy_dc_line_k2_cycle_ext</code></a></td>
+        <td><code>lazy-dc</code></td>
+        <td><code>line</code> <span class="muted">(|M|=5)</span></td>
+        <td>2 → 3</td>
+        <td><code>distinct_nested</code></td>
+        <td>33</td>
+        <td><code>426</code> → <code>522</code></td>
+        <td><strong><code>87/71</code></strong></td>
+        <td><code>96</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="pill pill-cycle">cycle</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/phaseb_lazy_dc_line_k2_cycle_ext.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/phaseb_lazy_dc_line_k2_cycle_ext.json">JSON</a></td>
+      </tr>
+      <tr data-idx="28" data-algo="lazy-dc" data-metric="line" data-init="distinct_nested" data-tag="strict" data-cycle="no" data-growth="" data-ratio-rank="20" data-delta-rank="19" data-len="2" data-k="2" data-search="phaseb_lazy_dc_line_k2_max_ratio lazy-dc line strict  ">
+        <td><a class="trace-link" href="traces/phaseb_lazy_dc_line_k2_max_ratio.html"><code>phaseb_lazy_dc_line_k2_max_ratio</code></a></td>
+        <td><code>lazy-dc</code></td>
+        <td><code>line</code> <span class="muted">(|M|=5)</span></td>
+        <td>2 → 3</td>
+        <td><code>distinct_nested</code></td>
+        <td>2</td>
+        <td><code>18</code> → <code>34</code></td>
+        <td><strong><code>17/9</code></strong></td>
+        <td><code>16</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="muted">—</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/phaseb_lazy_dc_line_k2_max_ratio.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/phaseb_lazy_dc_line_k2_max_ratio.json">JSON</a></td>
+      </tr>
+      <tr data-idx="29" data-algo="lazy-dc" data-metric="tree" data-init="distinct_nested" data-tag="strict" data-cycle="no" data-growth="" data-ratio-rank="19" data-delta-rank="17" data-len="2" data-k="2" data-search="phaseb_lazy_dc_tree_k2_max_ratio lazy-dc tree strict  ">
+        <td><a class="trace-link" href="traces/phaseb_lazy_dc_tree_k2_max_ratio.html"><code>phaseb_lazy_dc_tree_k2_max_ratio</code></a></td>
+        <td><code>lazy-dc</code></td>
+        <td><code>tree</code> <span class="muted">(|M|=5)</span></td>
+        <td>2 → 3</td>
+        <td><code>distinct_nested</code></td>
+        <td>2</td>
+        <td><code>16</code> → <code>30</code></td>
+        <td><strong><code>15/8</code></strong></td>
+        <td><code>14</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="muted">—</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/phaseb_lazy_dc_tree_k2_max_ratio.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/phaseb_lazy_dc_tree_k2_max_ratio.json">JSON</a></td>
+      </tr>
+      <tr data-idx="30" data-algo="lazy-dc" data-metric="tree" data-init="colocated" data-tag="tie_dependent" data-cycle="yes" data-growth="" data-ratio-rank="9" data-delta-rank="9" data-len="36" data-k="3" data-search="phaseb_lazy_dc_tree_k3_cycle_ext lazy-dc tree tie_dependent  ">
+        <td><a class="trace-link" href="traces/phaseb_lazy_dc_tree_k3_cycle_ext.html"><code>phaseb_lazy_dc_tree_k3_cycle_ext</code></a></td>
+        <td><code>lazy-dc</code></td>
+        <td><code>tree</code> <span class="muted">(|M|=5)</span></td>
+        <td>3 → 4</td>
+        <td><code>colocated</code></td>
+        <td>36</td>
+        <td><code>21</code> → <code>28</code></td>
+        <td><strong><code>4/3</code></strong></td>
+        <td><code>7</code></td>
+        <td><span class="pill pill-tie">tie_dep</span></td>
+        <td><span class="pill pill-cycle">cycle</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/phaseb_lazy_dc_tree_k3_cycle_ext.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/phaseb_lazy_dc_tree_k3_cycle_ext.json">JSON</a></td>
+      </tr>
+      <tr data-idx="31" data-algo="wfa" data-metric="general" data-init="distinct_nested" data-tag="tie_dependent" data-cycle="yes" data-growth="" data-ratio-rank="15" data-delta-rank="10" data-len="22" data-k="2" data-search="phaseb_wfa_general_k2_cycle_ext wfa general tie_dependent  ">
+        <td><a class="trace-link" href="traces/phaseb_wfa_general_k2_cycle_ext.html"><code>phaseb_wfa_general_k2_cycle_ext</code></a></td>
+        <td><code>wfa</code></td>
+        <td><code>general</code> <span class="muted">(|M|=4)</span></td>
+        <td>2 → 3</td>
+        <td><code>distinct_nested</code></td>
+        <td>22</td>
+        <td><code>14</code> → <code>21</code></td>
+        <td><strong><code>3/2</code></strong></td>
+        <td><code>7</code></td>
+        <td><span class="pill pill-tie">tie_dep</span></td>
+        <td><span class="pill pill-cycle">cycle</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/phaseb_wfa_general_k2_cycle_ext.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/phaseb_wfa_general_k2_cycle_ext.json">JSON</a></td>
+      </tr>
+      <tr data-idx="32" data-algo="wfa" data-metric="general" data-init="distinct_nested" data-tag="tie_dependent" data-cycle="no" data-growth="" data-ratio-rank="16" data-delta-rank="6" data-len="4" data-k="2" data-search="phaseb_wfa_general_k2_max_ratio wfa general tie_dependent  ">
+        <td><a class="trace-link" href="traces/phaseb_wfa_general_k2_max_ratio.html"><code>phaseb_wfa_general_k2_max_ratio</code></a></td>
+        <td><code>wfa</code></td>
+        <td><code>general</code> <span class="muted">(|M|=4)</span></td>
+        <td>2 → 3</td>
+        <td><code>distinct_nested</code></td>
+        <td>4</td>
+        <td><code>2</code> → <code>3</code></td>
+        <td><strong><code>3/2</code></strong></td>
+        <td><code>1</code></td>
+        <td><span class="pill pill-tie">tie_dep</span></td>
+        <td><span class="muted">—</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/phaseb_wfa_general_k2_max_ratio.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/phaseb_wfa_general_k2_max_ratio.json">JSON</a></td>
+      </tr>
+      <tr data-idx="33" data-algo="wfa" data-metric="line" data-init="distinct_nested" data-tag="strict" data-cycle="no" data-growth="" data-ratio-rank="17" data-delta-rank="25" data-len="5" data-k="3" data-search="phaseb_wfa_line_k3_max_ratio wfa line strict  ">
+        <td><a class="trace-link" href="traces/phaseb_wfa_line_k3_max_ratio.html"><code>phaseb_wfa_line_k3_max_ratio</code></a></td>
+        <td><code>wfa</code></td>
+        <td><code>line</code> <span class="muted">(|M|=5)</span></td>
+        <td>3 → 4</td>
+        <td><code>distinct_nested</code></td>
+        <td>5</td>
+        <td><code>48</code> → <code>72</code></td>
+        <td><strong><code>3/2</code></strong></td>
+        <td><code>24</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="muted">—</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/phaseb_wfa_line_k3_max_ratio.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/phaseb_wfa_line_k3_max_ratio.json">JSON</a></td>
+      </tr>
+      <tr data-idx="34" data-algo="wfa" data-metric="tree" data-init="colocated" data-tag="strict" data-cycle="yes" data-growth="" data-ratio-rank="6" data-delta-rank="28" data-len="24" data-k="1" data-search="phaseb_wfa_tree_k1_cycle_ext wfa tree strict  ">
+        <td><a class="trace-link" href="traces/phaseb_wfa_tree_k1_cycle_ext.html"><code>phaseb_wfa_tree_k1_cycle_ext</code></a></td>
+        <td><code>wfa</code></td>
+        <td><code>tree</code> <span class="muted">(|M|=5)</span></td>
+        <td>1 → 2</td>
+        <td><code>colocated</code></td>
+        <td>24</td>
+        <td><code>228</code> → <code>275</code></td>
+        <td><strong><code>275/228</code></strong></td>
+        <td><code>47</code></td>
+        <td><span class="pill pill-strict">strict</span></td>
+        <td><span class="pill pill-cycle">cycle</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/phaseb_wfa_tree_k1_cycle_ext.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/phaseb_wfa_tree_k1_cycle_ext.json">JSON</a></td>
+      </tr>
+      <tr data-idx="35" data-algo="wfa" data-metric="tree" data-init="distinct_nested" data-tag="tie_dependent" data-cycle="no" data-growth="" data-ratio-rank="13" data-delta-rank="20" data-len="2" data-k="1" data-search="phaseb_wfa_tree_k1_max_ratio wfa tree tie_dependent  ">
+        <td><a class="trace-link" href="traces/phaseb_wfa_tree_k1_max_ratio.html"><code>phaseb_wfa_tree_k1_max_ratio</code></a></td>
+        <td><code>wfa</code></td>
+        <td><code>tree</code> <span class="muted">(|M|=4)</span></td>
+        <td>1 → 2</td>
+        <td><code>distinct_nested</code></td>
+        <td>2</td>
+        <td><code>39</code> → <code>56</code></td>
+        <td><strong><code>56/39</code></strong></td>
+        <td><code>17</code></td>
+        <td><span class="pill pill-tie">tie_dep</span></td>
+        <td><span class="muted">—</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/phaseb_wfa_tree_k1_max_ratio.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/phaseb_wfa_tree_k1_max_ratio.json">JSON</a></td>
+      </tr>
+      <tr data-idx="36" data-algo="wfa" data-metric="uniform" data-init="distinct_nested" data-tag="tie_dependent" data-cycle="yes" data-growth="" data-ratio-rank="0" data-delta-rank="7" data-len="31" data-k="2" data-search="phaseb_wfa_uniform_k2_cycle_ext wfa uniform tie_dependent  ">
+        <td><a class="trace-link" href="traces/phaseb_wfa_uniform_k2_cycle_ext.html"><code>phaseb_wfa_uniform_k2_cycle_ext</code></a></td>
+        <td><code>wfa</code></td>
+        <td><code>uniform</code> <span class="muted">(|M|=4)</span></td>
+        <td>2 → 3</td>
+        <td><code>distinct_nested</code></td>
+        <td>31</td>
+        <td><code>25</code> → <code>26</code></td>
+        <td><strong><code>26/25</code></strong></td>
+        <td><code>1</code></td>
+        <td><span class="pill pill-tie">tie_dep</span></td>
+        <td><span class="pill pill-cycle">cycle</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/phaseb_wfa_uniform_k2_cycle_ext.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/phaseb_wfa_uniform_k2_cycle_ext.json">JSON</a></td>
+      </tr>
+      <tr data-idx="37" data-algo="wfa" data-metric="uniform" data-init="distinct_nested" data-tag="tie_dependent" data-cycle="no" data-growth="" data-ratio-rank="8" data-delta-rank="8" data-len="7" data-k="2" data-search="phaseb_wfa_uniform_k2_max_ratio wfa uniform tie_dependent  ">
+        <td><a class="trace-link" href="traces/phaseb_wfa_uniform_k2_max_ratio.html"><code>phaseb_wfa_uniform_k2_max_ratio</code></a></td>
+        <td><code>wfa</code></td>
+        <td><code>uniform</code> <span class="muted">(|M|=4)</span></td>
+        <td>2 → 3</td>
+        <td><code>distinct_nested</code></td>
+        <td>7</td>
+        <td><code>4</code> → <code>5</code></td>
+        <td><strong><code>5/4</code></strong></td>
+        <td><code>1</code></td>
+        <td><span class="pill pill-tie">tie_dep</span></td>
+        <td><span class="muted">—</span></td>
+        <td class="cell-actions"><a class="btn btn-xs btn-primary" href="traces/phaseb_wfa_uniform_k2_max_ratio.html">Step</a> <a class="btn btn-xs btn-ghost" href="witnesses/phaseb_wfa_uniform_k2_max_ratio.json">JSON</a></td>
+      </tr>
+    </tbody></table></div>
+</section>
+</main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Generated by <strong>k-server-anomalies</strong> (exact integer / rational arithmetic, zero external CDNs).</span>
+    </div>
+  </footer>
+  <script src="../assets/viewer.js"></script>
+</body>
+</html>

@@ -1,0 +1,221 @@
+{
+  "id": "greedy_tree_k2_colocated_001",
+  "algorithm": "greedy",
+  "metric": {
+    "kind": "tree",
+    "n": 5,
+    "distances": [
+      [
+        0,
+        11,
+        22,
+        19,
+        38
+      ],
+      [
+        11,
+        0,
+        11,
+        8,
+        27
+      ],
+      [
+        22,
+        11,
+        0,
+        19,
+        38
+      ],
+      [
+        19,
+        8,
+        19,
+        0,
+        19
+      ],
+      [
+        38,
+        27,
+        38,
+        19,
+        0
+      ]
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        11
+      ],
+      [
+        1,
+        2,
+        11
+      ],
+      [
+        1,
+        3,
+        8
+      ],
+      [
+        3,
+        4,
+        19
+      ]
+    ]
+  },
+  "k": 2,
+  "init_mode": "colocated",
+  "initial_k": [
+    3,
+    3
+  ],
+  "initial_k1": [
+    3,
+    3,
+    3
+  ],
+  "sequence": [
+    0,
+    2,
+    4,
+    0,
+    3,
+    0,
+    3,
+    0
+  ],
+  "metrics": {
+    "cost_k": "117/1",
+    "cost_k1": "133/1",
+    "ratio": "133/117",
+    "additive_diff": "16/1",
+    "per_request_diff": "2/1",
+    "normalized_diff": "8/19"
+  },
+  "tie_break_tag": "tie_dependent",
+  "cycle_detected": true,
+  "seed": 42,
+  "trace": [
+    {
+      "step": 1,
+      "request": 0,
+      "servers_k": [
+        0,
+        3
+      ],
+      "step_cost_k": "19/1",
+      "servers_k1": [
+        0,
+        3,
+        3
+      ],
+      "step_cost_k1": "19/1"
+    },
+    {
+      "step": 2,
+      "request": 2,
+      "servers_k": [
+        0,
+        2
+      ],
+      "step_cost_k": "19/1",
+      "servers_k1": [
+        0,
+        2,
+        3
+      ],
+      "step_cost_k1": "19/1"
+    },
+    {
+      "step": 3,
+      "request": 4,
+      "servers_k": [
+        4,
+        2
+      ],
+      "step_cost_k": "38/1",
+      "servers_k1": [
+        0,
+        2,
+        4
+      ],
+      "step_cost_k1": "19/1"
+    },
+    {
+      "step": 4,
+      "request": 0,
+      "servers_k": [
+        4,
+        0
+      ],
+      "step_cost_k": "22/1",
+      "servers_k1": [
+        0,
+        2,
+        4
+      ],
+      "step_cost_k1": "0/1"
+    },
+    {
+      "step": 5,
+      "request": 3,
+      "servers_k": [
+        3,
+        0
+      ],
+      "step_cost_k": "19/1",
+      "servers_k1": [
+        3,
+        2,
+        4
+      ],
+      "step_cost_k1": "19/1"
+    },
+    {
+      "step": 6,
+      "request": 0,
+      "servers_k": [
+        3,
+        0
+      ],
+      "step_cost_k": "0/1",
+      "servers_k1": [
+        0,
+        2,
+        4
+      ],
+      "step_cost_k1": "19/1"
+    },
+    {
+      "step": 7,
+      "request": 3,
+      "servers_k": [
+        3,
+        0
+      ],
+      "step_cost_k": "0/1",
+      "servers_k1": [
+        3,
+        2,
+        4
+      ],
+      "step_cost_k1": "19/1"
+    },
+    {
+      "step": 8,
+      "request": 0,
+      "servers_k": [
+        3,
+        0
+      ],
+      "step_cost_k": "0/1",
+      "servers_k1": [
+        0,
+        2,
+        4
+      ],
+      "step_cost_k1": "19/1"
+    }
+  ]
+}

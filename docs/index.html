@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>k-Server Belady-Like Anomalies — Interactive Trace Explorer</title>
+  <link rel="stylesheet" href="assets/viewer.css"/>
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner">
+  <a class="brand" href="index.html"><span class="brand-mark">k+1</span> k-Server Anomalies</a>
+  <nav class="topbar-nav" aria-label="Report suites">
+    <a class="nav-link active" href="index.html">Overview</a>
+    <a class="nav-link" href="phase_a/index.html">Phase A</a>
+    <a class="nav-link" href="phase_b/index.html">Phase B</a>
+    <a class="nav-link" href="llm/index.html">LLM Families</a>
+  </nav>
+</div></header>
+<main class="container">
+<section class="hero">
+  <div class="hero-eyebrow">Exact-Arithmetic k-Server Simulator</div>
+  <h1>Interactive Belady-Like Anomaly Trace Explorer</h1>
+  <p class="hero-sub">Explore verified situations where giving an online <em>k</em>-server algorithm <strong>k + 1</strong> servers strictly <em>increases</em> total movement cost compared to <strong>k</strong> servers on the exact same request sequence. Step forward and backward through metric-embedded snapshots, inspect algorithm internal states, and read mathematical rationales for parameterized LLM input families.</p>
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-val">3</div><div class="kpi-lbl">Report Suites</div></div>
+    <div class="kpi"><div class="kpi-val">170</div><div class="kpi-lbl">Interactive Traces</div></div>
+    <div class="kpi"><div class="kpi-val">170</div><div class="kpi-lbl">Confirmed Anomalies</div></div>
+    <div class="kpi"><div class="kpi-val">43</div><div class="kpi-lbl">Unbounded Cycles</div></div>
+  </div>
+</section>
+<section class="section">
+  <h2 class="section-title">Report Suites</h2>
+  <div class="suite-grid">
+    <article class="suite-card">
+      <div class="suite-card-top">
+        <span class="suite-tag">Phase A</span>
+      </div>
+      <h3>Phase A — Exploration Sweep</h3>
+      <p class="suite-desc">Automated Tier 1 exact BFS and Tier 2 heuristic/SA discovery sweep across all v1 algorithms, metric families, and initial configuration regimes.</p>
+      <dl class="suite-stats">
+        <div><dt>Confirmed</dt><dd>95 / 95</dd></div>
+        <div><dt>(Algo, Metric) Pairs</dt><dd>21</dd></div>
+        <div><dt>Best Exact ρ</dt><dd><code>169/86</code></dd></div>
+        <div><dt>Positive-Δ Cycles</dt><dd>5</dd></div>
+      </dl>
+      <div class="suite-actions">
+        <a class="btn btn-primary" href="phase_a/index.html">Explore Suite →</a>
+
+      </div>
+    </article>
+    <article class="suite-card">
+      <div class="suite-card-top">
+        <span class="suite-tag">Phase B</span>
+      </div>
+      <h3>Phase B — Deterministic Generalization</h3>
+      <p class="suite-desc">Witness-agnostic ratio maximization (weight scaling &amp; coupled SA) and positive-Δ cycle / horizon extension per (algorithm, metric_family) pair.</p>
+      <dl class="suite-stats">
+        <div><dt>Confirmed</dt><dd>38 / 38</dd></div>
+        <div><dt>(Algo, Metric) Pairs</dt><dd>21</dd></div>
+        <div><dt>Best Exact ρ</dt><dd><code>392/29</code></dd></div>
+        <div><dt>Positive-Δ Cycles</dt><dd>17</dd></div>
+      </dl>
+      <div class="suite-actions">
+        <a class="btn btn-primary" href="phase_b/index.html">Explore Suite →</a>
+
+      </div>
+    </article>
+    <article class="suite-card">
+      <div class="suite-card-top">
+        <span class="suite-tag">LLM Families</span>
+      </div>
+      <h3>Post-Phase-B — LLM Parameterized Input Families</h3>
+      <p class="suite-desc">Clean parameterized anomaly input families synthesized from Phase B results, verified under exact replay, and paired with mathematical rationales.</p>
+      <dl class="suite-stats">
+        <div><dt>Confirmed</dt><dd>37 / 37</dd></div>
+        <div><dt>(Algo, Metric) Pairs</dt><dd>21</dd></div>
+        <div><dt>Best Exact ρ</dt><dd><code>250/21</code></dd></div>
+        <div><dt>Positive-Δ Cycles</dt><dd>21</dd></div>
+      </dl>
+      <div class="suite-actions">
+        <a class="btn btn-primary" href="llm/index.html">Explore Suite →</a>
+      <a class="btn btn-secondary" href="llm/families.html">Families Synthesis</a>
+      </div>
+    </article>
+  </div>
+</section>
+<section class="section">
+  <h2 class="section-title">How to Read the Interactive Traces</h2>
+  <div class="guide-grid">
+    <div class="guide-card">
+      <h4>1. Side-by-Side Exact Metric Geometry</h4>
+      <p>Every step renders <strong>k servers</strong> (left) alongside <strong>k + 1 servers</strong> (right) on the exact same metric layout—proportional 1D coordinates, weighted trees, circular general graphs, or uniform <em>K<sub>n</sub></em>—using pure integer/rational arithmetic.</p>
+    </div>
+    <div class="guide-card">
+      <h4>2. Algorithm Internal State</h4>
+      <p>Inspect <em>why</em> each move happened: FIFO/LRU cache queues, Greedy distance ties, Lazy Double Coverage exact rational virtual diamonds (<code>v<sub>i</sub></code>), Balance(α) scores <code>c<sub>i</sub> + α·d</code>, WFA candidate scores, and Harmonic exact probability distributions.</p>
+    </div>
+    <div class="guide-card">
+      <h4>3. Milestone Jumps &amp; Scrubbing</h4>
+      <p>Use <code>←</code> / <code>→</code> keys, the step slider, the clickable request timeline, or the cumulative cost curve to jump directly to <span class="badge badge-warn">DIVERGE</span>, <span class="badge badge-origin">ANOMALY ORIGIN</span> (first step where Δ(t) &gt; 0), or <span class="badge badge-cycle">CYCLE</span> bounds.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Generated by <strong>k-server-anomalies</strong> (exact integer / rational arithmetic, zero external CDNs).</span>
+    </div>
+  </footer>
+  <script src="assets/viewer.js"></script>
+</body>
+</html>

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>lazy_dc_line_k2_distinct_nested_004 — Interactive Trace</title>
+  <link rel="stylesheet" href="../../assets/viewer.css"/>
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner">
+  <a class="brand" href="../../index.html"><span class="brand-mark">k+1</span> k-Server Anomalies</a>
+  <nav class="topbar-nav" aria-label="Report suites">
+    <a class="nav-link" href="../../index.html">Overview</a>
+    <a class="nav-link active" href="../../phase_a/index.html">Phase A</a>
+    <a class="nav-link" href="../../phase_b/index.html">Phase B</a>
+    <a class="nav-link" href="../../llm/index.html">LLM Families</a>
+  </nav>
+</div></header>
+<svg class="svg-defs-holder" width="0" height="0" aria-hidden="true"><defs>
+  <marker id="arr-0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/></marker>
+  <marker id="arr-1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/></marker>
+  <marker id="arr-2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a"/></marker>
+  <marker id="arr-3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/></marker>
+  <marker id="arr-4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#9333ea"/></marker>
+  <marker id="arr-5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0891b2"/></marker>
+  <marker id="arr-6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#db2777"/></marker>
+  <marker id="arr-virt" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/></marker>
+</defs>
+</svg>
+<main class="container trace-page">
+<div class="trace-nav-row">
+  <div class="breadcrumbs"><a href="../../index.html">Overview</a> <span>/</span> <a href="../index.html">Phase A</a> <span>/</span> <code>lazy_dc_line_k2_distinct_nested_004</code></div>
+  <div class="trace-pager"><a class="btn btn-xs btn-ghost" href="lazy_dc_line_k2_colocated_003.html" title="lazy_dc_line_k2_colocated_003">← Prev Trace</a><a class="btn btn-xs btn-ghost" href="lazy_dc_line_k3_colocated_005.html" title="lazy_dc_line_k3_colocated_005">Next Trace →</a><a class="btn btn-xs btn-secondary" href="../witnesses/lazy_dc_line_k2_distinct_nested_004.json" download>Download JSON</a></div>
+</div>
+<section class="trace-header-card">
+  <div class="trace-title-row">
+    <div>
+      <h1 class="trace-title"><code>lazy_dc_line_k2_distinct_nested_004</code></h1>
+      <div class="trace-meta">
+        <span>ID: <code>lazy_dc_line_k2_distinct_nested_004</code></span>
+        <span>Algo: <strong>lazy-dc</strong></span>
+        <span>Metric: <strong>line</strong> (|M|=5)</span>
+        <span>Servers: <strong>k=2 → 3</strong></span>
+        <span>Init: <code>distinct_nested</code></span>
+        <span>Tag: <code>strict</code></span>
+        <span>Cycle: <code>none</code></span>
+        <span>Seed: <code>42</code></span>
+      </div>
+    </div>
+    <div class="trace-kpis">
+      <div class="mini-kpi"><span class="mini-lbl">Cost k</span><strong class="text-k">18</strong></div>
+      <div class="mini-kpi"><span class="mini-lbl">Cost k+1</span><strong class="text-k1">34</strong></div>
+      <div class="mini-kpi"><span class="mini-lbl">Ratio ρ</span><strong>17/9</strong></div>
+      <div class="mini-kpi"><span class="mini-lbl">Delta Δ</span><strong class="text-k1">16</strong></div>
+      <div class="mini-kpi"><span class="mini-lbl">Length |σ|</span><strong>2</strong></div>
+    </div>
+  </div>
+<div class="geom-strip"><strong>1D Line Coordinates:</strong> <code>v0=0, v1=20, v2=37, v3=38, v4=55</code></div>
+<div class="legend-strip"><span class="legend-item"><span class="srv-chip" style="background:#2563eb">s0</span></span><span class="legend-item"><span class="srv-chip" style="background:#dc2626">s1</span></span><span class="legend-item"><span class="srv-chip srv-extra" style="background:#16a34a">s2</span> (extra)</span><span class="legend-item"><span class="req-dot"></span>request r<sub>t</sub></span><span class="legend-item"><span class="virt-dot"></span>virtual v<sub>i</sub></span><span class="badge badge-warn">DIVERGE</span><span class="badge badge-penalty">PENALTY</span><span class="badge badge-origin">ANOMALY ORIGIN</span></div></section>
+<section class="controls-card" aria-label="Playback controls">
+  <div class="controls-row">
+    <div class="btn-group">
+      <button id="btn-first" type="button" class="btn btn-sm btn-ghost" title="Jump to t=0 (Home)">⏮ t=0</button>
+      <button id="btn-prev" type="button" class="btn btn-sm btn-secondary" title="Previous step (←)">◀ Prev</button>
+      <button id="btn-play" type="button" class="btn btn-sm btn-primary" title="Play / Pause (Space)">▶ Play</button>
+      <button id="btn-next" type="button" class="btn btn-sm btn-secondary" title="Next step (→)">Next ▶</button>
+      <button id="btn-last" type="button" class="btn btn-sm btn-ghost" title="Jump to final step (End)">t=2 ⏭</button>
+    </div>
+    <label class="speed-control">Speed
+      <select id="play-speed" aria-label="Playback and animation speed">
+        <option value="0.5">0.5× (Slow)</option>
+        <option value="0.75">0.75×</option>
+        <option value="1" selected>1× (Normal)</option>
+        <option value="1.5">1.5×</option>
+        <option value="2">2× (Fast)</option>
+        <option value="3">3×</option>
+      </select>
+    </label>
+    <div class="step-readout">
+      <strong id="step-counter">Step 0 / 2</strong>
+      <span id="step-req-badge" class="req-pill">t = 0 (Init)</span>
+    </div>
+    <div class="milestone-group"><button type="button" class="btn btn-xs btn-amber" data-jump-step="2">Diverge (t=2)</button><button type="button" class="btn btn-xs btn-danger" data-jump-step="2">Anomaly Origin (t=2)</button></div>
+  </div>
+  <div class="scrubber-row">
+    <input id="step-slider" type="range" min="0" max="2" value="0" aria-label="Trace step scrubber"/>
+    <span class="kbd-hint">Keys: <code>←</code>/<code>→</code> step · <code>Space</code> play · <code>Home</code>/<code>End</code> · <code>D</code> diverge · <code>A</code> anomaly origin</span>
+  </div>
+</section>
+<section id="stage-grid" class="stage-grid state-normal">
+  <div class="stage-card">
+    <div class="stage-card-head">
+      <h2>k = 2 Servers</h2>
+      <div class="stage-costs">
+        <span>Step: <strong id="k-step-cost">+0</strong></span>
+        <span>Cum: <strong id="k-cum-cost" class="text-k">0</strong></span>
+      </div>
+    </div>
+    <svg id="stage-k" class="stage-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 410 168" role="img" aria-label="k-server configuration snapshot">
+      <g id="frame-k">  <rect x="0" y="0" width="410" height="168" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="42" y1="68" x2="160" y2="68" stroke="#94a3b8" stroke-width="1.8"/>
+  <rect x="92" y="72" width="18" height="12" rx="3" fill="#ffffff" fill-opacity="0.9"/>
+  <text x="101" y="81" text-anchor="middle" class="w-lbl">20</text>
+  <line x1="160" y1="68" x2="261" y2="68" stroke="#94a3b8" stroke-width="1.8"/>
+  <rect x="201" y="72" width="18" height="12" rx="3" fill="#ffffff" fill-opacity="0.9"/>
+  <text x="210" y="81" text-anchor="middle" class="w-lbl">17</text>
+  <line x1="261" y1="68" x2="307" y2="68" stroke="#94a3b8" stroke-width="1.8"/>
+  <rect x="276" y="72" width="16" height="12" rx="3" fill="#ffffff" fill-opacity="0.9"/>
+  <text x="284" y="81" text-anchor="middle" class="w-lbl">1</text>
+  <line x1="307" y1="68" x2="368" y2="68" stroke="#94a3b8" stroke-width="1.8"/>
+  <rect x="328" y="72" width="18" height="12" rx="3" fill="#ffffff" fill-opacity="0.9"/>
+  <text x="337" y="81" text-anchor="middle" class="w-lbl">17</text>
+  <circle cx="42" cy="68" r="11" fill="#f1f5f9" stroke="#475569" stroke-width="1.6"/>
+  <text x="42" y="71" text-anchor="middle" class="v-lbl">v0</text>
+  <text x="42" y="90" text-anchor="middle" class="w-lbl">x=0</text>
+  <circle cx="160" cy="68" r="11" fill="#f1f5f9" stroke="#475569" stroke-width="1.6"/>
+  <text x="160" y="71" text-anchor="middle" class="v-lbl">v1</text>
+  <text x="160" y="90" text-anchor="middle" class="w-lbl">x=20</text>
+  <circle cx="261" cy="68" r="11" fill="#f1f5f9" stroke="#475569" stroke-width="1.6"/>
+  <text x="261" y="71" text-anchor="middle" class="v-lbl">v2</text>
+  <text x="261" y="90" text-anchor="middle" class="w-lbl">x=37</text>
+  <circle cx="307" cy="68" r="11" fill="#f1f5f9" stroke="#475569" stroke-width="1.6"/>
+  <text x="307" y="71" text-anchor="middle" class="v-lbl">v3</text>
+  <text x="307" y="90" text-anchor="middle" class="w-lbl">x=38</text>
+  <circle cx="368" cy="68" r="11" fill="#f1f5f9" stroke="#475569" stroke-width="1.6"/>
+  <text x="368" y="71" text-anchor="middle" class="v-lbl">v4</text>
+  <text x="368" y="90" text-anchor="middle" class="w-lbl">x=55</text>
+  <g class="anim-srv" data-srv="0" data-vertex="0" data-x="32" data-y="40" data-cx="42" data-cy="47">
+    <rect x="32" y="40" width="20" height="14" rx="4" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+    <text x="42" y="50" text-anchor="middle" class="srv-lbl">s0</text>
+  </g>
+  <g class="anim-srv" data-srv="1" data-vertex="4" data-x="358" data-y="40" data-cx="368" data-cy="47">
+    <rect x="358" y="40" width="20" height="14" rx="4" fill="#dc2626" stroke="#ffffff" stroke-width="1"/>
+    <text x="368" y="50" text-anchor="middle" class="srv-lbl">s1</text>
+  </g>
+  <g class="anim-virt" data-virt="0" data-cx="42" data-cy="104">
+    <polygon points="42,98 48,104 42,110 36,104" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+    <text x="42" y="118" text-anchor="middle" class="virt-lbl">v0=0</text>
+  </g>
+  <g class="anim-virt" data-virt="1" data-cx="368" data-cy="114">
+    <polygon points="368,108 374,114 368,120 362,114" fill="#ffffff" stroke="#dc2626" stroke-width="1.8"/>
+    <text x="368" y="128" text-anchor="middle" class="virt-lbl">v1=55</text>
+  </g>
+  <line x1="4" y1="136" x2="406" y2="136" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="8" y="155" class="anno">V:[v0=0, v1=55]</text>
+</g>
+    </svg>
+    <p id="detail-k" class="stage-detail"></p>
+  </div>
+  <div class="stage-card">
+    <div class="stage-card-head">
+      <h2>k + 1 = 3 Servers</h2>
+      <div class="stage-costs">
+        <span>Step: <strong id="k1-step-cost">+0</strong></span>
+        <span>Cum: <strong id="k1-cum-cost" class="text-k1">0</strong></span>
+      </div>
+    </div>
+    <svg id="stage-k1" class="stage-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 410 168" role="img" aria-label="(k+1)-server configuration snapshot">
+      <g id="frame-k1">  <rect x="0" y="0" width="410" height="168" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="42" y1="68" x2="160" y2="68" stroke="#94a3b8" stroke-width="1.8"/>
+  <rect x="92" y="72" width="18" height="12" rx="3" fill="#ffffff" fill-opacity="0.9"/>
+  <text x="101" y="81" text-anchor="middle" class="w-lbl">20</text>
+  <line x1="160" y1="68" x2="261" y2="68" stroke="#94a3b8" stroke-width="1.8"/>
+  <rect x="201" y="72" width="18" height="12" rx="3" fill="#ffffff" fill-opacity="0.9"/>
+  <text x="210" y="81" text-anchor="middle" class="w-lbl">17</text>
+  <line x1="261" y1="68" x2="307" y2="68" stroke="#94a3b8" stroke-width="1.8"/>
+  <rect x="276" y="72" width="16" height="12" rx="3" fill="#ffffff" fill-opacity="0.9"/>
+  <text x="284" y="81" text-anchor="middle" class="w-lbl">1</text>
+  <line x1="307" y1="68" x2="368" y2="68" stroke="#94a3b8" stroke-width="1.8"/>
+  <rect x="328" y="72" width="18" height="12" rx="3" fill="#ffffff" fill-opacity="0.9"/>
+  <text x="337" y="81" text-anchor="middle" class="w-lbl">17</text>
+  <circle cx="42" cy="68" r="11" fill="#f1f5f9" stroke="#475569" stroke-width="1.6"/>
+  <text x="42" y="71" text-anchor="middle" class="v-lbl">v0</text>
+  <text x="42" y="90" text-anchor="middle" class="w-lbl">x=0</text>
+  <circle cx="160" cy="68" r="11" fill="#f1f5f9" stroke="#475569" stroke-width="1.6"/>
+  <text x="160" y="71" text-anchor="middle" class="v-lbl">v1</text>
+  <text x="160" y="90" text-anchor="middle" class="w-lbl">x=20</text>
+  <circle cx="261" cy="68" r="11" fill="#f1f5f9" stroke="#475569" stroke-width="1.6"/>
+  <text x="261" y="71" text-anchor="middle" class="v-lbl">v2</text>
+  <text x="261" y="90" text-anchor="middle" class="w-lbl">x=37</text>
+  <circle cx="307" cy="68" r="11" fill="#f1f5f9" stroke="#475569" stroke-width="1.6"/>
+  <text x="307" y="71" text-anchor="middle" class="v-lbl">v3</text>
+  <text x="307" y="90" text-anchor="middle" class="w-lbl">x=38</text>
+  <circle cx="368" cy="68" r="11" fill="#f1f5f9" stroke="#475569" stroke-width="1.6"/>
+  <text x="368" y="71" text-anchor="middle" class="v-lbl">v4</text>
+  <text x="368" y="90" text-anchor="middle" class="w-lbl">x=55</text>
+  <g class="anim-srv" data-srv="0" data-vertex="0" data-x="32" data-y="40" data-cx="42" data-cy="47">
+    <rect x="32" y="40" width="20" height="14" rx="4" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+    <text x="42" y="50" text-anchor="middle" class="srv-lbl">s0</text>
+  </g>
+  <g class="anim-srv" data-srv="2" data-vertex="1" data-x="150" data-y="40" data-cx="160" data-cy="47">
+    <rect x="150" y="40" width="20" height="14" rx="4" fill="#16a34a" stroke="#0f172a" stroke-width="1.2" stroke-dasharray="2,2"/>
+    <text x="160" y="50" text-anchor="middle" class="srv-lbl">s2</text>
+  </g>
+  <g class="anim-srv" data-srv="1" data-vertex="4" data-x="358" data-y="40" data-cx="368" data-cy="47">
+    <rect x="358" y="40" width="20" height="14" rx="4" fill="#dc2626" stroke="#ffffff" stroke-width="1"/>
+    <text x="368" y="50" text-anchor="middle" class="srv-lbl">s1</text>
+  </g>
+  <g class="anim-virt" data-virt="0" data-cx="42" data-cy="104">
+    <polygon points="42,98 48,104 42,110 36,104" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+    <text x="42" y="118" text-anchor="middle" class="virt-lbl">v0=0</text>
+  </g>
+  <g class="anim-virt" data-virt="1" data-cx="368" data-cy="114">
+    <polygon points="368,108 374,114 368,120 362,114" fill="#ffffff" stroke="#dc2626" stroke-width="1.8"/>
+    <text x="368" y="128" text-anchor="middle" class="virt-lbl">v1=55</text>
+  </g>
+  <g class="anim-virt" data-virt="2" data-cx="160" data-cy="104">
+    <polygon points="160,98 166,104 160,110 154,104" fill="#ffffff" stroke="#16a34a" stroke-width="1.8"/>
+    <text x="160" y="118" text-anchor="middle" class="virt-lbl">v2=20</text>
+  </g>
+  <line x1="4" y1="136" x2="406" y2="136" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="8" y="155" class="anno">V:[v0=0, v1=55, v2=20]</text>
+</g>
+    </svg>
+    <p id="detail-k1" class="stage-detail"></p>
+  </div>
+</section>
+<section class="step-summary-card">
+  <div class="step-summary-top">
+    <div id="step-badges" class="badge-row"></div>
+    <div class="delta-readout">
+      <span>Step δ<sub>t</sub>: <strong id="step-delta">0</strong></span>
+      <span>Running Δ(t): <strong id="cum-delta">0</strong></span>
+    </div>
+  </div>
+  <p id="step-summary-note" class="step-summary-note"></p>
+</section>
+<section class="timeline-card">
+  <div class="cost-chart-wrap"><svg id="cost-chart-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 152" class="cost-chart-svg" role="img" aria-label="Cumulative cost progression chart">
+  <rect x="0" y="0" width="960" height="152" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="14" y="17" class="col-hdr">Cumulative Cost Progression: k=2 (blue) vs k+1=3 (red) — click any step to jump</text>
+  <rect x="64" y="24" width="754" height="96" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <polygon points="441,72 818,28 818,69 441,72" fill="#fecaca" fill-opacity="0.58"/>
+  <line x1="64" y1="24" x2="64" y2="120" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="64" y="134" text-anchor="middle" class="w-lbl">t=0</text>
+  <line x1="441" y1="24" x2="441" y2="120" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="441" y="134" text-anchor="middle" class="w-lbl">t=1</text>
+  <line x1="818" y1="24" x2="818" y2="120" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="818" y="134" text-anchor="middle" class="w-lbl">t=2</text>
+  <text x="58" y="120" text-anchor="end" class="w-lbl">0</text>
+  <text x="58" y="33" text-anchor="end" class="w-lbl">34</text>
+  <line x1="818" y1="24" x2="818" y2="120" stroke="#991b1b" stroke-width="1.5" stroke-dasharray="4,2"/>
+  <text x="730" y="37" class="cost-bad">t=2 (Δ&gt;0)</text>
+  <polyline fill="none" stroke="#2563eb" stroke-width="2.4" points="64,116 441,72 818,69"/>
+  <polyline fill="none" stroke="#dc2626" stroke-width="2.4" points="64,116 441,72 818,28"/>
+  <circle cx="64" cy="116" r="2.8" fill="#2563eb"/>
+  <circle cx="64" cy="116" r="2.8" fill="#dc2626"/>
+  <circle cx="441" cy="72" r="2.8" fill="#2563eb"/>
+  <circle cx="441" cy="72" r="2.8" fill="#dc2626"/>
+  <circle cx="818" cy="69" r="2.8" fill="#2563eb"/>
+  <circle cx="818" cy="28" r="2.8" fill="#dc2626"/>
+  <line id="cost-cursor" x1="64" y1="24" x2="64" y2="120" stroke="#0f172a" stroke-width="2" stroke-dasharray="3,2"/>
+  <circle id="cost-dot-k" cx="64" cy="116" r="5" fill="#2563eb" stroke="#ffffff" stroke-width="1.8"/>
+  <circle id="cost-dot-k1" cx="64" cy="116" r="5" fill="#dc2626" stroke="#ffffff" stroke-width="1.8"/>
+  <rect class="chart-hit" data-step="0" x="64" y="24" width="188" height="96" fill="transparent"><title>t=0 | k=0 | k+1=0 | Δ=0</title></rect>
+  <rect class="chart-hit" data-step="1" x="252" y="24" width="377" height="96" fill="transparent"><title>t=1 | k=17 | k+1=17 | Δ=0</title></rect>
+  <rect class="chart-hit" data-step="2" x="629" y="24" width="189" height="96" fill="transparent"><title>t=2 | k=18 | k+1=34 | Δ=+16</title></rect>
+  <text x="832" y="48" class="cost-txt" fill="#2563eb">Final k:   18</text>
+  <text x="832" y="68" class="cost-bad">Final k+1: 34</text>
+  <text x="832" y="88" class="cost-bad">Final Δ:   +16</text>
+  <text x="832" y="108" class="w-lbl">Ratio ρ:   17/9</text>
+</svg>
+</div>
+  <div class="timeline-head"><span>Request Sequence Timeline</span><span class="muted">Click any step chip to jump directly</span></div>
+  <div id="timeline-chips" class="timeline-chips">
+    <button type="button" class="t-chip active" data-step="0">t0:Init</button>
+    <button type="button" class="t-chip" data-step="1">t1:v3</button>
+    <button type="button" class="t-chip chip-origin" data-step="2">t2:v2</button>
+  </div>
+</section>
+<script id="trace-data" type="application/json">{"id":"lazy_dc_line_k2_distinct_nested_004","k":2,"total_steps":2,"cell_w":410,"cell_h":168,"first_diverge":2,"anomaly_origin":2,"cycle_start":null,"cycle_end":null,"block_repeat_cycle":false,"is_anomaly":true,"steps":[{"step":0,"request":null,"request_label":"t = 0 (Init)","svg_k":"  <rect x=\"0\" y=\"0\" width=\"410\" height=\"168\" rx=\"5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1\"/>\n  <line x1=\"42\" y1=\"68\" x2=\"160\" y2=\"68\" stroke=\"#94a3b8\" stroke-width=\"1.8\"/>\n  <rect x=\"92\" y=\"72\" width=\"18\" height=\"12\" rx=\"3\" fill=\"#ffffff\" fill-opacity=\"0.9\"/>\n  <text x=\"101\" y=\"81\" text-anchor=\"middle\" class=\"w-lbl\">20<\/text>\n  <line x1=\"160\" y1=\"68\" x2=\"261\" y2=\"68\" stroke=\"#94a3b8\" stroke-width=\"1.8\"/>\n  <rect x=\"201\" y=\"72\" width=\"18\" height=\"12\" rx=\"3\" fill=\"#ffffff\" fill-opacity=\"0.9\"/>\n  <text x=\"210\" y=\"81\" text-anchor=\"middle\" class=\"w-lbl\">17<\/text>\n  <line x1=\"261\" y1=\"68\" x2=\"307\" y2=\"68\" stroke=\"#94a3b8\" stroke-width=\"1.8\"/>\n  <rect x=\"276\" y=\"72\" width=\"16\" height=\"12\" rx=\"3\" fill=\"#ffffff\" fill-opacity=\"0.9\"/>\n  <text x=\"284\" y=\"81\" text-anchor=\"middle\" class=\"w-lbl\">1<\/text>\n  <line x1=\"307\" y1=\"68\" x2=\"368\" y2=\"68\" stroke=\"#94a3b8\" stroke-width=\"1.8\"/>\n  <rect x=\"328\" y=\"72\" width=\"18\" height=\"12\" rx=\"3\" fill=\"#ffffff\" fill-opacity=\"0.9\"/>\n  <text x=\"337\" y=\"81\" text-anchor=\"middle\" class=\"w-lbl\">17<\/text>\n  <circle cx=\"42\" cy=\"68\" r=\"11\" fill=\"#f1f5f9\" stroke=\"#475569\" stroke-width=\"1.6\"/>\n  <text x=\"42\" y=\"71\" text-anchor=\"middle\" class=\"v-lbl\">v0<\/text>\n  <text x=\"42\" y=\"90\" text-anchor=\"middle\" class=\"w-lbl\">x=0<\/text>\n  <circle cx=\"160\" cy=\"68\" r=\"11\" fill=\"#f1f5f9\" stroke=\"#475569\" stroke-width=\"1.6\"/>\n  <text x=\"160\" y=\"71\" text-anchor=\"middle\" class=\"v-lbl\">v1<\/text>\n  <text x=\"160\" y=\"90\" text-anchor=\"middle\" class=\"w-lbl\">x=20<\/text>\n  <circle cx=\"261\" cy=\"68\" r=\"11\" fill=\"#f1f5f9\" stroke=\"#475569\" stroke-width=\"1.6\"/>\n  <text x=\"261\" y=\"71\" text-anchor=\"middle\" class=\"v-lbl\">v2<\/text>\n  <text x=\"261\" y=\"90\" text-anchor=\"middle\" class=\"w-lbl\">x=37<\/text>\n  <circle cx=\"307\" cy=\"68\" r=\"11\" fill=\"#f1f5f9\" stroke=\"#475569\" stroke-width=\"1.6\"/>\n  <text x=\"307\" y=\"71\" text-anchor=\"middle\" class=\"v-lbl\">v3<\/text>\n  <text x=\"307\" y=\"90\" text-anchor=\"middle\" class=\"w-lbl\">x=38<\/text>\n  <circle cx=\"368\" cy=\"68\" r=\"11\" fill=\"#f1f5f9\" stroke=\"#475569\" stroke-width=\"1.6\"/>\n  <text x=\"368\" y=\"71\" text-anchor=\"middle\" class=\"v-lbl\">v4<\/text>\n  <text x=\"368\" y=\"90\" text-anchor=\"middle\" class=\"w-lbl\">x=55<\/text>\n  <g class=\"anim-srv\" data-srv=\"0\" data-vertex=\"0\" data-x=\"32\" data-y=\"40\" data-cx=\"42\" data-cy=\"47\">\n    <rect x=\"32\" y=\"40\" width=\"20\" height=\"14\" rx=\"4\" fill=\"#2563eb\" stroke=\"#ffffff\" stroke-width=\"1\"/>\n    <text x=\"42\" y=\"50\" text-anchor=\"middle\" class=\"srv-lbl\">s0<\/text>\n  <\/g>\n  <g class=\"anim-srv\" data-srv=\"1\" data-vertex=\"4\" data-x=\"358\" data-y=\"40\" data-cx=\"368\" data-cy=\"47\">\n    <rect x=\"358\" y=\"40\" width=\"20\" height=\"14\" rx=\"4\" fill=\"#dc2626\" stroke=\"#ffffff\" stroke-width=\"1\"/>\n    <text x=\"368\" y=\"50\" text-anchor=\"middle\" class=\"srv-lbl\">s1<\/text>\n  <\/g>\n  <g class=\"anim-virt\" data-virt=\"0\" data-cx=\"42\" data-cy=\"104\">\n    <polygon points=\"42,98 48,104 42,110 36,104\" fill=\"#ffffff\" stroke=\"#2563eb\" stroke-width=\"1.8\"/>\n    <text x=\"42\" y=\"118\" text-anchor=\"middle\" class=\"virt-lbl\">v0=0<\/text>\n  <\/g>\n  <g class=\"anim-virt\" data-virt=\"1\" data-cx=\"368\" data-cy=\"114\">\n    <polygon points=\"368,108 374,114 368,120 362,114\" fill=\"#ffffff\" stroke=\"#dc2626\" stroke-width=\"1.8\"/>\n    <text x=\"368\" y=\"128\" text-anchor=\"middle\" class=\"virt-lbl\">v1=55<\/text>\n  <\/g>\n  <line x1=\"4\" y1=\"136\" x2=\"406\" y2=\"136\" stroke=\"#e2e8f0\" stroke-width=\"1\"/>\n  <text x=\"8\" y=\"155\" class=\"anno\">V:[v0=0, v1=55]<\/text>\n","svg_k1":"  <rect x=\"0\" y=\"0\" width=\"410\" height=\"168\" rx=\"5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1\"/>\n  <line x1=\"42\" y1=\"68\" x2=\"160\" y2=\"68\" stroke=\"#94a3b8\" stroke-width=\"1.8\"/>\n  <rect x=\"92\" y=\"72\" width=\"18\" height=\"12\" rx=\"3\" fill=\"#ffffff\" fill-opacity=\"0.9\"/>\n  <text x=\"101\" y=\"81\" text-anchor=\"middle\" class=\"w-lbl\">20<\/text>\n  <line x1=\"160\" y1=\"68\" x2=\"261\" y2=\"68\" stroke=\"#94a3b8\" stroke-width=\"1.8\"/>\n  <rect x=\"201\" y=\"72\" width=\"18\" height=\"12\" rx=\"3\" fill=\"#ffffff\" fill-opacity=\"0.9\"/>\n  <text x=\"210\" y=\"81\" text-anchor=\"middle\" class=\"w-lbl\">17<\/text>\n  <line x1=\"261\" y1=\"68\" x2=\"307\" y2=\"68\" stroke=\"#94a3b8\" stroke-width=\"1.8\"/>\n  <rect x=\"276\" y=\"72\" width=\"16\" height=\"12\" rx=\"3\" fill=\"#ffffff\" fill-opacity=\"0.9\"/>\n  <text x=\"284\" y=\"81\" text-anchor=\"middle\" class=\"w-lbl\">1<\/text>\n  <line x1=\"307\" y1=\"68\" x2=\"368\" y2=\"68\" stroke=\"#94a3b8\" stroke-width=\"1.8\"/>\n  <rect x=\"328\" y=\"72\" width=\"18\" height=\"12\" rx=\"3\" fill=\"#ffffff\" fill-opacity=\"0.9\"/>\n  <text x=\"337\" y=\"81\" text-anchor=\"middle\" class=\"w-lbl\">17<\/text>\n  <circle cx=\"42\" cy=\"68\" r=\"11\" fill=\"#f1f5f9\" stroke=\"#475569\" stroke-width=\"1.6\"/>\n  <text x=\"42\" y=\"71\" text-anchor=\"middle\" class=\"v-lbl\">v0<\/text>\n  <text x=\"42\" y=\"90\" text-anchor=\"middle\" class=\"w-lbl\">x=0<\/text>\n  <circle cx=\"160\" cy=\"68\" r=\"11\" fill=\"#f1f5f9\" stroke=\"#475569\" stroke-width=\"1.6\"/>\n  <text x=\"160\" y=\"71\" text-anchor=\"middle\" class=\"v-lbl\">v1<\/text>\n  <text x=\"160\" y=\"90\" text-anchor=\"middle\" class=\"w-lbl\">x=20<\/text>\n  <circle cx=\"261\" cy=\"68\" r=\"11\" fill=\"#f1f5f9\" stroke=\"#475569\" stroke-width=\"1.6\"/>\n  <text x=\"261\" y=\"71\" text-anchor=\"middle\" class=\"v-lbl\">v2<\/text>\n  <text x=\"261\" y=\"90\" text-anchor=\"middle\" class=\"w-lbl\">x=37<\/text>\n  <circle cx=\"307\" cy=\"68\" r=\"11\" fill=\"#f1f5f9\" stroke=\"#475569\" stroke-width=\"1.6\"/>\n  <text x=\"307\" y=\"71\" text-anchor=\"middle\" class=\"v-lbl\">v3<\/text>\n  <text x=\"307\" y=\"90\" text-anchor=\"middle\" class=\"w-lbl\">x=38<\/text>\n  <circle cx=\"368\" cy=\"68\" r=\"11\" fill=\"#f1f5f9\" stroke=\"#475569\" stroke-width=\"1.6\"/>\n  <text x=\"368\" y=\"71\" text-anchor=\"middle\" class=\"v-lbl\">v4<\/text>\n  <text x=\"368\" y=\"90\" text-anchor=\"middle\" class=\"w-lbl\">x=55<\/text>\n  <g class=\"anim-srv\" data-srv=\"0\" data-vertex=\"0\" data-x=\"32\" data-y=\"40\" data-cx=\"42\" data-cy=\"47\">\n    <rect x=\"32\" y=\"40\" width=\"20\" height=\"14\" rx=\"4\" fill=\"#2563eb\" stroke=\"#ffffff\" stroke-width=\"1\"/>\n    <text x=\"42\" y=\"50\" text-anchor=\"middle\" class=\"srv-lbl\">s0<\/text>\n  <\/g>\n  <g class=\"anim-srv\" data-srv=\"2\" data-vertex=\"1\" data-x=\"150\" data-y=\"40\" data-cx=\"160\" data-cy=\"47\">\n    <rect x=\"150\" y=\"40\" width=\"20\" height=\"14\" rx=\"4\" fill=\"#16a34a\" stroke=\"#0f172a\" stroke-width=\"1.2\" stroke-dasharray=\"2,2\"/>\n    <text x=\"160\" y=\"50\" text-anchor=\"middle\" class=\"srv-lbl\">s2<\/text>\n  <\/g>\n  <g class=\"anim-srv\" data-srv=\"1\" data-vertex=\"4\" data-x=\"358\" data-y=\"40\" data-cx=\"368\" data-cy=\"47\">\n    <rect x=\"358\" y=\"40\" width=\"20\" height=\"14\" rx=\"4\" fill=\"#dc2626\" stroke=\"#ffffff\" stroke-width=\"1\"/>\n    <text x=\"368\" y=\"50\" text-anchor=\"middle\" class=\"srv-lbl\">s1<\/text>\n  <\/g>\n  <g class=\"anim-virt\" data-virt=\"0\" data-cx=\"42\" data-cy=\"104\">\n    <polygon points=\"42,98 48,104 42,110 36,104\" fill=\"#ffffff\" stroke=\"#2563eb\" stroke-width=\"1.8\"/>\n    <text x=\"42\" y=\"118\" text-anchor=\"middle\" class=\"virt-lbl\">v0=0<\/text>\n  <\/g>\n  <g class=\"anim-virt\" data-virt=\"1\" data-cx=\"368\" data-cy=\"114\">\n    <polygon points=\"368,108 374,114 368,120 362,114\" fill=\"#ffffff\" stroke=\"#dc2626\" stroke-width=\"1.8\"/>\n    <text x=\"368\" y=\"128\" text-anchor=\"middle\" class=\"virt-lbl\">v1=55<\/text>\n  <\/g>\n  <g class=\"anim-virt\" data-virt=\"2\" data-cx=\"160\" data-cy=\"104\">\n    <polygon points=\"160,98 166,104 160,110 154,104\" fill=\"#ffffff\" stroke=\"#16a34a\" stroke-width=\"1.8\"/>\n    <text x=\"160\" y=\"118\" text-anchor=\"middle\" class=\"virt-lbl\">v2=20<\/text>\n  <\/g>\n  <line x1=\"4\" y1=\"136\" x2=\"406\" y2=\"136\" stroke=\"#e2e8f0\" stroke-width=\"1\"/>\n  <text x=\"8\" y=\"155\" class=\"anno\">V:[v0=0, v1=55, v2=20]<\/text>\n","step_cost_k":"0","step_cost_k1":"0","cum_cost_k":"0","cum_cost_k1":"0","step_delta":"0","cum_delta":"0","step_delta_sign":0,"cum_delta_sign":0,"border_state":"normal","badges":[{"kind":"init","label":"INIT"}],"detail_k":"Initial 2-server placement: [s0@v0, s1@v4].","detail_k1":"Initial 3-server placement: [s0@v0, s1@v4, s2@v1].","summary_note":"Initial state before serving requests (k = 2 vs. k + 1 = 3). Step forward to inspect each request.","chart_x":64,"chart_yk":116,"chart_yk1":116},{"step":1,"request":3,"request_label":"req = v3 (x=38)","svg_k":"  <rect x=\"0\" y=\"0\" width=\"410\" height=\"168\" rx=\"5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1\"/>\n  <line x1=\"42\" y1=\"68\" x2=\"160\" y2=\"68\" stroke=\"#94a3b8\" stroke-width=\"1.8\"/>\n  <rect x=\"92\" y=\"72\" width=\"18\" height=\"12\" rx=\"3\" fill=\"#ffffff\" fill-opacity=\"0.9\"/>\n  <text x=\"101\" y=\"81\" text-anchor=\"middle\" class=\"w-lbl\">20<\/text>\n  <line x1=\"160\" y1=\"68\" x2=\"261\" y2=\"68\" stroke=\"#94a3b8\" stroke-width=\"1.8\"/>\n  <rect x=\"201\" y=\"72\" width=\"18\" height=\"12\" rx=\"3\" fill=\"#ffffff\" fill-opacity=\"0.9\"/>\n  <text x=\"210\" y=\"81\" text-anchor=\"middle\" class=\"w-lbl\">17<\/text>\n  <line x1=\"261\" y1=\"68\" x2=\"307\" y2=\"68\" stroke=\"#94a3b8\" stroke-width=\"1.8\"/>\n  <rect x=\"276\" y=\"72\" width=\"16\" height=\"12\" rx=\"3\" fill=\"#ffffff\" fill-opacity=\"0.9\"/>\n  <text x=\"284\" y=\"81\" text-anchor=\"middle\" class=\"w-lbl\">1<\/text>\n  <line x1=\"307\" y1=\"68\" x2=\"368\" y2=\"68\" stroke=\"#94a3b8\" stroke-width=\"1.8\"/>\n  <rect x=\"328\" y=\"72\" width=\"18\" height=\"12\" rx=\"3\" fill=\"#ffffff\" fill-opacity=\"0.9\"/>\n  <text x=\"337\" y=\"81\" text-anchor=\"middle\" class=\"w-lbl\">17<\/text>\n  <g class=\"anim-req-ring\" data-req=\"3\" data-cx=\"307\" data-cy=\"68\">\n    <circle cx=\"307\" cy=\"68\" r=\"16\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"2.2\"/>\n  <\/g>\n  <g class=\"anim-move-arc\" data-srv=\"1\" data-from=\"4\" data-to=\"3\" data-x1=\"368\" data-y1=\"68\" data-cx=\"337\" data-cy=\"38\" data-x2=\"307\" data-y2=\"68\">\n    <path class=\"anim-arc-path\" d=\"M 368,68 Q 337,38 307,68\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"2.2\" marker-end=\"url(#arr-1)\"/>\n    <g class=\"anim-arc-label\">\n      <rect x=\"312\" y=\"39\" width=\"50\" height=\"14\" rx=\"4\" fill=\"#ffffff\" stroke=\"#dc2626\" stroke-width=\"1\"/>\n      <text x=\"337\" y=\"49\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"9\" font-weight=\"bold\" fill=\"#dc2626\">s1(+17)<\/text>\n    <\/g>\n  <\/g>\n  <circle cx=\"42\" cy=\"68\" r=\"11\" fill=\"#f1f5f9\" stroke=\"#475569\" stroke-width=\"1.6\"/>\n  <text x=\"42\" y=\"71\" text-anchor=\"middle\" class=\"v-lbl\">v0<\/text>\n  <text x=\"42\" y=\"90\" text-anchor=\"middle\" class=\"w-lbl\">x=0<\/text>\n  <circle cx=\"160\" cy=\"68\" r=\"11\" fill=\"#f1f5f9\" stroke=\"#475569\" stroke-width=\"1.6\"/>\n  <text x=\"160\" y=\"71\" text-anchor=\"middle\" class=\"v-lbl\">v1<\/text>\n  <text x=\"160\" y=\"90\" text-anchor=\"middle\" class=\"w-lbl\">x=20<\/text>\n  <circle cx=\"261\" cy=\"68\" r=\"11\" fill=\"#f1f5f9\" stroke=\"#475569\" stroke-width=\"1.6\"/>\n  <text x=\"261\" y=\"71\" text-anchor=\"middle\" class=\"v-lbl\">v2<\/text>\n  <text x=\"261\" y=\"90\" text-anchor=\"middle\" class=\"w-lbl\">x=37<\/text>\n  <circle cx=\"307\" cy=\"68\" r=\"11\" fill=\"#fef3c7\" stroke=\"#b45309\" stroke-width=\"1.6\"/>\n  <text x=\"307\" y=\"71\" text-anchor=\"middle\" class=\"v-lbl\">v3<\/text>\n  <text x=\"307\" y=\"90\" text-anchor=\"middle\" class=\"w-lbl\">x=38<\/text>\n  <circle cx=\"368\" cy=\"68\" r=\"11\" fill=\"#f1f5f9\" stroke=\"#475569\" stroke-width=\"1.6\"/>\n  <text x=\"368\" y=\"71\" text-anchor=\"middle\" class=\"v-lbl\">v4<\/text>\n  <text x=\"368\" y=\"90\" text-anchor=\"middle\" class=\"w-lbl\">x=55<\/text>\n  <g class=\"anim-srv\" data-srv=\"0\" data-vertex=\"0\" data-x=\"32\" data-y=\"40\" data-cx=\"42\" data-cy=\"47\">\n    <rect x=\"32\" y=\"40\" width=\"20\" height=\"14\" rx=\"4\" fill=\"#2563eb\" stroke=\"#ffffff\" stroke-width=\"1\"/>\n    <text x=\"42\" y=\"50\" text-anchor=\"middle\" class=\"srv-lbl\">s0<\/text>\n  <\/g>\n  <g class=\"anim-srv\" data-srv=\"1\" data-vertex=\"3\" data-x=\"297\" data-y=\"40\" data-cx=\"307\" data-cy=\"47\">\n    <rect x=\"297\" y=\"40\" width=\"20\" height=\"14\" rx=\"4\" fill=\"#dc2626\" stroke=\"#ffffff\" stroke-width=\"1\"/>\n    <text x=\"307\" y=\"50\" text-anchor=\"middle\" class=\"srv-lbl\">s1<\/text>\n  <\/g>\n  <line class=\"anim-virt-line\" data-virt=\"0\" x1=\"42\" y1=\"104\" x2=\"142\" y2=\"104\" stroke=\"#2563eb\" stroke-width=\"1.4\" stroke-dasharray=\"3,2\" marker-end=\"url(#arr-virt)\"/>\n  <g class=\"anim-virt\" data-virt=\"0\" data-cx=\"142\" data-cy=\"104\">\n    <polygon points=\"142,98 148,104 142,110 136,104\" fill=\"#ffffff\" stroke=\"#2563eb\" stroke-width=\"1.8\"/>\n    <text x=\"142\" y=\"118\" text-anchor=\"middle\" class=\"virt-lbl\">v0=17<\/text>\n  <\/g>\n  <line class=\"anim-virt-line\" data-virt=\"1\" x1=\"368\" y1=\"104\" x2=\"307\" y2=\"104\" stroke=\"#dc2626\" stroke-width=\"1.4\" stroke-dasharray=\"3,2\" marker-end=\"url(#arr-virt)\"/>\n  <g class=\"anim-virt\" data-virt=\"1\" data-cx=\"307\" data-cy=\"114\">\n    <polygon points=\"307,108 313,114 307,120 301,114\" fill=\"#ffffff\" stroke=\"#dc2626\" stroke-width=\"1.8\"/>\n    <text x=\"307\" y=\"128\" text-anchor=\"middle\" class=\"virt-lbl\">v1=38<\/text>\n  <\/g>\n  <line x1=\"4\" y1=\"136\" x2=\"406\" y2=\"136\" stroke=\"#e2e8f0\" stroke-width=\"1\"/>\n  <text x=\"8\" y=\"155\" class=\"anno\">V:[v0=17, v1=38] | arr: v1 -&gt; phys move<\/text>\n","svg_k1":"  <rect x=\"0\" y=\"0\" width=\"410\" height=\"168\" rx=\"5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1\"/>\n  <line x1=\"42\" y1=\"68\" x2=\"160\" y2=\"68\" stroke=\"#94a3b8\" stroke-width=\"1.8\"/>\n  <rect x=\"92\" y=\"72\" width=\"18\" height=\"12\" rx=\"3\" fill=\"#ffffff\" fill-opacity=\"0.9\"/>\n  <text x=\"101\" y=\"81\" text-anchor=\"middle\" class=\"w-lbl\">20<\/text>\n  <line x1=\"160\" y1=\"68\" x2=\"261\" y2=\"68\" stroke=\"#94a3b8\" stroke-width=\"1.8\"/>\n  <rect x=\"201\" y=\"72\" width=\"18\" height=\"12\" rx=\"3\" fill=\"#ffffff\" fill-opacity=\"0.9\"/>\n  <text x=\"210\" y=\"81\" text-anchor=\"middle\" class=\"w-lbl\">17<\/text>\n  <line x1=\"261\" y1=\"68\" x2=\"307\" y2=\"68\" stroke=\"#94a3b8\" stroke-width=\"1.8\"/>\n  <rect x=\"276\" y=\"72\" width=\"16\" height=\"12\" rx=\"3\" fill=\"#ffffff\" fill-opacity=\"0.9\"/>\n  <text x=\"284\" y=\"81\" text-anchor=\"middle\" class=\"w-lbl\">1<\/text>\n  <line x1=\"307\" y1=\"68\" x2=\"368\" y2=\"68\" stroke=\"#94a3b8\" stroke-width=\"1.8\"/>\n  <rect x=\"328\" y=\"72\" width=\"18\" height=\"12\" rx=\"3\" fill=\"#ffffff\" fill-opacity=\"0.9\"/>\n  <text x=\"337\" y=\"81\" text-anchor=\"middle\" class=\"w-lbl\">17<\/text>\n  <g class=\"anim-req-ring\" data-req=\"3\" data-cx=\"307\" data-cy=\"68\">\n    <circle cx=\"307\" cy=\"68\" r=\"16\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"2.2\"/>\n  <\/g>\n  <g class=\"anim-move-arc\" data-srv=\"1\" data-from=\"4\" data-to=\"3\" data-x1=\"368\" data-y1=\"68\" data-cx=\"337\" data-cy=\"38\" data-x2=\"307\" data-y2=\"68\">\n    <path class=\"anim-arc-path\" d=\"M 368,68 Q 337,38 307,68\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"2.2\" marker-end=\"url(#arr-1)\"/>\n    <g class=\"anim-arc-label\">\n      <rect x=\"312\" y=\"39\" width=\"50\" height=\"14\" rx=\"4\" fill=\"#ffffff\" stroke=\"#dc2626\" stroke-width=\"1\"/>\n      <text x=\"337\" y=\"49\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"9\" font-weight=\"bold\" fill=\"#dc2626\">s1(+17)<\/text>\n    <\/g>\n  <\/g>\n  <circle cx=\"42\" cy=\"68\" r=\"11\" fill=\"#f1f5f9\" stroke=\"#475569\" stroke-width=\"1.6\"/>\n  <text x=\"42\" y=\"71\" text-anchor=\"middle\" class=\"v-lbl\">v0<\/text>\n  <text x=\"42\" y=\"90\" text-anchor=\"middle\" class=\"w-lbl\">x=0<\/text>\n  <circle cx=\"160\" cy=\"68\" r=\"11\" fill=\"#f1f5f9\" stroke=\"#475569\" stroke-width=\"1.6\"/>\n  <text x=\"160\" y=\"71\" text-anchor=\"middle\" class=\"v-lbl\">v1<\/text>\n  <text x=\"160\" y=\"90\" text-anchor=\"middle\" class=\"w-lbl\">x=20<\/text>\n  <circle cx=\"261\" cy=\"68\" r=\"11\" fill=\"#f1f5f9\" stroke=\"#475569\" stroke-width=\"1.6\"/>\n  <text x=\"261\" y=\"71\" text-anchor=\"middle\" class=\"v-lbl\">v2<\/text>\n  <text x=\"261\" y=\"90\" text-anchor=\"middle\" class=\"w-lbl\">x=37<\/text>\n  <circle cx=\"307\" cy=\"68\" r=\"11\" fill=\"#fef3c7\" stroke=\"#b45309\" stroke-width=\"1.6\"/>\n  <text x=\"307\" y=\"71\" text-anchor=\"middle\" class=\"v-lbl\">v3<\/text>\n  <text x=\"307\" y=\"90\" text-anchor=\"middle\" class=\"w-lbl\">x=38<\/text>\n  <circle cx=\"368\" cy=\"68\" r=\"11\" fill=\"#f1f5f9\" stroke=\"#475569\" stroke-width=\"1.6\"/>\n  <text x=\"368\" y=\"71\" text-anchor=\"middle\" class=\"v-lbl\">v4<\/text>\n  <text x=\"368\" y=\"90\" text-anchor=\"middle\" class=\"w-lbl\">x=55<\/text>\n  <g class=\"anim-srv\" data-srv=\"0\" data-vertex=\"0\" data-x=\"32\" data-y=\"40\" data-cx=\"42\" data-cy=\"47\">\n    <rect x=\"32\" y=\"40\" width=\"20\" height=\"14\" rx=\"4\" fill=\"#2563eb\" stroke=\"#ffffff\" stroke-width=\"1\"/>\n    <text x=\"42\" y=\"50\" text-anchor=\"middle\" class=\"srv-lbl\">s0<\/text>\n  <\/g>\n  <g class=\"anim-srv\" data-srv=\"2\" data-vertex=\"1\" data-x=\"150\" data-y=\"40\" data-cx=\"160\" data-cy=\"47\">\n    <rect x=\"150\" y=\"40\" width=\"20\" height=\"14\" rx=\"4\" fill=\"#16a34a\" stroke=\"#0f172a\" stroke-width=\"1.2\" stroke-dasharray=\"2,2\"/>\n    <text x=\"160\" y=\"50\" text-anchor=\"middle\" class=\"srv-lbl\">s2<\/text>\n  <\/g>\n  <g class=\"anim-srv\" data-srv=\"1\" data-vertex=\"3\" data-x=\"297\" data-y=\"40\" data-cx=\"307\" data-cy=\"47\">\n    <rect x=\"297\" y=\"40\" width=\"20\" height=\"14\" rx=\"4\" fill=\"#dc2626\" stroke=\"#ffffff\" stroke-width=\"1\"/>\n    <text x=\"307\" y=\"50\" text-anchor=\"middle\" class=\"srv-lbl\">s1<\/text>\n  <\/g>\n  <g class=\"anim-virt\" data-virt=\"0\" data-cx=\"42\" data-cy=\"104\">\n    <polygon points=\"42,98 48,104 42,110 36,104\" fill=\"#ffffff\" stroke=\"#2563eb\" stroke-width=\"1.8\"/>\n    <text x=\"42\" y=\"118\" text-anchor=\"middle\" class=\"virt-lbl\">v0=0<\/text>\n  <\/g>\n  <line class=\"anim-virt-line\" data-virt=\"1\" x1=\"368\" y1=\"104\" x2=\"307\" y2=\"104\" stroke=\"#dc2626\" stroke-width=\"1.4\" stroke-dasharray=\"3,2\" marker-end=\"url(#arr-virt)\"/>\n  <g class=\"anim-virt\" data-virt=\"1\" data-cx=\"307\" data-cy=\"114\">\n    <polygon points=\"307,108 313,114 307,120 301,114\" fill=\"#ffffff\" stroke=\"#dc2626\" stroke-width=\"1.8\"/>\n    <text x=\"307\" y=\"128\" text-anchor=\"middle\" class=\"virt-lbl\">v1=38<\/text>\n  <\/g>\n  <line class=\"anim-virt-line\" data-virt=\"2\" x1=\"160\" y1=\"104\" x2=\"261\" y2=\"104\" stroke=\"#16a34a\" stroke-width=\"1.4\" stroke-dasharray=\"3,2\" marker-end=\"url(#arr-virt)\"/>\n  <g class=\"anim-virt\" data-virt=\"2\" data-cx=\"261\" data-cy=\"104\">\n    <polygon points=\"261,98 267,104 261,110 255,104\" fill=\"#ffffff\" stroke=\"#16a34a\" stroke-width=\"1.8\"/>\n    <text x=\"261\" y=\"118\" text-anchor=\"middle\" class=\"virt-lbl\">v2=37<\/text>\n  <\/g>\n  <line x1=\"4\" y1=\"136\" x2=\"406\" y2=\"136\" stroke=\"#e2e8f0\" stroke-width=\"1\"/>\n  <text x=\"8\" y=\"155\" class=\"anno\">V:[v0=0, v1=38, v2=37] | arr: v1 -&gt; phys move<\/text>\n","step_cost_k":"17","step_cost_k1":"17","cum_cost_k":"17","cum_cost_k1":"17","step_delta":"0","cum_delta":"0","step_delta_sign":0,"cum_delta_sign":0,"border_state":"normal","badges":[],"detail_k":"Moved s1: v4 → v3 (cost +17). Virtual v1 arrived first. Virtual positions: [v0=17, v1=38].","detail_k1":"Moved s1: v4 → v3 (cost +17). Virtual v1 arrived first. Virtual positions: [v0=0, v1=38, v2=37].","summary_note":"Equal step cost at t = 1 (req = v3): both instances pay +17.","chart_x":441,"chart_yk":72,"chart_yk1":72},{"step":2,"request":2,"request_label":"req = v2 (x=37)","svg_k":"  <rect x=\"0\" y=\"0\" width=\"410\" height=\"168\" rx=\"5\" fill=\"#ffffff\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n  <line x1=\"42\" y1=\"68\" x2=\"160\" y2=\"68\" stroke=\"#94a3b8\" stroke-width=\"1.8\"/>\n  <rect x=\"92\" y=\"72\" width=\"18\" height=\"12\" rx=\"3\" fill=\"#ffffff\" fill-opacity=\"0.9\"/>\n  <text x=\"101\" y=\"81\" text-anchor=\"middle\" class=\"w-lbl\">20<\/text>\n  <line x1=\"160\" y1=\"68\" x2=\"261\" y2=\"68\" stroke=\"#94a3b8\" stroke-width=\"1.8\"/>\n  <rect x=\"201\" y=\"72\" width=\"18\" height=\"12\" rx=\"3\" fill=\"#ffffff\" fill-opacity=\"0.9\"/>\n  <text x=\"210\" y=\"81\" text-anchor=\"middle\" class=\"w-lbl\">17<\/text>\n  <line x1=\"261\" y1=\"68\" x2=\"307\" y2=\"68\" stroke=\"#94a3b8\" stroke-width=\"1.8\"/>\n  <rect x=\"276\" y=\"72\" width=\"16\" height=\"12\" rx=\"3\" fill=\"#ffffff\" fill-opacity=\"0.9\"/>\n  <text x=\"284\" y=\"81\" text-anchor=\"middle\" class=\"w-lbl\">1<\/text>\n  <line x1=\"307\" y1=\"68\" x2=\"368\" y2=\"68\" stroke=\"#94a3b8\" stroke-width=\"1.8\"/>\n  <rect x=\"328\" y=\"72\" width=\"18\" height=\"12\" rx=\"3\" fill=\"#ffffff\" fill-opacity=\"0.9\"/>\n  <text x=\"337\" y=\"81\" text-anchor=\"middle\" class=\"w-lbl\">17<\/text>\n  <g class=\"anim-req-ring\" data-req=\"2\" data-cx=\"261\" data-cy=\"68\">\n    <circle cx=\"261\" cy=\"68\" r=\"16\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"2.2\"/>\n  <\/g>\n  <g class=\"anim-move-arc\" data-srv=\"1\" data-from=\"3\" data-to=\"2\" data-x1=\"307\" data-y1=\"68\" data-cx=\"284\" data-cy=\"40\" data-x2=\"261\" data-y2=\"68\">\n    <path class=\"anim-arc-path\" d=\"M 307,68 Q 284,40 261,68\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"2.2\" marker-end=\"url(#arr-1)\"/>\n    <g class=\"anim-arc-label\">\n      <rect x=\"262\" y=\"40\" width=\"44\" height=\"14\" rx=\"4\" fill=\"#ffffff\" stroke=\"#dc2626\" stroke-width=\"1\"/>\n      <text x=\"284\" y=\"50\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"9\" font-weight=\"bold\" fill=\"#dc2626\">s1(+1)<\/text>\n    <\/g>\n  <\/g>\n  <circle cx=\"42\" cy=\"68\" r=\"11\" fill=\"#f1f5f9\" stroke=\"#475569\" stroke-width=\"1.6\"/>\n  <text x=\"42\" y=\"71\" text-anchor=\"middle\" class=\"v-lbl\">v0<\/text>\n  <text x=\"42\" y=\"90\" text-anchor=\"middle\" class=\"w-lbl\">x=0<\/text>\n  <circle cx=\"160\" cy=\"68\" r=\"11\" fill=\"#f1f5f9\" stroke=\"#475569\" stroke-width=\"1.6\"/>\n  <text x=\"160\" y=\"71\" text-anchor=\"middle\" class=\"v-lbl\">v1<\/text>\n  <text x=\"160\" y=\"90\" text-anchor=\"middle\" class=\"w-lbl\">x=20<\/text>\n  <circle cx=\"261\" cy=\"68\" r=\"11\" fill=\"#fef3c7\" stroke=\"#b45309\" stroke-width=\"1.6\"/>\n  <text x=\"261\" y=\"71\" text-anchor=\"middle\" class=\"v-lbl\">v2<\/text>\n  <text x=\"261\" y=\"90\" text-anchor=\"middle\" class=\"w-lbl\">x=37<\/text>\n  <circle cx=\"307\" cy=\"68\" r=\"11\" fill=\"#f1f5f9\" stroke=\"#475569\" stroke-width=\"1.6\"/>\n  <text x=\"307\" y=\"71\" text-anchor=\"middle\" class=\"v-lbl\">v3<\/text>\n  <text x=\"307\" y=\"90\" text-anchor=\"middle\" class=\"w-lbl\">x=38<\/text>\n  <circle cx=\"368\" cy=\"68\" r=\"11\" fill=\"#f1f5f9\" stroke=\"#475569\" stroke-width=\"1.6\"/>\n  <text x=\"368\" y=\"71\" text-anchor=\"middle\" class=\"v-lbl\">v4<\/text>\n  <text x=\"368\" y=\"90\" text-anchor=\"middle\" class=\"w-lbl\">x=55<\/text>\n  <g class=\"anim-srv\" data-srv=\"0\" data-vertex=\"0\" data-x=\"32\" data-y=\"40\" data-cx=\"42\" data-cy=\"47\">\n    <rect x=\"32\" y=\"40\" width=\"20\" height=\"14\" rx=\"4\" fill=\"#2563eb\" stroke=\"#ffffff\" stroke-width=\"1\"/>\n    <text x=\"42\" y=\"50\" text-anchor=\"middle\" class=\"srv-lbl\">s0<\/text>\n  <\/g>\n  <g class=\"anim-srv\" data-srv=\"1\" data-vertex=\"2\" data-x=\"251\" data-y=\"40\" data-cx=\"261\" data-cy=\"47\">\n    <rect x=\"251\" y=\"40\" width=\"20\" height=\"14\" rx=\"4\" fill=\"#dc2626\" stroke=\"#ffffff\" stroke-width=\"1\"/>\n    <text x=\"261\" y=\"50\" text-anchor=\"middle\" class=\"srv-lbl\">s1<\/text>\n  <\/g>\n  <line class=\"anim-virt-line\" data-virt=\"0\" x1=\"142\" y1=\"104\" x2=\"148\" y2=\"104\" stroke=\"#2563eb\" stroke-width=\"1.4\" stroke-dasharray=\"3,2\" marker-end=\"url(#arr-virt)\"/>\n  <g class=\"anim-virt\" data-virt=\"0\" data-cx=\"148\" data-cy=\"104\">\n    <polygon points=\"148,98 154,104 148,110 142,104\" fill=\"#ffffff\" stroke=\"#2563eb\" stroke-width=\"1.8\"/>\n    <text x=\"148\" y=\"118\" text-anchor=\"middle\" class=\"virt-lbl\">v0=18<\/text>\n  <\/g>\n  <line class=\"anim-virt-line\" data-virt=\"1\" x1=\"307\" y1=\"104\" x2=\"261\" y2=\"104\" stroke=\"#dc2626\" stroke-width=\"1.4\" stroke-dasharray=\"3,2\" marker-end=\"url(#arr-virt)\"/>\n  <g class=\"anim-virt\" data-virt=\"1\" data-cx=\"261\" data-cy=\"114\">\n    <polygon points=\"261,108 267,114 261,120 255,114\" fill=\"#ffffff\" stroke=\"#dc2626\" stroke-width=\"1.8\"/>\n    <text x=\"261\" y=\"128\" text-anchor=\"middle\" class=\"virt-lbl\">v1=37<\/text>\n  <\/g>\n  <line x1=\"4\" y1=\"136\" x2=\"406\" y2=\"136\" stroke=\"#e2e8f0\" stroke-width=\"1\"/>\n  <text x=\"8\" y=\"155\" class=\"anno\">V:[v0=18, v1=37] | arr: v1 -&gt; phys move<\/text>\n","svg_k1":"  <rect x=\"0\" y=\"0\" width=\"410\" height=\"168\" rx=\"5\" fill=\"#ffffff\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n  <line x1=\"42\" y1=\"68\" x2=\"160\" y2=\"68\" stroke=\"#94a3b8\" stroke-width=\"1.8\"/>\n  <rect x=\"92\" y=\"72\" width=\"18\" height=\"12\" rx=\"3\" fill=\"#ffffff\" fill-opacity=\"0.9\"/>\n  <text x=\"101\" y=\"81\" text-anchor=\"middle\" class=\"w-lbl\">20<\/text>\n  <line x1=\"160\" y1=\"68\" x2=\"261\" y2=\"68\" stroke=\"#94a3b8\" stroke-width=\"1.8\"/>\n  <rect x=\"201\" y=\"72\" width=\"18\" height=\"12\" rx=\"3\" fill=\"#ffffff\" fill-opacity=\"0.9\"/>\n  <text x=\"210\" y=\"81\" text-anchor=\"middle\" class=\"w-lbl\">17<\/text>\n  <line x1=\"261\" y1=\"68\" x2=\"307\" y2=\"68\" stroke=\"#94a3b8\" stroke-width=\"1.8\"/>\n  <rect x=\"276\" y=\"72\" width=\"16\" height=\"12\" rx=\"3\" fill=\"#ffffff\" fill-opacity=\"0.9\"/>\n  <text x=\"284\" y=\"81\" text-anchor=\"middle\" class=\"w-lbl\">1<\/text>\n  <line x1=\"307\" y1=\"68\" x2=\"368\" y2=\"68\" stroke=\"#94a3b8\" stroke-width=\"1.8\"/>\n  <rect x=\"328\" y=\"72\" width=\"18\" height=\"12\" rx=\"3\" fill=\"#ffffff\" fill-opacity=\"0.9\"/>\n  <text x=\"337\" y=\"81\" text-anchor=\"middle\" class=\"w-lbl\">17<\/text>\n  <g class=\"anim-req-ring\" data-req=\"2\" data-cx=\"261\" data-cy=\"68\">\n    <circle cx=\"261\" cy=\"68\" r=\"16\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"2.2\"/>\n  <\/g>\n  <g class=\"anim-move-arc\" data-srv=\"2\" data-from=\"1\" data-to=\"2\" data-x1=\"160\" data-y1=\"68\" data-cx=\"210\" data-cy=\"34\" data-x2=\"261\" data-y2=\"68\">\n    <path class=\"anim-arc-path\" d=\"M 160,68 Q 210,34 261,68\" fill=\"none\" stroke=\"#16a34a\" stroke-width=\"2.2\" marker-end=\"url(#arr-2)\"/>\n    <g class=\"anim-arc-label\">\n      <rect x=\"185\" y=\"37\" width=\"50\" height=\"14\" rx=\"4\" fill=\"#ffffff\" stroke=\"#16a34a\" stroke-width=\"1\"/>\n      <text x=\"210\" y=\"47\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"9\" font-weight=\"bold\" fill=\"#16a34a\">s2(+17)<\/text>\n    <\/g>\n  <\/g>\n  <circle cx=\"42\" cy=\"68\" r=\"11\" fill=\"#f1f5f9\" stroke=\"#475569\" stroke-width=\"1.6\"/>\n  <text x=\"42\" y=\"71\" text-anchor=\"middle\" class=\"v-lbl\">v0<\/text>\n  <text x=\"42\" y=\"90\" text-anchor=\"middle\" class=\"w-lbl\">x=0<\/text>\n  <circle cx=\"160\" cy=\"68\" r=\"11\" fill=\"#f1f5f9\" stroke=\"#475569\" stroke-width=\"1.6\"/>\n  <text x=\"160\" y=\"71\" text-anchor=\"middle\" class=\"v-lbl\">v1<\/text>\n  <text x=\"160\" y=\"90\" text-anchor=\"middle\" class=\"w-lbl\">x=20<\/text>\n  <circle cx=\"261\" cy=\"68\" r=\"11\" fill=\"#fef3c7\" stroke=\"#b45309\" stroke-width=\"1.6\"/>\n  <text x=\"261\" y=\"71\" text-anchor=\"middle\" class=\"v-lbl\">v2<\/text>\n  <text x=\"261\" y=\"90\" text-anchor=\"middle\" class=\"w-lbl\">x=37<\/text>\n  <circle cx=\"307\" cy=\"68\" r=\"11\" fill=\"#f1f5f9\" stroke=\"#475569\" stroke-width=\"1.6\"/>\n  <text x=\"307\" y=\"71\" text-anchor=\"middle\" class=\"v-lbl\">v3<\/text>\n  <text x=\"307\" y=\"90\" text-anchor=\"middle\" class=\"w-lbl\">x=38<\/text>\n  <circle cx=\"368\" cy=\"68\" r=\"11\" fill=\"#f1f5f9\" stroke=\"#475569\" stroke-width=\"1.6\"/>\n  <text x=\"368\" y=\"71\" text-anchor=\"middle\" class=\"v-lbl\">v4<\/text>\n  <text x=\"368\" y=\"90\" text-anchor=\"middle\" class=\"w-lbl\">x=55<\/text>\n  <g class=\"anim-srv\" data-srv=\"0\" data-vertex=\"0\" data-x=\"32\" data-y=\"40\" data-cx=\"42\" data-cy=\"47\">\n    <rect x=\"32\" y=\"40\" width=\"20\" height=\"14\" rx=\"4\" fill=\"#2563eb\" stroke=\"#ffffff\" stroke-width=\"1\"/>\n    <text x=\"42\" y=\"50\" text-anchor=\"middle\" class=\"srv-lbl\">s0<\/text>\n  <\/g>\n  <g class=\"anim-srv\" data-srv=\"2\" data-vertex=\"2\" data-x=\"251\" data-y=\"40\" data-cx=\"261\" data-cy=\"47\">\n    <rect x=\"251\" y=\"40\" width=\"20\" height=\"14\" rx=\"4\" fill=\"#16a34a\" stroke=\"#0f172a\" stroke-width=\"1.2\" stroke-dasharray=\"2,2\"/>\n    <text x=\"261\" y=\"50\" text-anchor=\"middle\" class=\"srv-lbl\">s2<\/text>\n  <\/g>\n  <g class=\"anim-srv\" data-srv=\"1\" data-vertex=\"3\" data-x=\"297\" data-y=\"40\" data-cx=\"307\" data-cy=\"47\">\n    <rect x=\"297\" y=\"40\" width=\"20\" height=\"14\" rx=\"4\" fill=\"#dc2626\" stroke=\"#ffffff\" stroke-width=\"1\"/>\n    <text x=\"307\" y=\"50\" text-anchor=\"middle\" class=\"srv-lbl\">s1<\/text>\n  <\/g>\n  <g class=\"anim-virt\" data-virt=\"0\" data-cx=\"42\" data-cy=\"104\">\n    <polygon points=\"42,98 48,104 42,110 36,104\" fill=\"#ffffff\" stroke=\"#2563eb\" stroke-width=\"1.8\"/>\n    <text x=\"42\" y=\"118\" text-anchor=\"middle\" class=\"virt-lbl\">v0=0<\/text>\n  <\/g>\n  <g class=\"anim-virt\" data-virt=\"1\" data-cx=\"307\" data-cy=\"114\">\n    <polygon points=\"307,108 313,114 307,120 301,114\" fill=\"#ffffff\" stroke=\"#dc2626\" stroke-width=\"1.8\"/>\n    <text x=\"307\" y=\"128\" text-anchor=\"middle\" class=\"virt-lbl\">v1=38<\/text>\n  <\/g>\n  <g class=\"anim-virt\" data-virt=\"2\" data-cx=\"261\" data-cy=\"104\">\n    <polygon points=\"261,98 267,104 261,110 255,104\" fill=\"#ffffff\" stroke=\"#16a34a\" stroke-width=\"1.8\"/>\n    <text x=\"261\" y=\"118\" text-anchor=\"middle\" class=\"virt-lbl\">v2=37<\/text>\n  <\/g>\n  <line x1=\"4\" y1=\"136\" x2=\"406\" y2=\"136\" stroke=\"#e2e8f0\" stroke-width=\"1\"/>\n  <text x=\"8\" y=\"155\" class=\"anno\">V:[v0=0, v1=38, v2=37] | arr: v2 -&gt; phys move<\/text>\n","step_cost_k":"1","step_cost_k1":"17","cum_cost_k":"18","cum_cost_k1":"34","step_delta":"+16","cum_delta":"+16","step_delta_sign":1,"cum_delta_sign":1,"border_state":"origin","badges":[{"kind":"origin","label":"ANOMALY ORIGIN (Δ > 0)"},{"kind":"diverge","label":"FIRST DIVERGENCE"},{"kind":"penalty","label":"PENALTY +16"}],"detail_k":"Moved s1: v3 → v2 (cost +1). Virtual v1 arrived first. Virtual positions: [v0=18, v1=37].","detail_k1":"Moved s2: v1 → v2 (cost +17). Virtual v2 arrived first. Virtual positions: [v0=0, v1=38, v2=37].","summary_note":"Anomaly origin at t = 2 (req = v2): cumulative cost of k+1 exceeds k for the first time (Δ = +16). This is the earliest step where the (k+1)-server trajectory diverges from k servers.","chart_x":818,"chart_yk":69,"chart_yk1":28}]}</script>
+</main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Generated by <strong>k-server-anomalies</strong> (exact integer / rational arithmetic, zero external CDNs).</span>
+    </div>
+  </footer>
+  <script src="../../assets/viewer.js"></script>
+</body>
+</html>

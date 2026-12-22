@@ -1,0 +1,181 @@
+{
+  "id": "balance2_general_k3_colocated_005",
+  "algorithm": "balance2",
+  "metric": {
+    "kind": "general",
+    "n": 5,
+    "distances": [
+      [
+        0,
+        6,
+        12,
+        10,
+        5
+      ],
+      [
+        6,
+        0,
+        10,
+        8,
+        1
+      ],
+      [
+        12,
+        10,
+        0,
+        2,
+        9
+      ],
+      [
+        10,
+        8,
+        2,
+        0,
+        7
+      ],
+      [
+        5,
+        1,
+        9,
+        7,
+        0
+      ]
+    ]
+  },
+  "k": 3,
+  "init_mode": "colocated",
+  "initial_k": [
+    4,
+    4,
+    4
+  ],
+  "initial_k1": [
+    4,
+    4,
+    4,
+    4
+  ],
+  "sequence": [
+    2,
+    3,
+    0,
+    2,
+    1,
+    3
+  ],
+  "metrics": {
+    "cost_k": "21/1",
+    "cost_k1": "26/1",
+    "ratio": "26/21",
+    "additive_diff": "5/1",
+    "per_request_diff": "5/6",
+    "normalized_diff": "5/12"
+  },
+  "tie_break_tag": "tie_dependent",
+  "cycle_detected": false,
+  "seed": 42,
+  "trace": [
+    {
+      "step": 1,
+      "request": 2,
+      "servers_k": [
+        2,
+        4,
+        4
+      ],
+      "step_cost_k": "9/1",
+      "servers_k1": [
+        2,
+        4,
+        4,
+        4
+      ],
+      "step_cost_k1": "9/1"
+    },
+    {
+      "step": 2,
+      "request": 3,
+      "servers_k": [
+        3,
+        4,
+        4
+      ],
+      "step_cost_k": "2/1",
+      "servers_k1": [
+        3,
+        4,
+        4,
+        4
+      ],
+      "step_cost_k1": "2/1"
+    },
+    {
+      "step": 3,
+      "request": 0,
+      "servers_k": [
+        3,
+        0,
+        4
+      ],
+      "step_cost_k": "5/1",
+      "servers_k1": [
+        3,
+        0,
+        4,
+        4
+      ],
+      "step_cost_k1": "5/1"
+    },
+    {
+      "step": 4,
+      "request": 2,
+      "servers_k": [
+        2,
+        0,
+        4
+      ],
+      "step_cost_k": "2/1",
+      "servers_k1": [
+        2,
+        0,
+        4,
+        4
+      ],
+      "step_cost_k1": "2/1"
+    },
+    {
+      "step": 5,
+      "request": 1,
+      "servers_k": [
+        2,
+        0,
+        1
+      ],
+      "step_cost_k": "1/1",
+      "servers_k1": [
+        2,
+        0,
+        1,
+        4
+      ],
+      "step_cost_k1": "1/1"
+    },
+    {
+      "step": 6,
+      "request": 3,
+      "servers_k": [
+        3,
+        0,
+        1
+      ],
+      "step_cost_k": "2/1",
+      "servers_k1": [
+        2,
+        0,
+        1,
+        3
+      ],
+      "step_cost_k1": "7/1"
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "id": "llm_balance_general_k1_isosceles_debt",
+  "algorithm": "balance",
+  "metric": {
+    "kind": "general",
+    "n": 3,
+    "distances": [
+      [
+        0,
+        100,
+        1
+      ],
+      [
+        100,
+        0,
+        100
+      ],
+      [
+        1,
+        100,
+        0
+      ]
+    ]
+  },
+  "k": 1,
+  "init_mode": "colocated",
+  "initial_k": [
+    1
+  ],
+  "initial_k1": [
+    1,
+    1
+  ],
+  "sequence": [
+    0,
+    2
+  ],
+  "metrics": {
+    "cost_k": "101/1",
+    "cost_k1": "200/1",
+    "ratio": "200/101",
+    "additive_diff": "99/1",
+    "per_request_diff": "99/2",
+    "normalized_diff": "99/100"
+  },
+  "tie_break_tag": "strict",
+  "cycle_detected": false,
+  "seed": 0,
+  "trace": [
+    {
+      "step": 1,
+      "request": 0,
+      "servers_k": [
+        0
+      ],
+      "step_cost_k": "100/1",
+      "servers_k1": [
+        0,
+        1
+      ],
+      "step_cost_k1": "100/1"
+    },
+    {
+      "step": 2,
+      "request": 2,
+      "servers_k": [
+        2
+      ],
+      "step_cost_k": "1/1",
+      "servers_k1": [
+        0,
+        2
+      ],
+      "step_cost_k1": "100/1"
+    }
+  ]
+}
