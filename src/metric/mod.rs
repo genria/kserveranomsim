@@ -278,17 +278,24 @@ impl MetricSpace {
         }
     }
 
-    /// Reconstructs a validated `MetricSpace` from a serialized `MetricSpec`.
+    /// Reconstructs a validated `MetricSpace` from a serialized `MetricSpec`, verifying that
+    /// `spec.n` and `spec.distances` are consistent with the reconstructed metric.
     pub fn from_spec(spec: &MetricSpec) -> Result<Self, MetricError> {
-        match spec.kind.as_str() {
-            "uniform" => Ok(Self::Uniform(UniformMetric::new(spec.n)?)),
+        let metric = match spec.kind.as_str() {
+            "uniform" => Self::Uniform(UniformMetric::new(spec.n)?),
             "line" => {
                 let coords = spec.coordinates.as_ref().ok_or_else(|| {
                     MetricError::InvalidLineCoordinates {
                         reason: "missing coordinates field in line metric spec".to_string(),
                     }
                 })?;
-                Ok(Self::Line(LineMetric::new(coords.clone())?))
+                if coords.len() != spec.n {
+                    return Err(MetricError::DimensionMismatch {
+                        expected: spec.n,
+                        got: coords.len(),
+                    });
+                }
+                Self::Line(LineMetric::new(coords.clone())?)
             }
             "tree" => {
                 let edges = spec
@@ -297,15 +304,34 @@ impl MetricSpace {
                     .ok_or_else(|| MetricError::InvalidTree {
                         reason: "missing edges field in tree metric spec".to_string(),
                     })?;
-                Ok(Self::Tree(TreeMetric::new(spec.n, edges.clone())?))
+                Self::Tree(TreeMetric::new(spec.n, edges.clone())?)
             }
-            "general" => Ok(Self::General(GeneralMetric::from_matrix(
-                spec.distances.clone(),
-            )?)),
-            other => Err(MetricError::InvalidGraph {
-                reason: format!("unknown metric kind '{other}'"),
-            }),
+            "general" => {
+                if spec.distances.len() != spec.n {
+                    return Err(MetricError::DimensionMismatch {
+                        expected: spec.n,
+                        got: spec.distances.len(),
+                    });
+                }
+                Self::General(GeneralMetric::from_matrix(spec.distances.clone())?)
+            }
+            other => {
+                return Err(MetricError::InvalidGraph {
+                    reason: format!("unknown metric kind '{other}'"),
+                });
+            }
+        };
+
+        let expected = metric.distance_matrix();
+        if spec.distances != expected {
+            return Err(MetricError::InvalidGraph {
+                reason: format!(
+                    "distance matrix in '{}' metric spec is inconsistent with its geometry",
+                    spec.kind
+                ),
+            });
         }
+        Ok(metric)
     }
 
     /// Generates an integer-scaled perturbation (`* scale +/- 1`) while preserving

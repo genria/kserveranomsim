@@ -45,7 +45,7 @@ $$\text{cost}_A(S_{k+1}^{(0)}, \sigma) > \text{cost}_A(S_k^{(0)}, \sigma)$$
 ## 3. Target Algorithms & Edge-Case Rules (v1)
 
 ### 3.1 Validation Baselines (Uniform Metric / Paging)
-- **FIFO:** Must rediscover Belady's classic anomaly ($k = 3 \to 4$, $|M| = 4$, $|\sigma| = 12$, cost $9 \to 10$, $\rho = 10/9$).
+- **FIFO:** Must rediscover Belady's classic anomaly ($k = 3 \to 4$, $|M| = 5$, $|\sigma| = 12$, cost $9 \to 10$, $\rho = 10/9$).
 - **LRU:** Must report *no* anomaly across all tested spaces.
 
 ### 3.2 $k$-Server Algorithms
@@ -127,7 +127,8 @@ k-server-anomalies/
 ├── rust-toolchain.toml        # Pins Rust 1.100.1
 ├── Cargo.toml                 # Edition 2024
 ├── src/
-│   ├── main.rs                # CLI entry point (validate, explore, report, generalize)
+│   ├── lib.rs                 # Library root (#![forbid(unsafe_code)])
+│   ├── main.rs                # CLI entry point (validate, explore, report, generalize, site)
 │   ├── generalize.rs          # Deterministic Phase B ratio maximizer & cycle/horizon extender
 │   ├── metric/
 │   │   ├── mod.rs             # Metric trait, VertexId, Distance (i64), Rational (Ratio<i64>)
@@ -360,7 +361,7 @@ Code must be written so another developer can read, understand, and modify it ea
   3. Offline $\text{OPT}$ monotonicity invariant (never exhibits an anomaly under Co-located or Distinct Nested initial configs).
   4. Algorithm-specific unit tests (Lazy DC rational midpoints on lines/trees, Balance($\alpha$) cumulative costs, WFA DP consistency, Harmonic hand-checked expected costs).
   5. SVG algorithm-trace rendering tests covering all metric families (`uniform`, `line`, `tree`, `general`) and algorithm state annotations (`fifo`, `greedy`, `lazy-dc`, `balance`, `wfa`, `harmonic`), verifying metric geometry/weights, side-by-side server configurations, algorithm state, and anomaly-origin markers.
-  6. Interactive HTML & rationale tests verifying `ANOMALY_FAMILIES.md` parsing across all 33 LLM witness IDs, offline LaTeX-to-HTML/Unicode conversion, per-step SVG snapshot parity, `NON-ANOMALY` flagging in HTML, and multi-suite static site structure (`index.html`, `.nojekyll`, `assets/`, suite pages, trace pages, and raw JSON copies with zero external CDN URLs).
+  6. Interactive HTML & rationale tests verifying `ANOMALY_FAMILIES.md` parsing, offline LaTeX-to-HTML/Unicode conversion, per-step SVG snapshot parity, `NON-ANOMALY` flagging in HTML, and multi-suite static site structure (`index.html`, `.nojekyll`, `assets/`, suite pages, trace pages, and raw JSON copies with zero external CDN URLs).
 
 ---
 

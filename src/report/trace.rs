@@ -13,10 +13,11 @@ use num_rational::BigRational;
 use num_traits::{Signed, Zero};
 
 use crate::algo::{
-    AlgoStateKey, AlgorithmKind, DeterministicAlgo, HarmonicAlgo, KServerAlgo, format_big_rational,
+    AlgoStateKey, AlgorithmKind, DeterministicAlgo, ExactEvaluation, HarmonicAlgo, InitMode,
+    KServerAlgo,
 };
 use crate::metric::{Distance, Metric, MetricSpace, Rational, TreePoint, VertexId};
-use crate::search::Witness;
+use crate::search::{Witness, WitnessMetrics};
 
 /// Paging action taken during a single FIFO / LRU step.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -166,6 +167,7 @@ pub fn replay_visual_trace(witness: &Witness) -> Result<VisualTrace, String> {
     let algorithm = AlgorithmKind::parse(&witness.algorithm)?;
     let metric = MetricSpace::from_spec(&witness.metric)
         .map_err(|e| format!("failed to reconstruct metric for '{}': {e}", witness.id))?;
+    validate_witness_structure(witness, algorithm, &metric)?;
 
     let trace = if algorithm == AlgorithmKind::Harmonic {
         replay_harmonic(witness, algorithm, metric)?
@@ -173,19 +175,118 @@ pub fn replay_visual_trace(witness: &Witness) -> Result<VisualTrace, String> {
         replay_deterministic(witness, algorithm, metric)?
     };
 
-    // Sanity-check that replayed totals match the serialized exact witness metrics.
+    // Verify all serialized exact metrics match the exact replayed costs.
     if let Some(last) = trace.rows.last() {
-        let got_k = format_big_rational(last.side_k.cum_cost());
-        let got_k1 = format_big_rational(last.side_k1.cum_cost());
-        if got_k != witness.metrics.cost_k || got_k1 != witness.metrics.cost_k1 {
+        let eval = ExactEvaluation::from_costs(
+            last.side_k.cum_cost().clone(),
+            last.side_k1.cum_cost().clone(),
+            witness.sequence.len(),
+            trace.metric.diameter(),
+        );
+        let expected = WitnessMetrics::from(&eval);
+        if expected != witness.metrics {
             return Err(format!(
-                "replay cost mismatch for '{}': expected ({}, {}), got ({}, {})",
-                witness.id, witness.metrics.cost_k, witness.metrics.cost_k1, got_k, got_k1
+                "replay metric mismatch for '{}': witness has (cost_k={}, cost_k1={}, ratio={}, delta={}, per_req={}, norm_diam={}), replayed ({}, {}, {}, {}, {}, {})",
+                witness.id,
+                witness.metrics.cost_k,
+                witness.metrics.cost_k1,
+                witness.metrics.ratio,
+                witness.metrics.additive_diff,
+                witness.metrics.per_request_diff,
+                witness.metrics.normalized_diff,
+                expected.cost_k,
+                expected.cost_k1,
+                expected.ratio,
+                expected.additive_diff,
+                expected.per_request_diff,
+                expected.normalized_diff
             ));
         }
     }
 
     Ok(trace)
+}
+
+fn validate_witness_structure(
+    witness: &Witness,
+    algorithm: AlgorithmKind,
+    metric: &MetricSpace,
+) -> Result<(), String> {
+    if !algorithm.supports_metric(metric) {
+        return Err(format!(
+            "witness '{}': algorithm '{}' is not applicable to metric kind '{}'",
+            witness.id,
+            algorithm.as_str(),
+            metric.kind()
+        ));
+    }
+    if witness.k == 0 {
+        return Err(format!("witness '{}': k must be >= 1", witness.id));
+    }
+    if witness.initial_k.len() != witness.k {
+        return Err(format!(
+            "witness '{}': initial_k length {} != k ({})",
+            witness.id,
+            witness.initial_k.len(),
+            witness.k
+        ));
+    }
+    if witness.initial_k1.len() != witness.k + 1 {
+        return Err(format!(
+            "witness '{}': initial_k1 length {} != k + 1 ({})",
+            witness.id,
+            witness.initial_k1.len(),
+            witness.k + 1
+        ));
+    }
+
+    let n = metric.num_vertices();
+    for &v in witness
+        .initial_k
+        .iter()
+        .chain(witness.initial_k1.iter())
+        .chain(witness.sequence.iter())
+    {
+        if v >= n {
+            return Err(format!(
+                "witness '{}': vertex id {v} out of bounds for |M| = {n}",
+                witness.id
+            ));
+        }
+    }
+
+    match witness.init_mode {
+        InitMode::Colocated => {
+            let origin = witness.initial_k[0];
+            if witness.initial_k.iter().any(|&v| v != origin)
+                || witness.initial_k1.iter().any(|&v| v != origin)
+            {
+                return Err(format!(
+                    "witness '{}': colocated init_mode requires all servers in initial_k and initial_k1 to start at the same origin vertex",
+                    witness.id
+                ));
+            }
+        }
+        InitMode::DistinctNested => {
+            let uniq_k: BTreeSet<VertexId> = witness.initial_k.iter().copied().collect();
+            if uniq_k.len() != witness.k {
+                return Err(format!(
+                    "witness '{}': distinct_nested init_mode requires k distinct vertices in initial_k",
+                    witness.id
+                ));
+            }
+            if witness.initial_k1[..witness.k] != witness.initial_k[..]
+                || uniq_k.contains(&witness.initial_k1[witness.k])
+            {
+                return Err(format!(
+                    "witness '{}': distinct_nested init_mode requires initial_k1 = initial_k ++ [extra] with extra not in initial_k",
+                    witness.id
+                ));
+            }
+        }
+    }
+
+    Ok(())
 }
 
 fn replay_deterministic(
@@ -258,6 +359,8 @@ fn replay_deterministic(
             if let Some(&(prev_step, prev_delta)) = seen_states.get(&key) {
                 if cum_delta_int > prev_delta {
                     in_seq_cycle = Some((prev_step, step_num));
+                } else if cum_delta_int < prev_delta {
+                    seen_states.insert(key, (step_num, cum_delta_int));
                 }
             } else {
                 seen_states.insert(key, (step_num, cum_delta_int));
@@ -640,6 +743,8 @@ fn replay_harmonic(
             if let Some((prev_step, prev_delta)) = seen_states.get(&key) {
                 if (&cum_delta - prev_delta).is_positive() {
                     in_seq_cycle = Some((*prev_step, step_num));
+                } else if &cum_delta < prev_delta {
+                    seen_states.insert(key, (step_num, cum_delta.clone()));
                 }
             } else {
                 seen_states.insert(key, (step_num, cum_delta.clone()));

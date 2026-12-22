@@ -797,6 +797,7 @@ fn non_anomaly_witness_renders_and_is_flagged_in_svg_and_markdown() {
     assert!(!is_anom);
     assert!(svg.starts_with("<svg "));
     assert!(svg.contains("NON-ANOMALY"));
+    assert!(!svg.contains("Δ = +-"));
 
     let md = render_summary_markdown(&[non_anom], &[]);
     assert!(md.contains("0 confirmed, 1 flagged NON-ANOMALY"));
@@ -891,7 +892,7 @@ fn interactive_html_site_generation_and_non_anomaly_flagging() {
     let bal_hit = evaluate_hit(AlgorithmKind::Balance, line, bal_init, vec![0, 1]).unwrap();
     let bal_w = finalize_witness("llm_balance_line_k1_demo".to_string(), &bal_hit, 42).unwrap();
 
-    // Verify reusable per-step SVG bundle.
+    // Verify reusable per-step SVG bundle and animation metadata attributes.
     let vt = replay_visual_trace(&bal_w).unwrap();
     let bundle = render_interactive_svg_bundle(&bal_w, &vt);
     assert_eq!(bundle.step_svgs_k.len(), bal_w.sequence.len() + 1);
@@ -899,6 +900,9 @@ fn interactive_html_site_generation_and_non_anomaly_flagging() {
     assert_eq!(bundle.cost_chart_points.len(), bal_w.sequence.len() + 1);
     assert!(bundle.cost_chart_svg.contains("cost-cursor"));
     assert!(bundle.cost_chart_svg.contains("chart-hit"));
+    assert!(bundle.step_svgs_k[0].contains("class=\"anim-srv\""));
+    assert!(bundle.step_svgs_k[1].contains("class=\"anim-move-arc\""));
+    assert!(bundle.step_svgs_k[1].contains("class=\"anim-req-ring\""));
 
     // Non-anomalous LRU witness to verify §6.5 HTML flagging.
     let u4 = MetricSpace::Uniform(UniformMetric::new(4).unwrap());
@@ -978,15 +982,29 @@ fn interactive_html_site_generation_and_non_anomaly_flagging() {
     assert!(llm_trace_html.contains("LLM Input Family Rationale"));
     assert!(llm_trace_html.contains("accumulates debt"));
     assert!(llm_trace_html.contains("id=\"trace-data\""));
+    assert!(llm_trace_html.contains("\"cell_w\""));
+    assert!(llm_trace_html.contains("\"cell_h\""));
+    assert!(llm_trace_html.contains("1× (Normal)"));
+    assert!(llm_trace_html.contains("0.5× (Slow)"));
     // Zero external CDN requests (only the standard inline SVG namespace URI may appear).
     assert!(!llm_trace_html.contains("https://"));
     assert!(!llm_trace_html.contains("src=\"http"));
     assert!(!llm_trace_html.contains("href=\"http"));
 
+    let viewer_js = std::fs::read_to_string(tmp_dir.join("assets/viewer.js")).unwrap();
+    assert!(viewer_js.contains("requestAnimationFrame"));
+    assert!(viewer_js.contains("preparePanelTransition"));
+    assert!(viewer_js.contains("easeInOutCubic"));
+    assert!(viewer_js.contains("BASE_ANIM_MS"));
+
+    let viewer_css = std::fs::read_to_string(tmp_dir.join("assets/viewer.css")).unwrap();
+    assert!(viewer_css.contains(".anim-srv.is-moving"));
+
     let non_anom_html =
         std::fs::read_to_string(tmp_dir.join("phase_a/traces/phase_a_lru_non_anomaly.html"))
             .unwrap();
     assert!(non_anom_html.contains("NON-ANOMALY"));
+    assert!(non_anom_html.contains("anim-queue-slot"));
 
     // Verify single-suite helper (`report --html`).
     let single_dir = tmp_dir.join("single_suite");
@@ -1000,4 +1018,48 @@ fn interactive_html_site_generation_and_non_anomaly_flagging() {
     );
 
     let _ = std::fs::remove_dir_all(&tmp_dir);
+}
+
+#[test]
+fn witness_spec_and_replay_validation_rejects_malformed_inputs() {
+    use k_server_anomalies::report::trace::replay_visual_trace;
+
+    // 1. MetricSpace::from_spec rejects inconsistent distances or mismatched n.
+    let line = MetricSpace::Line(LineMetric::new(vec![0, 2, 7]).unwrap());
+    let mut bad_n = line.to_spec();
+    bad_n.n = 4;
+    assert!(MetricSpace::from_spec(&bad_n).is_err());
+
+    let mut bad_dists = line.to_spec();
+    bad_dists.distances[0][2] = 99;
+    bad_dists.distances[2][0] = 99;
+    assert!(MetricSpace::from_spec(&bad_dists).is_err());
+
+    // 2. replay_visual_trace rejects invalid init_mode, out-of-bounds vertices, wrong metric
+    //    for algorithm, and mismatched derived metrics (ratio / additive_diff).
+    let hit = evaluate_hit(
+        AlgorithmKind::Balance,
+        MetricSpace::Line(LineMetric::new(vec![0, 1, 11]).unwrap()),
+        InitialConfigPair::colocated(1, 2),
+        vec![0, 1],
+    )
+    .unwrap();
+    let valid_w = finalize_witness("valid_bal".to_string(), &hit, 42).unwrap();
+    assert!(replay_visual_trace(&valid_w).is_ok());
+
+    let mut bad_bounds = valid_w.clone();
+    bad_bounds.sequence.push(99);
+    assert!(replay_visual_trace(&bad_bounds).is_err());
+
+    let mut bad_init = valid_w.clone();
+    bad_init.initial_k1 = vec![2, 0]; // violates colocated
+    assert!(replay_visual_trace(&bad_init).is_err());
+
+    let mut bad_ratio = valid_w.clone();
+    bad_ratio.metrics.ratio = "999/1".to_string();
+    assert!(replay_visual_trace(&bad_ratio).is_err());
+
+    let mut bad_algo_metric = valid_w;
+    bad_algo_metric.algorithm = "fifo".to_string(); // fifo not valid on line
+    assert!(replay_visual_trace(&bad_algo_metric).is_err());
 }

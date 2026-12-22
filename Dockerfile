@@ -18,17 +18,17 @@ RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- \
 
 WORKDIR /app
 
-COPY rust-toolchain.toml Cargo.toml ./
-# Pre-cache dependencies when Cargo.lock or dummy target is built
+COPY rust-toolchain.toml Cargo.toml Cargo.lock ./
+# Pre-cache dependencies from pinned Cargo.lock
 RUN mkdir -p src tests \
     && echo 'fn main() {}' > src/main.rs \
     && echo '' > src/lib.rs \
-    && cargo fetch \
+    && cargo fetch --locked \
     && rm -rf src tests
 
 COPY src ./src
 COPY tests ./tests
 
-RUN cargo build --release
+RUN cargo build --release --locked
 
 CMD ["cargo", "run", "--release", "--", "--help"]

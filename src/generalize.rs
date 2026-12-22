@@ -75,7 +75,7 @@ impl Default for PhaseBConfig {
 /// Reconstructs `(AlgorithmKind, MetricSpace, InitialConfigPair, Vec<VertexId>)` from a Phase A
 /// `Witness` loaded from disk.
 pub fn witness_to_hit(w: &Witness) -> Result<SearchHit, String> {
-    let algo = parse_algorithm_kind(&w.algorithm)?;
+    let algo = AlgorithmKind::parse(&w.algorithm)?;
     let metric = MetricSpace::from_spec(&w.metric).map_err(|e| e.to_string())?;
     let init = InitialConfigPair {
         mode: w.init_mode,
@@ -84,20 +84,6 @@ pub fn witness_to_hit(w: &Witness) -> Result<SearchHit, String> {
         initial_k1: w.initial_k1.clone(),
     };
     evaluate_hit(algo, metric, init, w.sequence.clone())
-}
-
-fn parse_algorithm_kind(s: &str) -> Result<AlgorithmKind, String> {
-    match s {
-        "fifo" => Ok(AlgorithmKind::Fifo),
-        "lru" => Ok(AlgorithmKind::Lru),
-        "greedy" => Ok(AlgorithmKind::Greedy),
-        "lazy-dc" => Ok(AlgorithmKind::LazyDc),
-        "balance" => Ok(AlgorithmKind::Balance),
-        "balance2" => Ok(AlgorithmKind::Balance2),
-        "wfa" => Ok(AlgorithmKind::Wfa),
-        "harmonic" => Ok(AlgorithmKind::Harmonic),
-        other => Err(format!("unknown algorithm '{other}' in witness")),
-    }
 }
 
 /// Builds a canonical `Witness` from a `SearchHit` without deleting repeated cycle steps.
@@ -781,7 +767,8 @@ fn gcd_i128(mut a: i128, mut b: i128) -> i128 {
 }
 
 /// Extends a `SearchHit` using a discovered positive-$\Delta$ cycle (`prefix + cycle^R`), choosing
-/// `R` to show multiple full repetitions within `max_extended_len`.
+/// `R` to show multiple full repetitions within `max_extended_len` and ensuring enough repetitions
+/// to overcome any negative prefix $\Delta$ so the extended witness is strictly anomalous.
 pub fn extend_hit_with_cycle(
     hit: &SearchHit,
     cyc: &DiscoveredCycle,
@@ -791,13 +778,25 @@ pub fn extend_hit_with_cycle(
     let min_reps = target_reps.max(2);
     let cyc_len = cyc.cycle.len().max(1);
     let avail = max_extended_len.saturating_sub(cyc.prefix.len());
-    let reps = (avail / cyc_len).clamp(2, min_reps);
+    let mut reps = (avail / cyc_len).clamp(2, min_reps);
 
     let mut seq = cyc.prefix.clone();
     for _ in 0..reps {
         seq.extend_from_slice(&cyc.cycle);
     }
-    evaluate_hit(hit.algorithm, hit.metric.clone(), hit.init.clone(), seq)
+    let mut res = evaluate_hit(hit.algorithm, hit.metric.clone(), hit.init.clone(), seq)?;
+    // If prefix incurred negative delta, add cycle repetitions until total delta > 0.
+    while !res.eval.is_anomaly() && reps < 64 {
+        reps += 1;
+        res.sequence.extend_from_slice(&cyc.cycle);
+        res = evaluate_hit(
+            hit.algorithm,
+            hit.metric.clone(),
+            hit.init.clone(),
+            res.sequence,
+        )?;
+    }
+    Ok(res)
 }
 
 /// Stage 2B: Greedy $\Delta$-horizon extension for randomized / non-cyclic witnesses (e.g.,
@@ -991,19 +990,27 @@ pub fn run_phase_b_generalizer(
             if let Some((base_hit, cyc)) = best_cycle_match {
                 let extended =
                     extend_hit_with_cycle(&base_hit, &cyc, cfg.cycle_reps, cfg.max_extended_len)?;
-                // Also run metric weight amplification on the extended cyclic witness to maximize
-                // its ratio while preserving the cycle!
-                let mut amp_cfg = cfg.clone();
-                amp_cfg.sa_iterations = 0; // Preserve exact cyclic sequence, only scale metric weights.
-                let amplified = optimize_witness_ratio(&extended, &amp_cfg, cfg.seed)?;
-                let out_id = format!(
-                    "phaseb_{}_{}_k{}_cycle_ext",
-                    algo.as_str().replace('-', "_"),
-                    fam,
-                    amplified.init.k
-                );
-                let w = hit_to_witness(out_id, &amplified, cfg.seed)?;
-                return Ok(Some(w));
+                if extended.eval.is_anomaly() {
+                    // Also run metric weight amplification on the extended cyclic witness to
+                    // maximize its ratio, keeping the amplified metric only if it preserves the
+                    // positive-delta cycle.
+                    let mut amp_cfg = cfg.clone();
+                    amp_cfg.sa_iterations = 0; // Preserve exact cyclic sequence, only scale metric weights.
+                    let amplified = optimize_witness_ratio(&extended, &amp_cfg, cfg.seed)?;
+                    let chosen = if detect_cycle(&amplified)? {
+                        amplified
+                    } else {
+                        extended
+                    };
+                    let out_id = format!(
+                        "phaseb_{}_{}_k{}_cycle_ext",
+                        algo.as_str().replace('-', "_"),
+                        fam,
+                        chosen.init.k
+                    );
+                    let w = hit_to_witness(out_id, &chosen, cfg.seed)?;
+                    return Ok(Some(w));
+                }
             }
 
             // No finite cycle discovered -> greedy delta-horizon extension on best ratio candidate.

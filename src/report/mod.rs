@@ -177,6 +177,9 @@ pub fn detect_cycle(hit: &SearchHit) -> Result<bool, String> {
                 if delta > prev_delta {
                     return Ok(true);
                 }
+                if delta < prev_delta {
+                    seen.insert(key, delta);
+                }
             } else {
                 seen.insert(key, delta);
             }
@@ -203,6 +206,9 @@ fn detect_cycle_harmonic(hit: &SearchHit) -> bool {
             if let Some(prev_delta) = seen.get(&key) {
                 if (&delta - prev_delta).is_positive() {
                     return true;
+                }
+                if &delta < prev_delta {
+                    seen.insert(key, delta.clone());
                 }
             } else {
                 seen.insert(key, delta.clone());

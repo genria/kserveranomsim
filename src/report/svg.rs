@@ -1372,19 +1372,33 @@ fn draw_cost_progression_strip(
         }
     }
 
-    // Vertical grid & step labels.
+    // Vertical grid & thinned step labels for readability on long sequences.
+    let label_stride = if steps <= 24 {
+        1
+    } else if steps <= 48 {
+        2
+    } else if steps <= 90 {
+        5
+    } else {
+        10
+    };
     for t in 0..=steps {
         let xt = x_for(t);
+        let is_major = t == 0 || t == steps || t % label_stride == 0;
+        let stroke = if is_major { "#e2e8f0" } else { "#f1f5f9" };
         let _ = writeln!(
             svg,
-            r##"  <line x1="{xt}" y1="{plot_y}" x2="{xt}" y2="{}" stroke="#e2e8f0" stroke-width="1"/>"##,
+            r##"  <line x1="{xt}" y1="{plot_y}" x2="{xt}" y2="{}" stroke="{stroke}" stroke-width="1"/>"##,
             plot_y + plot_h
         );
-        let _ = writeln!(
-            svg,
-            r##"  <text x="{xt}" y="{}" text-anchor="middle" class="w-lbl">t={t}</text>"##,
-            plot_y + plot_h + 12
-        );
+        if is_major && (t == 0 || t == steps || steps.saturating_sub(t) >= label_stride.div_ceil(2))
+        {
+            let _ = writeln!(
+                svg,
+                r##"  <text x="{xt}" y="{}" text-anchor="middle" class="w-lbl">t={t}</text>"##,
+                plot_y + plot_h + 12
+            );
+        }
     }
 
     // Y-axis endpoints.
@@ -1469,11 +1483,18 @@ fn draw_cost_progression_strip(
             plot_y + 36,
             escape_xml(&compact_rational(last.side_k1.cum_cost()))
         );
+        let delta_cls = if last.cum_delta.is_positive() {
+            "cost-bad"
+        } else if last.cum_delta.is_negative() {
+            "cost-good"
+        } else {
+            "cost-bold"
+        };
         let _ = writeln!(
             svg,
-            r##"  <text x="{rx}" y="{}" class="cost-bad">Δ = +{}</text>"##,
+            r##"  <text x="{rx}" y="{}" class="{delta_cls}">Δ = {}</text>"##,
             plot_y + 52,
-            escape_xml(&compact_rational(&last.cum_delta))
+            escape_xml(&signed_rational(&last.cum_delta))
         );
     }
 }
@@ -1753,10 +1774,17 @@ fn draw_metric_snapshot(
         let (rx, ry) = layout.coords[req];
         let _ = writeln!(
             svg,
-            r##"  <circle cx="{}" cy="{}" r="16" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/>"##,
+            r##"  <g class="anim-req-ring" data-req="{req}" data-cx="{}" data-cy="{}">"##,
             ox + rx,
             oy + ry
         );
+        let _ = writeln!(
+            svg,
+            r##"    <circle cx="{}" cy="{}" r="16" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/>"##,
+            ox + rx,
+            oy + ry
+        );
+        let _ = writeln!(svg, "  </g>");
     }
 
     // 3. Draw algorithm-specific overlay (servers, movement arrows, virtual servers / probabilities).
@@ -1916,7 +1944,17 @@ fn draw_det_snapshot_overlay(
             let (cx, cy, lx, ly) = compute_arc_control(x1, y1, x2, y2, layout.is_horizontal);
             let _ = writeln!(
                 svg,
-                r##"  <path d="M {},{} Q {},{} {},{}" fill="none" stroke="{color}" stroke-width="2.2" marker-end="url(#arr-{color_idx})"/>"##,
+                r##"  <g class="anim-move-arc" data-srv="{srv}" data-from="{from_v}" data-to="{to_v}" data-x1="{}" data-y1="{}" data-cx="{}" data-cy="{}" data-x2="{}" data-y2="{}">"##,
+                ox + x1,
+                oy + y1,
+                ox + cx,
+                oy + cy,
+                ox + x2,
+                oy + y2
+            );
+            let _ = writeln!(
+                svg,
+                r##"    <path class="anim-arc-path" d="M {},{} Q {},{} {},{}" fill="none" stroke="{color}" stroke-width="2.2" marker-end="url(#arr-{color_idx})"/>"##,
                 ox + x1,
                 oy + y1,
                 ox + cx,
@@ -1927,18 +1965,21 @@ fn draw_det_snapshot_overlay(
             let cost_str = compact_rational(&det.step_cost);
             let lbl = format!("s{srv}(+{cost_str})");
             let pill_w = (lbl.len() as i64 * 6 + 8).max(40);
+            let _ = writeln!(svg, r##"    <g class="anim-arc-label">"##);
             let _ = writeln!(
                 svg,
-                r##"  <rect x="{}" y="{}" width="{pill_w}" height="14" rx="4" fill="#ffffff" stroke="{color}" stroke-width="1"/>"##,
+                r##"      <rect x="{}" y="{}" width="{pill_w}" height="14" rx="4" fill="#ffffff" stroke="{color}" stroke-width="1"/>"##,
                 ox + lx - pill_w / 2,
                 oy + ly - 10
             );
             let _ = writeln!(
                 svg,
-                r##"  <text x="{}" y="{}" text-anchor="middle" font-family="monospace" font-size="9" font-weight="bold" fill="{color}">{lbl}</text>"##,
+                r##"      <text x="{}" y="{}" text-anchor="middle" font-family="monospace" font-size="9" font-weight="bold" fill="{color}">{lbl}</text>"##,
                 ox + lx,
                 oy + ly
             );
+            let _ = writeln!(svg, "    </g>");
+            let _ = writeln!(svg, "  </g>");
         }
     } else if det.is_hit
         && let Some(req) = request
@@ -1946,7 +1987,9 @@ fn draw_det_snapshot_overlay(
         let (rx, ry) = layout.coords[req];
         let bx = (ox + rx + 14).min(ox + CELL_W - 58);
         let by = (oy + ry - 20).max(oy + 4);
+        let _ = writeln!(svg, r##"  <g class="anim-hit-badge">"##);
         draw_pill_badge(svg, bx, by, 52, 14, "#16a34a", "HIT +0");
+        let _ = writeln!(svg, "  </g>");
     }
 
     // 2. Vertices on top of edges/arrows.
@@ -1998,14 +2041,21 @@ fn draw_det_snapshot_overlay(
             };
             let _ = writeln!(
                 svg,
-                r##"  <rect x="{tx}" y="{tok_y}" width="{tok_w}" height="14" rx="4" fill="{color}"{dash}/>"##
+                r##"  <g class="anim-srv" data-srv="{s_idx}" data-vertex="{v}" data-x="{tx}" data-y="{tok_y}" data-cx="{}" data-cy="{}">"##,
+                tx + tok_w / 2,
+                tok_y + 7
             );
             let _ = writeln!(
                 svg,
-                r##"  <text x="{}" y="{}" text-anchor="middle" class="srv-lbl">s{s_idx}</text>"##,
+                r##"    <rect x="{tx}" y="{tok_y}" width="{tok_w}" height="14" rx="4" fill="{color}"{dash}/>"##
+            );
+            let _ = writeln!(
+                svg,
+                r##"    <text x="{}" y="{}" text-anchor="middle" class="srv-lbl">s{s_idx}</text>"##,
                 tx + tok_w / 2,
                 tok_y + 10
             );
+            let _ = writeln!(svg, "  </g>");
         }
     }
 
@@ -2027,7 +2077,7 @@ fn draw_det_snapshot_overlay(
                         let x_old = ox + layout.line_rational_x(line.coordinates(), pv);
                         let _ = writeln!(
                             svg,
-                            r##"  <line x1="{x_old}" y1="{vy}" x2="{x_new}" y2="{vy}" stroke="{color}" stroke-width="1.4" stroke-dasharray="3,2" marker-end="url(#arr-virt)"/>"##
+                            r##"  <line class="anim-virt-line" data-virt="{i}" x1="{x_old}" y1="{vy}" x2="{x_new}" y2="{vy}" stroke="{color}" stroke-width="1.4" stroke-dasharray="3,2" marker-end="url(#arr-virt)"/>"##
                         );
                     }
                     let y_off = (i as i64 % 2) * 10;
@@ -2050,7 +2100,7 @@ fn draw_det_snapshot_overlay(
                         let (px, py) = layout.tree_point_xy(tree, pv);
                         let _ = writeln!(
                             svg,
-                            r##"  <line x1="{}" y1="{}" x2="{}" y2="{}" stroke="{color}" stroke-width="1.3" stroke-dasharray="3,2"/>"##,
+                            r##"  <line class="anim-virt-line" data-virt="{i}" x1="{}" y1="{}" x2="{}" y2="{}" stroke="{color}" stroke-width="1.3" stroke-dasharray="3,2"/>"##,
                             ox + px,
                             oy + py,
                             ox + nx,
@@ -2080,7 +2130,11 @@ fn draw_virtual_diamond(
     let r = 6i64;
     let _ = writeln!(
         svg,
-        r##"  <polygon points="{},{} {},{} {},{} {},{}" fill="#ffffff" stroke="{color}" stroke-width="1.8"/>"##,
+        r##"  <g class="anim-virt" data-virt="{idx}" data-cx="{cx}" data-cy="{cy}">"##
+    );
+    let _ = writeln!(
+        svg,
+        r##"    <polygon points="{},{} {},{} {},{} {},{}" fill="#ffffff" stroke="{color}" stroke-width="1.8"/>"##,
         cx,
         cy - r,
         cx + r,
@@ -2097,10 +2151,11 @@ fn draw_virtual_diamond(
     };
     let _ = writeln!(
         svg,
-        r##"  <text x="{cx}" y="{}" text-anchor="middle" class="virt-lbl">{}</text>"##,
+        r##"    <text x="{cx}" y="{}" text-anchor="middle" class="virt-lbl">{}</text>"##,
         cy + 14,
         escape_xml(&txt)
     );
+    let _ = writeln!(svg, "  </g>");
 }
 
 fn draw_det_footer(
@@ -2145,14 +2200,19 @@ fn draw_det_footer(
                 };
                 let _ = writeln!(
                     svg,
-                    r##"  <rect x="{sx}" y="{}" width="44" height="15" rx="3" fill="{bg}"/>"##,
+                    r##"  <g class="anim-queue-slot" data-slot="{slot}" data-x="{sx}" data-y="{sy}">"##
+                );
+                let _ = writeln!(
+                    svg,
+                    r##"    <rect x="{sx}" y="{}" width="44" height="15" rx="3" fill="{bg}"/>"##,
                     sy - 11
                 );
                 let _ = writeln!(
                     svg,
-                    r##"  <text x="{}" y="{sy}" text-anchor="middle" font-family="monospace" font-size="9" font-weight="bold" fill="{fg}">{txt}</text>"##,
+                    r##"    <text x="{}" y="{sy}" text-anchor="middle" font-family="monospace" font-size="9" font-weight="bold" fill="{fg}">{txt}</text>"##,
                     sx + 22
                 );
+                let _ = writeln!(svg, "  </g>");
                 sx += 48;
             }
             // Line 2: Paging action
@@ -2366,15 +2426,23 @@ fn draw_harmonic_snapshot_overlay(
         };
         let _ = writeln!(
             svg,
-            r##"  <rect x="{bx}" y="{by}" width="{pill_w}" height="14" rx="4" fill="#0891b2"/>"##
+            r##"  <g class="anim-harm" data-vertex="{v}" data-val="{}" data-cx="{}" data-cy="{}">"##,
+            escape_xml(&label),
+            bx + pill_w / 2,
+            by + 7
         );
         let _ = writeln!(
             svg,
-            r##"  <text x="{}" y="{}" text-anchor="middle" class="srv-lbl">{}</text>"##,
+            r##"    <rect x="{bx}" y="{by}" width="{pill_w}" height="14" rx="4" fill="#0891b2"/>"##
+        );
+        let _ = writeln!(
+            svg,
+            r##"    <text x="{}" y="{}" text-anchor="middle" class="srv-lbl">{}</text>"##,
             bx + pill_w / 2,
             by + 10,
             escape_xml(&label)
         );
+        let _ = writeln!(svg, "  </g>");
     }
 
     // 3. Footer: top reachable configurations with exact probabilities + expected step cost.
