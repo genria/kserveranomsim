@@ -4,7 +4,7 @@ Use the prompt below with an agentic LLM that has read/write access to this repo
 
 ---
 
-```markdown
+````markdown
 You are analyzing the deterministic Phase B outputs of the `k-server-anomalies` exact-arithmetic simulator to construct **parameterized input families** that generalize every discovered Belady-like anomaly, explain the mathematical rationale and construction rules for each family, generate concrete sample witnesses (including sufficiently long inputs whenever added cost Δ grows with input length), and verify them by rendering their step-by-step metric-embedded SVG traces using the repository's `report` CLI.
 
 ## 1. Required Context — Read These Files First
@@ -155,4 +155,4 @@ Before finishing, verify:
 - [ ] Zero `NON-ANOMALY` warnings are emitted by `report` (every sample witness strictly satisfies $\text{cost}_{k+1} > \text{cost}_k$).
 - [ ] `reports_llm/ANOMALY_FAMILIES.md` clearly states the rationale, parameterized construction rules, and sample links for every family.
 - [ ] Core simulator source files under `src/` remain unmodified.
-```
+````
