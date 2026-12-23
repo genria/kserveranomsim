@@ -13,7 +13,7 @@
     <a class="nav-link" href="../../index.html">Overview</a>
     <a class="nav-link" href="../../phase_a/index.html">Phase A</a>
     <a class="nav-link" href="../../phase_b/index.html">Phase B</a>
-    <a class="nav-link active" href="../../llm/index.html">LLM Families</a>
+    <a class="nav-link active" href="../../llm/index.html">Phase C</a>
   </nav>
 </div></header>
 <svg class="svg-defs-holder" width="0" height="0" aria-hidden="true"><defs>
@@ -29,7 +29,7 @@
 </svg>
 <main class="container trace-page">
 <div class="trace-nav-row">
-  <div class="breadcrumbs"><a href="../../index.html">Overview</a> <span>/</span> <a href="../index.html">LLM Families</a> <span>/</span> <code>llm_wfa_tree_k1_branch_cycle</code></div>
+  <div class="breadcrumbs"><a href="../../index.html">Overview</a> <span>/</span> <a href="../index.html">Phase C</a> <span>/</span> <code>llm_wfa_tree_k1_branch_cycle</code></div>
   <div class="trace-pager"><a class="btn btn-xs btn-ghost" href="llm_wfa_line_k3_offset_overshoot.html" title="llm_wfa_line_k3_offset_overshoot">← Prev Trace</a><a class="btn btn-xs btn-ghost" href="llm_wfa_tree_k1_star_tie_overshoot.html" title="llm_wfa_tree_k1_star_tie_overshoot">Next Trace →</a><a class="btn btn-xs btn-secondary" href="../witnesses/llm_wfa_tree_k1_branch_cycle.json" download>Download JSON</a></div>
 </div>
 <section class="trace-header-card">
@@ -453,7 +453,7 @@
     <div class="rationale-item"><dt>Metric space</dt><dd>5-vertex branching tree with edges <span class="math">(0, 1, 4s)</span>, <span class="math">(0, 4, b)</span>, <span class="math">(1, 2, 3s)</span>, <span class="math">(1, 3, s)</span> for any positive integers <span class="math">s  ≥  2</span> and <span class="math"><strong>5s &lt; b &lt; 6s</strong></span> (hub <span class="math">1</span> connects leaves <span class="math">2, 3</span> and stem <span class="math">0</span>–<span class="math">4</span>).</dd></div>
     <div class="rationale-item"><dt>Initial configurations</dt><dd><span class="math">k = 1  →  2</span>, <code>colocated</code> at leaf <span class="math">3</span>: <span class="math">S<sub>1</sub><sup>(0)</sup> = [3]</span>, <span class="math">S<sub>2</sub><sup>(0)</sup> = [3, 3]</span>.</dd></div>
     <div class="rationale-item"><dt>Request sequence</dt><dd>Zero-prefix repeating 7-step cycle <span class="math">σ(r) = [4, 0, 3, 1, 3, 2, 3]<sup>r</sup></span> (<span class="math">|σ(r)| = 7r</span>).</dd></div>
-    <div class="rationale-item"><dt>Exact &amp; asymptotic cost behavior</dt><dd>Cycle 1 pays <span class="math">2b + 20s</span> vs. <span class="math">2b + 26s</span>; every cycle <span class="math">j  ≥  2</span> pays <span class="math">2b + 20s</span> vs. <span class="math">2b + 28s</span> (<span class="math">Δ<sub><span class="math-text">cycle</span></sub> = 8s</span>):<div class="math-block"><span class="math-text">cost</span><sub>1</sub>(r) = (2b + 20s)r, &emsp;&emsp; <span class="math-text">cost</span><sub>2</sub>(r) = (2b + 28s)r − 2s, &emsp;&emsp; Δ(r) = 8sr − 2s  →  +∞,</div><div class="math-block">ρ(r) xrightarrowr  →  ∞ <span class="frac"><span class="frac-num">2b + 28s</span><span class="frac-den">2b + 20s</span></span> xrightarrowb  →  5s<sup>+</sup> <span class="frac"><span class="frac-num">19</span><span class="frac-den">15</span></span>.</div></dd></div>
+    <div class="rationale-item"><dt>Exact &amp; asymptotic cost behavior</dt><dd>Cycle 1 pays <span class="math">2b + 20s</span> vs. <span class="math">2b + 26s</span>; every cycle <span class="math">j  ≥  2</span> pays <span class="math">2b + 20s</span> vs. <span class="math">2b + 28s</span> (<span class="math">Δ<sub><span class="math-text">cycle</span></sub> = 8s</span>):<div class="math-block"><span class="math-text">cost</span><sub>1</sub>(r) = (2b + 20s)r, &emsp;&emsp; <span class="math-text">cost</span><sub>2</sub>(r) = (2b + 28s)r − 2s, &emsp;&emsp; Δ(r) = 8sr − 2s  →  +∞,</div><div class="math-block">ρ(r) <span class="xarrow"><span class="xarrow-top">r  →  ∞</span><span class="xarrow-line xarrow-right" aria-label="→"></span></span> <span class="frac"><span class="frac-num">2b + 28s</span><span class="frac-den">2b + 20s</span></span> <span class="xarrow"><span class="xarrow-top">b  →  5s<sup>+</sup></span><span class="xarrow-line xarrow-right" aria-label="→"></span></span> <span class="frac"><span class="frac-num">19</span><span class="frac-den">15</span></span>.</div></dd></div>
     <div class="rationale-item"><dt>Verified sample</dt><dd><span class="math">s = 5, b = 26</span> (edges <span class="math">[(0,1,20), (0,4,26), (1,2,15), (1,3,5)]</span>), <span class="math">r = 5</span> (<span class="math">|σ| = 35</span>), <span class="math"><span class="math-text">cost</span><sub>1</sub> = 760/1</span>, <span class="math"><span class="math-text">cost</span><sub>2</sub> = 950/1</span>, <span class="math">ρ = 5/4</span>, <span class="math">Δ = 190/1</span>.</dd></div>
   </dl>
 </section>

@@ -13,7 +13,7 @@
     <a class="nav-link" href="../../index.html">Overview</a>
     <a class="nav-link" href="../../phase_a/index.html">Phase A</a>
     <a class="nav-link" href="../../phase_b/index.html">Phase B</a>
-    <a class="nav-link active" href="../../llm/index.html">LLM Families</a>
+    <a class="nav-link active" href="../../llm/index.html">Phase C</a>
   </nav>
 </div></header>
 <svg class="svg-defs-holder" width="0" height="0" aria-hidden="true"><defs>
@@ -29,7 +29,7 @@
 </svg>
 <main class="container trace-page">
 <div class="trace-nav-row">
-  <div class="breadcrumbs"><a href="../../index.html">Overview</a> <span>/</span> <a href="../index.html">LLM Families</a> <span>/</span> <code>llm_wfa_line_k3_offset_overshoot</code></div>
+  <div class="breadcrumbs"><a href="../../index.html">Overview</a> <span>/</span> <a href="../index.html">Phase C</a> <span>/</span> <code>llm_wfa_line_k3_offset_overshoot</code></div>
   <div class="trace-pager"><a class="btn btn-xs btn-ghost" href="llm_wfa_line_k1_asymmetric_cycle.html" title="llm_wfa_line_k1_asymmetric_cycle">← Prev Trace</a><a class="btn btn-xs btn-ghost" href="llm_wfa_tree_k1_branch_cycle.html" title="llm_wfa_tree_k1_branch_cycle">Next Trace →</a><a class="btn btn-xs btn-secondary" href="../witnesses/llm_wfa_line_k3_offset_overshoot.json" download>Download JSON</a></div>
 </div>
 <section class="trace-header-card">
@@ -288,7 +288,7 @@
     <div class="rationale-item"><dt>Metric space</dt><dd>5-point line with consecutive gaps <span class="math">(g<sub>0</sub>, g<sub>1</sub>, g<sub>2</sub>, g<sub>3</sub>)</span> (coords <span class="math">[0,  g<sub>0</sub>,  g<sub>0</sub>+g<sub>1</sub>,  g<sub>0</sub>+g<sub>1</sub>+g<sub>2</sub>,  g<sub>0</sub>+g<sub>1</sub>+g<sub>2</sub>+g<sub>3</sub>]</span>) satisfying <span class="math"><strong>g<sub>1</sub> &lt; g<sub>0</sub></strong></span> and <span class="math"><strong>g<sub>1</sub> &lt; g<sub>2</sub> &lt; g<sub>3</sub> &lt; 2g<sub>1</sub></strong></span>.</dd></div>
     <div class="rationale-item"><dt>Initial configurations</dt><dd><span class="math">k = 3  →  4</span>, <code>distinct_nested</code>: <span class="math">S<sub>3</sub><sup>(0)</sup> = [1, 0, 4]</span>, <span class="math">S<sub>4</sub><sup>(0)</sup> = [1, 0, 4, 2]</span>.</dd></div>
     <div class="rationale-item"><dt>Request sequence</dt><dd><span class="math">σ = [3, 2, 1, 3, 2]</span> (<span class="math">|σ| = 5</span>).</dd></div>
-    <div class="rationale-item"><dt>Exact &amp; asymptotic cost behavior</dt><dd><div class="math-block"><span class="math-text">cost</span><sub>3</sub> = g<sub>3</sub> + 3g<sub>1</sub>, &emsp;&emsp; <span class="math-text">cost</span><sub>4</sub> = 2g<sub>2</sub> + g<sub>3</sub> + 2g<sub>1</sub>, &emsp;&emsp; Δ = 2g<sub>2</sub> − g<sub>1</sub>,</div><div class="math-block">ρ = <span class="frac"><span class="frac-num">2g<sub>2</sub> + g<sub>3</sub> + 2g<sub>1</sub></span><span class="frac-den">g<sub>3</sub> + 3g<sub>1</sub></span></span> xrightarrowg<sub>2</sub>, g<sub>3</sub>  →  2g<sub>1</sub><sup>-</sup> <span class="frac"><span class="frac-num">8g<sub>1</sub></span><span class="frac-den">5g<sub>1</sub></span></span> = <span class="frac"><span class="frac-num">8</span><span class="frac-den">5</span></span>.</div></dd></div>
+    <div class="rationale-item"><dt>Exact &amp; asymptotic cost behavior</dt><dd><div class="math-block"><span class="math-text">cost</span><sub>3</sub> = g<sub>3</sub> + 3g<sub>1</sub>, &emsp;&emsp; <span class="math-text">cost</span><sub>4</sub> = 2g<sub>2</sub> + g<sub>3</sub> + 2g<sub>1</sub>, &emsp;&emsp; Δ = 2g<sub>2</sub> − g<sub>1</sub>,</div><div class="math-block">ρ = <span class="frac"><span class="frac-num">2g<sub>2</sub> + g<sub>3</sub> + 2g<sub>1</sub></span><span class="frac-den">g<sub>3</sub> + 3g<sub>1</sub></span></span> <span class="xarrow"><span class="xarrow-top">g<sub>2</sub>, g<sub>3</sub>  →  2g<sub>1</sub><sup>−</sup></span><span class="xarrow-line xarrow-right" aria-label="→"></span></span> <span class="frac"><span class="frac-num">8g<sub>1</sub></span><span class="frac-den">5g<sub>1</sub></span></span> = <span class="frac"><span class="frac-num">8</span><span class="frac-den">5</span></span>.</div></dd></div>
     <div class="rationale-item"><dt>Verified sample</dt><dd>Gaps <span class="math">(15, 10, 18, 19)</span> (coords <span class="math">[0, 15, 25, 43, 62]</span>, <span class="math">|σ| = 5</span>), <span class="math"><span class="math-text">cost</span><sub>3</sub> = 49/1</span>, <span class="math"><span class="math-text">cost</span><sub>4</sub> = 75/1</span>, <span class="math">ρ = 75/49</span>, <span class="math">Δ = 26/1</span> (beating Phase B's <span class="math">3/2</span>).</dd></div>
   </dl>
 </section>

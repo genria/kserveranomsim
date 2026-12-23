@@ -13,7 +13,7 @@
     <a class="nav-link" href="../../index.html">Overview</a>
     <a class="nav-link" href="../../phase_a/index.html">Phase A</a>
     <a class="nav-link" href="../../phase_b/index.html">Phase B</a>
-    <a class="nav-link active" href="../../llm/index.html">LLM Families</a>
+    <a class="nav-link active" href="../../llm/index.html">Phase C</a>
   </nav>
 </div></header>
 <svg class="svg-defs-holder" width="0" height="0" aria-hidden="true"><defs>
@@ -29,7 +29,7 @@
 </svg>
 <main class="container trace-page">
 <div class="trace-nav-row">
-  <div class="breadcrumbs"><a href="../../index.html">Overview</a> <span>/</span> <a href="../index.html">LLM Families</a> <span>/</span> <code>llm_wfa_line_k1_asymmetric_cycle</code></div>
+  <div class="breadcrumbs"><a href="../../index.html">Overview</a> <span>/</span> <a href="../index.html">Phase C</a> <span>/</span> <code>llm_wfa_line_k1_asymmetric_cycle</code></div>
   <div class="trace-pager"><a class="btn btn-xs btn-ghost" href="llm_wfa_general_k2_c4_tie_cycle.html" title="llm_wfa_general_k2_c4_tie_cycle">← Prev Trace</a><a class="btn btn-xs btn-ghost" href="llm_wfa_line_k3_offset_overshoot.html" title="llm_wfa_line_k3_offset_overshoot">Next Trace →</a><a class="btn btn-xs btn-secondary" href="../witnesses/llm_wfa_line_k1_asymmetric_cycle.json" download>Download JSON</a></div>
 </div>
 <section class="trace-header-card">
@@ -526,8 +526,8 @@
   <dl class="rationale-grid">
     <div class="rationale-item"><dt>Metric space</dt><dd>4-point line with coordinates <span class="math">[0,  1,  p,  2p + 1]</span> (scaled by any integer <span class="math">s  ≥  1</span>) for any integer <span class="math"><strong>p  ≥  3</strong></span> (gaps <span class="math">(1, p − 1, p + 1)</span>).</dd></div>
     <div class="rationale-item"><dt>Initial configurations</dt><dd><span class="math">k = 1  →  2</span>, <code>colocated</code> at <span class="math">1</span>: <span class="math">S<sub>1</sub><sup>(0)</sup> = [1]</span>, <span class="math">S<sub>2</sub><sup>(0)</sup> = [1, 1]</span>.</dd></div>
-    <div class="rationale-item"><dt>Request sequence</dt><dd>Prefix <span class="math">π = [0, 1]</span> followed by <span class="math">r  ≥  1</span> repetitions of the <span class="math">(2p + 4)</span>-step pumping block <span class="math">γ(p) = [3, 2]  ·  [0, 1]<sup>p+1</sup></span>:<div class="math-block">σ(p, r) = [0, 1]  ·  bigl([3, 2]  ·  [0, 1]<sup>p+1</sup>bigr)<sup>r</sup>, &emsp;&emsp; |σ(p, r)| = 2 + (2p + 4)r.</div></dd></div>
-    <div class="rationale-item"><dt>Exact &amp; asymptotic cost behavior</dt><dd>Per cycle, <span class="math">S<sub>1</sub></span> pays <span class="math">2p + (p+1) + p + (2p+1) = 6p + 2</span>, while <span class="math">S<sub>2</sub></span> pays <span class="math">2p + p + p + (2p−1) + 2p + 1 = 8p</span>:<div class="math-block"><span class="math-text">cost</span><sub>1</sub>(p, r) = 2 + (6p + 2)r, &emsp;&emsp; <span class="math-text">cost</span><sub>2</sub>(p, r) = 1 + 8pr, &emsp;&emsp; Δ(p, r) = (2p − 2)r − 1  →  +∞,</div><div class="math-block">ρ(p, r) xrightarrowr  →  ∞ <span class="frac"><span class="frac-num">8p</span><span class="frac-den">6p + 2</span></span> = <span class="frac"><span class="frac-num">4p</span><span class="frac-den">3p + 1</span></span> xrightarrowp  →  ∞ <span class="frac"><span class="frac-num">4</span><span class="frac-den">3</span></span>.</div></dd></div>
+    <div class="rationale-item"><dt>Request sequence</dt><dd>Prefix <span class="math">π = [0, 1]</span> followed by <span class="math">r  ≥  1</span> repetitions of the <span class="math">(2p + 4)</span>-step pumping block <span class="math">γ(p) = [3, 2]  ·  [0, 1]<sup>p+1</sup></span>:<div class="math-block">σ(p, r) = [0, 1]  ·  ([3, 2]  ·  [0, 1]<sup>p+1</sup>)<sup>r</sup>, &emsp;&emsp; |σ(p, r)| = 2 + (2p + 4)r.</div></dd></div>
+    <div class="rationale-item"><dt>Exact &amp; asymptotic cost behavior</dt><dd>Per cycle, <span class="math">S<sub>1</sub></span> pays <span class="math">2p + (p+1) + p + (2p+1) = 6p + 2</span>, while <span class="math">S<sub>2</sub></span> pays <span class="math">2p + p + p + (2p−1) + 2p + 1 = 8p</span>:<div class="math-block"><span class="math-text">cost</span><sub>1</sub>(p, r) = 2 + (6p + 2)r, &emsp;&emsp; <span class="math-text">cost</span><sub>2</sub>(p, r) = 1 + 8pr, &emsp;&emsp; Δ(p, r) = (2p − 2)r − 1  →  +∞,</div><div class="math-block">ρ(p, r) <span class="xarrow"><span class="xarrow-top">r  →  ∞</span><span class="xarrow-line xarrow-right" aria-label="→"></span></span> <span class="frac"><span class="frac-num">8p</span><span class="frac-den">6p + 2</span></span> = <span class="frac"><span class="frac-num">4p</span><span class="frac-den">3p + 1</span></span> <span class="xarrow"><span class="xarrow-top">p  →  ∞</span><span class="xarrow-line xarrow-right" aria-label="→"></span></span> <span class="frac"><span class="frac-num">4</span><span class="frac-den">3</span></span>.</div></dd></div>
     <div class="rationale-item"><dt>Verified sample</dt><dd><span class="math">p = 4</span> (coords <span class="math">[0, 1, 4, 9]</span>), <span class="math">r = 4</span> (<span class="math">|σ| = 50</span>), <span class="math"><span class="math-text">cost</span><sub>1</sub> = 106/1</span>, <span class="math"><span class="math-text">cost</span><sub>2</sub> = 129/1</span>, <span class="math">ρ = 129/106</span>, <span class="math">Δ = 23/1</span>.</dd></div>
   </dl>
 </section>

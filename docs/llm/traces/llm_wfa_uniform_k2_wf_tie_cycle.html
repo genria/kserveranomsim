@@ -13,7 +13,7 @@
     <a class="nav-link" href="../../index.html">Overview</a>
     <a class="nav-link" href="../../phase_a/index.html">Phase A</a>
     <a class="nav-link" href="../../phase_b/index.html">Phase B</a>
-    <a class="nav-link active" href="../../llm/index.html">LLM Families</a>
+    <a class="nav-link active" href="../../llm/index.html">Phase C</a>
   </nav>
 </div></header>
 <svg class="svg-defs-holder" width="0" height="0" aria-hidden="true"><defs>
@@ -29,7 +29,7 @@
 </svg>
 <main class="container trace-page">
 <div class="trace-nav-row">
-  <div class="breadcrumbs"><a href="../../index.html">Overview</a> <span>/</span> <a href="../index.html">LLM Families</a> <span>/</span> <code>llm_wfa_uniform_k2_wf_tie_cycle</code></div>
+  <div class="breadcrumbs"><a href="../../index.html">Overview</a> <span>/</span> <a href="../index.html">Phase C</a> <span>/</span> <code>llm_wfa_uniform_k2_wf_tie_cycle</code></div>
   <div class="trace-pager"><a class="btn btn-xs btn-ghost" href="llm_wfa_tree_k1_star_tie_overshoot.html" title="llm_wfa_tree_k1_star_tie_overshoot">← Prev Trace</a><a class="btn btn-xs btn-secondary" href="../witnesses/llm_wfa_uniform_k2_wf_tie_cycle.json" download>Download JSON</a></div>
 </div>
 <section class="trace-header-card">
@@ -528,7 +528,7 @@
     <div class="rationale-item"><dt>Metric space</dt><dd>Uniform metric <span class="math">K<sub>4</sub></span> (<span class="math">n = 4</span>).</dd></div>
     <div class="rationale-item"><dt>Initial configurations</dt><dd><span class="math">k = 2  →  3</span>, <code>distinct_nested</code>: <span class="math">S<sub>2</sub><sup>(0)</sup> = [0, 1]</span>, <span class="math">S<sub>3</sub><sup>(0)</sup> = [0, 1, 2]</span>.</dd></div>
     <div class="rationale-item"><dt>Request sequence</dt><dd>Prefix <span class="math">π = [3, 0, 1, 0, 2, 3, 0, 1]</span> followed by <span class="math">r  ≥  1</span> repetitions of the 14-step cycle <span class="math">γ = [2, 1, 3, 0, 1, 2, 3, 0, 1, 0, 2, 3, 0, 1]</span>:<div class="math-block">σ(r) = π  ·  γ<sup>r</sup>, &emsp;&emsp; |σ(r)| = 8 + 14r.</div></dd></div>
-    <div class="rationale-item"><dt>Exact &amp; asymptotic cost behavior</dt><dd>Prefix <span class="math">π</span> costs <span class="math">6</span> vs. <span class="math">7</span> (<span class="math">Δ = +1</span>); each pass of <span class="math">γ</span> costs <span class="math">11</span> vs. <span class="math">12</span> (<span class="math">Δ<sub><span class="math-text">cycle</span></sub> = +1</span>):<div class="math-block"><span class="math-text">cost</span><sub>2</sub>(r) = 6 + 11r, &emsp;&emsp; <span class="math-text">cost</span><sub>3</sub>(r) = 7 + 12r, &emsp;&emsp; Δ(r) = r + 1  →  +∞, &emsp;&emsp; ρ(r) = <span class="frac"><span class="frac-num">7 + 12r</span><span class="frac-den">6 + 11r</span></span> xrightarrowr  →  ∞ <span class="frac"><span class="frac-num">12</span><span class="frac-den">11</span></span>.</div></dd></div>
+    <div class="rationale-item"><dt>Exact &amp; asymptotic cost behavior</dt><dd>Prefix <span class="math">π</span> costs <span class="math">6</span> vs. <span class="math">7</span> (<span class="math">Δ = +1</span>); each pass of <span class="math">γ</span> costs <span class="math">11</span> vs. <span class="math">12</span> (<span class="math">Δ<sub><span class="math-text">cycle</span></sub> = +1</span>):<div class="math-block"><span class="math-text">cost</span><sub>2</sub>(r) = 6 + 11r, &emsp;&emsp; <span class="math-text">cost</span><sub>3</sub>(r) = 7 + 12r, &emsp;&emsp; Δ(r) = r + 1  →  +∞, &emsp;&emsp; ρ(r) = <span class="frac"><span class="frac-num">7 + 12r</span><span class="frac-den">6 + 11r</span></span> <span class="xarrow"><span class="xarrow-top">r  →  ∞</span><span class="xarrow-line xarrow-right" aria-label="→"></span></span> <span class="frac"><span class="frac-num">12</span><span class="frac-den">11</span></span>.</div></dd></div>
     <div class="rationale-item"><dt>Verified sample</dt><dd><span class="math">r = 3</span> (<span class="math">|σ| = 50</span>), <span class="math"><span class="math-text">cost</span><sub>2</sub> = 39/1</span>, <span class="math"><span class="math-text">cost</span><sub>3</sub> = 43/1</span>, <span class="math">ρ = 43/39</span>, <span class="math">Δ = 4/1</span>.</dd></div>
   </dl>
 </section>

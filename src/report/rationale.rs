@@ -909,9 +909,42 @@ fn parse_latex_arg(chars: &[char], pos: &mut usize) -> String {
     }
     let ch = chars[*pos];
     *pos += 1;
+    if ch == '-' {
+        return "−".to_string();
+    }
     let mut s = String::new();
     push_escaped_char(&mut s, ch);
     s
+}
+
+fn parse_latex_optional_bracket(chars: &[char], pos: &mut usize) -> Option<String> {
+    let saved = *pos;
+    while *pos < chars.len() && chars[*pos].is_ascii_whitespace() {
+        *pos += 1;
+    }
+    if *pos >= chars.len() || chars[*pos] != '[' {
+        *pos = saved;
+        return None;
+    }
+    *pos += 1;
+    let mut depth = 1usize;
+    let mut raw = String::new();
+    while *pos < chars.len() && depth > 0 {
+        let c = chars[*pos];
+        *pos += 1;
+        if c == '[' {
+            depth += 1;
+            raw.push(c);
+        } else if c == ']' {
+            depth -= 1;
+            if depth > 0 {
+                raw.push(c);
+            }
+        } else {
+            raw.push(c);
+        }
+    }
+    Some(render_latex_to_html(raw.trim()))
 }
 
 fn parse_latex_raw_brace_text(chars: &[char], pos: &mut usize) -> String {
@@ -998,8 +1031,9 @@ fn parse_latex_command(chars: &[char], pos: &mut usize) -> String {
                 other => escape_xml(other),
             }
         }
-        "left" | "right" => {
-            // Consume delimiter token immediately following \left or \right.
+        "left" | "right" | "big" | "bigl" | "bigr" | "Big" | "Bigl" | "Bigr" | "bigg" | "biggl"
+        | "biggr" | "Bigg" | "Biggl" | "Biggr" => {
+            // Consume delimiter token immediately following sizing command.
             while *pos < chars.len() && chars[*pos].is_ascii_whitespace() {
                 *pos += 1;
             }
@@ -1019,6 +1053,26 @@ fn parse_latex_command(chars: &[char], pos: &mut usize) -> String {
             let mut s = String::new();
             push_escaped_char(&mut s, ch);
             s
+        }
+        "xrightarrow" | "xleftarrow" => {
+            let below = parse_latex_optional_bracket(chars, pos);
+            let above = parse_latex_arg(chars, pos);
+            let dir_cls = if cmd == "xrightarrow" {
+                "xarrow-right"
+            } else {
+                "xarrow-left"
+            };
+            let aria = if cmd == "xrightarrow" { "→" } else { "←" };
+            let mut html = format!(
+                "<span class=\"xarrow\"><span class=\"xarrow-top\">{above}</span><span class=\"xarrow-line {dir_cls}\" aria-label=\"{aria}\"></span>"
+            );
+            if let Some(bot) = below
+                && !bot.is_empty()
+            {
+                let _ = write!(html, "<span class=\"xarrow-bot\">{bot}</span>");
+            }
+            html.push_str("</span>");
+            html
         }
         "not" => {
             while *pos < chars.len() && chars[*pos].is_ascii_whitespace() {
@@ -1052,10 +1106,25 @@ fn parse_latex_command(chars: &[char], pos: &mut usize) -> String {
         "sigma" => "σ".to_string(),
         "Sigma" => "Σ".to_string(),
         "pi" => "π".to_string(),
+        "Pi" => "Π".to_string(),
         "epsilon" | "varepsilon" => "ε".to_string(),
-        "theta" => "θ".to_string(),
+        "theta" | "vartheta" => "θ".to_string(),
+        "Theta" => "Θ".to_string(),
         "lambda" => "λ".to_string(),
+        "Lambda" => "Λ".to_string(),
         "mu" => "μ".to_string(),
+        "nu" => "ν".to_string(),
+        "xi" => "ξ".to_string(),
+        "Xi" => "Ξ".to_string(),
+        "eta" => "η".to_string(),
+        "tau" => "τ".to_string(),
+        "kappa" => "κ".to_string(),
+        "zeta" => "ζ".to_string(),
+        "chi" => "χ".to_string(),
+        "phi" | "varphi" => "φ".to_string(),
+        "Phi" => "Φ".to_string(),
+        "psi" => "ψ".to_string(),
+        "Psi" => "Ψ".to_string(),
         "omega" => "ω".to_string(),
         "Omega" => "Ω".to_string(),
         // Arrows & relations
@@ -1098,6 +1167,11 @@ fn parse_latex_command(chars: &[char], pos: &mut usize) -> String {
         "dots" | "ldots" | "cdots" => "…".to_string(),
         "quad" => "&emsp;".to_string(),
         "qquad" => "&emsp;&emsp;".to_string(),
+        "bmod" => " <span class=\"math-text\">mod</span> ".to_string(),
+        "pmod" => {
+            let arg = parse_latex_arg(chars, pos);
+            format!(" (<span class=\"math-text\">mod</span> {arg})")
+        }
         "ln" => "<span class=\"math-text\">ln</span> ".to_string(),
         "log" => "<span class=\"math-text\">log</span> ".to_string(),
         "min" => "<span class=\"math-text\">min</span> ".to_string(),

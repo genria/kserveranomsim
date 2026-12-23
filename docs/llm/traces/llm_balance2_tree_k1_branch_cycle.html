@@ -13,7 +13,7 @@
     <a class="nav-link" href="../../index.html">Overview</a>
     <a class="nav-link" href="../../phase_a/index.html">Phase A</a>
     <a class="nav-link" href="../../phase_b/index.html">Phase B</a>
-    <a class="nav-link active" href="../../llm/index.html">LLM Families</a>
+    <a class="nav-link active" href="../../llm/index.html">Phase C</a>
   </nav>
 </div></header>
 <svg class="svg-defs-holder" width="0" height="0" aria-hidden="true"><defs>
@@ -29,7 +29,7 @@
 </svg>
 <main class="container trace-page">
 <div class="trace-nav-row">
-  <div class="breadcrumbs"><a href="../../index.html">Overview</a> <span>/</span> <a href="../index.html">LLM Families</a> <span>/</span> <code>llm_balance2_tree_k1_branch_cycle</code></div>
+  <div class="breadcrumbs"><a href="../../index.html">Overview</a> <span>/</span> <a href="../index.html">Phase C</a> <span>/</span> <code>llm_balance2_tree_k1_branch_cycle</code></div>
   <div class="trace-pager"><a class="btn btn-xs btn-ghost" href="llm_balance2_line_k1_slack_cycle.html" title="llm_balance2_line_k1_slack_cycle">← Prev Trace</a><a class="btn btn-xs btn-ghost" href="llm_balance2_tree_k1_colocated_bounce.html" title="llm_balance2_tree_k1_colocated_bounce">Next Trace →</a><a class="btn btn-xs btn-secondary" href="../witnesses/llm_balance2_tree_k1_branch_cycle.json" download>Download JSON</a></div>
 </div>
 <section class="trace-header-card">
@@ -387,7 +387,7 @@
     <div class="rationale-item"><dt>Metric space</dt><dd>5-vertex branching tree with edges <span class="math">(0, 1, g)</span>, <span class="math">(1, 2, b)</span>, <span class="math">(2, 3, g + g<sub>2</sub>)</span>, <span class="math">(2, 4, g<sub>2</sub>)</span> for any positive integers satisfying <span class="math"><strong>b + g<sub>2</sub> &lt; g</strong></span> (vertex <span class="math">2</span> has degree <span class="math">3</span>).</dd></div>
     <div class="rationale-item"><dt>Initial configurations</dt><dd><span class="math">k = 1  →  2</span>, <code>distinct_nested</code>: <span class="math">S<sub>1</sub><sup>(0)</sup> = [1]</span>, <span class="math">S<sub>2</sub><sup>(0)</sup> = [1, 0]</span>.</dd></div>
     <div class="rationale-item"><dt>Request sequence</dt><dd>Zero-prefix repeating 4-step cycle <span class="math">σ(r) = [3, 4, 0, 1]<sup>r</sup></span> (<span class="math">|σ(r)| = 4r</span>).</dd></div>
-    <div class="rationale-item"><dt>Exact &amp; asymptotic cost behavior</dt><dd><div class="math-block"><span class="math-text">cost</span><sub>1</sub>(r) = (2b + 4g + 4g<sub>2</sub>)r, &emsp;&emsp; <span class="math-text">cost</span><sub>2</sub>(r) = (4b + 4g + 4g<sub>2</sub>)r, &emsp;&emsp; Δ(r) = 2br  →  +∞,</div><div class="math-block">ρ = <span class="frac"><span class="frac-num">2(g + g<sub>2</sub> + b)</span><span class="frac-den">2(g + g<sub>2</sub>) + b</span></span> xrightarrowg<sub>2</sub>  →  0<sup>+</sup>,  b  →  g<sup>-</sup> <span class="frac"><span class="frac-num">4</span><span class="frac-den">3</span></span>.</div></dd></div>
+    <div class="rationale-item"><dt>Exact &amp; asymptotic cost behavior</dt><dd><div class="math-block"><span class="math-text">cost</span><sub>1</sub>(r) = (2b + 4g + 4g<sub>2</sub>)r, &emsp;&emsp; <span class="math-text">cost</span><sub>2</sub>(r) = (4b + 4g + 4g<sub>2</sub>)r, &emsp;&emsp; Δ(r) = 2br  →  +∞,</div><div class="math-block">ρ = <span class="frac"><span class="frac-num">2(g + g<sub>2</sub> + b)</span><span class="frac-den">2(g + g<sub>2</sub>) + b</span></span> <span class="xarrow"><span class="xarrow-top">g<sub>2</sub>  →  0<sup>+</sup>,  b  →  g<sup>−</sup></span><span class="xarrow-line xarrow-right" aria-label="→"></span></span> <span class="frac"><span class="frac-num">4</span><span class="frac-den">3</span></span>.</div></dd></div>
     <div class="rationale-item"><dt>Verified sample</dt><dd><span class="math">g = 10, b = 6, g<sub>2</sub> = 2</span> (edges <span class="math">[(0,1,10), (1,2,6), (2,3,12), (2,4,2)]</span>), <span class="math">r = 6</span> (<span class="math">|σ| = 24</span>), <span class="math"><span class="math-text">cost</span><sub>1</sub> = 360/1</span>, <span class="math"><span class="math-text">cost</span><sub>2</sub> = 432/1</span>, <span class="math">ρ = 6/5</span>, <span class="math">Δ = 72/1</span>.</dd></div>
   </dl>
 </section>

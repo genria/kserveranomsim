@@ -13,7 +13,7 @@
     <a class="nav-link" href="../../index.html">Overview</a>
     <a class="nav-link" href="../../phase_a/index.html">Phase A</a>
     <a class="nav-link" href="../../phase_b/index.html">Phase B</a>
-    <a class="nav-link active" href="../../llm/index.html">LLM Families</a>
+    <a class="nav-link active" href="../../llm/index.html">Phase C</a>
   </nav>
 </div></header>
 <svg class="svg-defs-holder" width="0" height="0" aria-hidden="true"><defs>
@@ -29,7 +29,7 @@
 </svg>
 <main class="container trace-page">
 <div class="trace-nav-row">
-  <div class="breadcrumbs"><a href="../../index.html">Overview</a> <span>/</span> <a href="../index.html">LLM Families</a> <span>/</span> <code>llm_fifo_uniform_k3_belady_cycle</code></div>
+  <div class="breadcrumbs"><a href="../../index.html">Overview</a> <span>/</span> <a href="../index.html">Phase C</a> <span>/</span> <code>llm_fifo_uniform_k3_belady_cycle</code></div>
   <div class="trace-pager"><a class="btn btn-xs btn-ghost" href="llm_balance2_uniform_k3_belady_cycle.html" title="llm_balance2_uniform_k3_belady_cycle">← Prev Trace</a><a class="btn btn-xs btn-ghost" href="llm_greedy_general_k2_c4_capture.html" title="llm_greedy_general_k2_c4_capture">Next Trace →</a><a class="btn btn-xs btn-secondary" href="../witnesses/llm_fifo_uniform_k3_belady_cycle.json" download>Download JSON</a></div>
 </div>
 <section class="trace-header-card">
@@ -498,7 +498,7 @@
     <div class="rationale-item"><dt>Metric space</dt><dd>Uniform metric <span class="math">K<sub>5</sub></span> (<span class="math">n = 5</span>, <span class="math">d(u, v) = 1</span> for <span class="math">u  ≠  v</span>).</dd></div>
     <div class="rationale-item"><dt>Initial configurations</dt><dd><span class="math">k = 3  →  4</span>, <code>distinct_nested</code>: <span class="math">S<sub>3</sub><sup>(0)</sup> = [0, 1, 2]</span> (queue oldest <span class="math"> → </span> newest: <span class="math">0, 1, 2</span>), <span class="math">S<sub>4</sub><sup>(0)</sup> = [0, 1, 2, 3]</span> (queue: <span class="math">0, 1, 2, 3</span>).</dd></div>
     <div class="rationale-item"><dt>Request sequence</dt><dd>Setup prefix <span class="math">π = [4, 3, 0, 2, 4, 1]</span> followed by <span class="math">r  ≥  2</span> repetitions of the cyclic 5-page scan <span class="math">γ = [2, 3, 4, 0, 1]</span>:<div class="math-block">σ(r) = π  ·  γ<sup>r</sup>, &emsp;&emsp; |σ(r)| = 6 + 5r.</div></dd></div>
-    <div class="rationale-item"><dt>Exact &amp; asymptotic cost behavior</dt><dd>After <span class="math">π</span> (<span class="math"><span class="math-text">cost</span><sub>3</sub> = 6</span>, <span class="math"><span class="math-text">cost</span><sub>4</sub> = 3</span>), each double pass <span class="math">γ<sup>2</sup></span> (<span class="math">r = 2m</span>, <span class="math">m  ≥  1</span>) adds <span class="math">5</span> to <span class="math">S<sub>3</sub></span> and <span class="math">10</span> to <span class="math">S<sub>4</sub></span>:<div class="math-block"><span class="math-text">cost</span><sub>3</sub>(2m) = 6 + 5m, &emsp;&emsp; <span class="math-text">cost</span><sub>4</sub>(2m) = 3 + 10m, &emsp;&emsp; Δ(2m) = 5m − 3  →  +∞, &emsp;&emsp; ρ(2m) = <span class="frac"><span class="frac-num">10m + 3</span><span class="frac-den">5m + 6</span></span> xrightarrowm  →  ∞ 2.</div></dd></div>
+    <div class="rationale-item"><dt>Exact &amp; asymptotic cost behavior</dt><dd>After <span class="math">π</span> (<span class="math"><span class="math-text">cost</span><sub>3</sub> = 6</span>, <span class="math"><span class="math-text">cost</span><sub>4</sub> = 3</span>), each double pass <span class="math">γ<sup>2</sup></span> (<span class="math">r = 2m</span>, <span class="math">m  ≥  1</span>) adds <span class="math">5</span> to <span class="math">S<sub>3</sub></span> and <span class="math">10</span> to <span class="math">S<sub>4</sub></span>:<div class="math-block"><span class="math-text">cost</span><sub>3</sub>(2m) = 6 + 5m, &emsp;&emsp; <span class="math-text">cost</span><sub>4</sub>(2m) = 3 + 10m, &emsp;&emsp; Δ(2m) = 5m − 3  →  +∞, &emsp;&emsp; ρ(2m) = <span class="frac"><span class="frac-num">10m + 3</span><span class="frac-den">5m + 6</span></span> <span class="xarrow"><span class="xarrow-top">m  →  ∞</span><span class="xarrow-line xarrow-right" aria-label="→"></span></span> 2.</div></dd></div>
     <div class="rationale-item"><dt>Verified sample</dt><dd><span class="math">r = 6</span> (<span class="math">|σ| = 36</span>), <span class="math"><span class="math-text">cost</span><sub>3</sub> = 21/1</span>, <span class="math"><span class="math-text">cost</span><sub>4</sub> = 33/1</span>, <span class="math">ρ = 11/7</span>, <span class="math">Δ = 12/1</span>.</dd></div>
   </dl>
 </section>

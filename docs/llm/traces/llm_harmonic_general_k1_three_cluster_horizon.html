@@ -13,7 +13,7 @@
     <a class="nav-link" href="../../index.html">Overview</a>
     <a class="nav-link" href="../../phase_a/index.html">Phase A</a>
     <a class="nav-link" href="../../phase_b/index.html">Phase B</a>
-    <a class="nav-link active" href="../../llm/index.html">LLM Families</a>
+    <a class="nav-link active" href="../../llm/index.html">Phase C</a>
   </nav>
 </div></header>
 <svg class="svg-defs-holder" width="0" height="0" aria-hidden="true"><defs>
@@ -29,7 +29,7 @@
 </svg>
 <main class="container trace-page">
 <div class="trace-nav-row">
-  <div class="breadcrumbs"><a href="../../index.html">Overview</a> <span>/</span> <a href="../index.html">LLM Families</a> <span>/</span> <code>llm_harmonic_general_k1_three_cluster_horizon</code></div>
+  <div class="breadcrumbs"><a href="../../index.html">Overview</a> <span>/</span> <a href="../index.html">Phase C</a> <span>/</span> <code>llm_harmonic_general_k1_three_cluster_horizon</code></div>
   <div class="trace-pager"><a class="btn btn-xs btn-ghost" href="llm_harmonic_general_k1_isosceles_horizon.html" title="llm_harmonic_general_k1_isosceles_horizon">← Prev Trace</a><a class="btn btn-xs btn-ghost" href="llm_harmonic_line_k1_local_horizon.html" title="llm_harmonic_line_k1_local_horizon">Next Trace →</a><a class="btn btn-xs btn-secondary" href="../witnesses/llm_harmonic_general_k1_three_cluster_horizon.json" download>Download JSON</a></div>
 </div>
 <section class="trace-header-card">
@@ -473,14 +473,14 @@
       <div class="rationale-eyebrow">LLM Input Family Rationale</div>
       <h2>Family 21B: Symmetric 3-Cluster Unbounded Horizon</h2>
     </div>
-    <div class="rationale-tags"><span class="pill pill-growth">unbounded_horizon</span><span class="pill pill-math"><span class="math">ρ &gt; 1</span>, <span class="math">Δ(T) = Theta(T)  →  ∞</span></span><a class="btn btn-xs btn-secondary" href="../families.html#family-llm_harmonic_general_k1_three_cluster_horizon">Full Synthesis →</a></div>
+    <div class="rationale-tags"><span class="pill pill-growth">unbounded_horizon</span><span class="pill pill-math"><span class="math">ρ &gt; 1</span>, <span class="math">Δ(T) = Θ(T)  →  ∞</span></span><a class="btn btn-xs btn-secondary" href="../families.html#family-llm_harmonic_general_k1_three_cluster_horizon">Full Synthesis →</a></div>
   </div>
   <div class="rationale-highlight"><h3>Why the Anomaly Occurs</h3><p>Complete symmetry across all three pairs makes this the canonical clean Markov-chain example of unbounded linear expected-cost anomaly for Harmonic on a fixed finite metric: after the colocated warm-up in round 1, every cluster switch resets one server at distance <span class="math">D</span> with probability <span class="math"> ≥  7/8</span>, producing a strictly positive expected drift per round forever.</p></div>
   <dl class="rationale-grid">
     <div class="rationale-item"><dt>Metric space</dt><dd>6-vertex symmetric 3-cluster general metric with three unit pairs <span class="math">(0, 1)</span>, <span class="math">(2, 3)</span>, <span class="math">(4, 5)</span> (<span class="math">d(2j, 2j+1) = 1</span>) and uniform inter-cluster distance <span class="math">d(u, v) = D</span> for vertices in distinct pairs (<span class="math">D  ≥  8</span>, non-tree).</dd></div>
     <div class="rationale-item"><dt>Initial configurations</dt><dd><span class="math">k = 1  →  2</span>, <code>colocated</code> at <span class="math">0</span>: <span class="math">S<sub>1</sub><sup>(0)</sup> = [0]</span>, <span class="math">S<sub>2</sub><sup>(0)</sup> = [0, 0]</span>.</dd></div>
     <div class="rationale-item"><dt>Request sequence</dt><dd>Cyclic rotation across <span class="math">C<sub>0</sub> = (0, 1)</span>, <span class="math">C<sub>1</sub> = (2, 3)</span>, <span class="math">C<sub>2</sub> = (4, 5)</span> with <span class="math">m  ≈  ⌊ D/2 ⌋</span> bounces per cluster over <span class="math">R</span> rounds (<span class="math">|σ| = mR</span>).</dd></div>
-    <div class="rationale-item"><dt>Exact &amp; asymptotic cost behavior</dt><dd>Strictly positive steady-state drift <span class="math">Δ<sub><span class="math-text">round</span></sub> = Theta(D) &gt; 0</span>, yielding <span class="math">Δ(T) = Theta(T)  →  +∞</span> linearly with <span class="math">|σ|</span> while <span class="math">ρ(T)</span> converges to a constant <span class="math">&gt; 1</span>.</dd></div>
+    <div class="rationale-item"><dt>Exact &amp; asymptotic cost behavior</dt><dd>Strictly positive steady-state drift <span class="math">Δ<sub><span class="math-text">round</span></sub> = Θ(D) &gt; 0</span>, yielding <span class="math">Δ(T) = Θ(T)  →  +∞</span> linearly with <span class="math">|σ|</span> while <span class="math">ρ(T)</span> converges to a constant <span class="math">&gt; 1</span>.</dd></div>
     <div class="rationale-item"><dt>Verified sample</dt><dd><span class="math">D = 10, m = 5, R = 6</span> (<span class="math">|σ| = 30</span>), <span class="math"><span class="math-text">cost</span><sub>1</sub> = 74/1</span>, <span class="math">𝔼[<span class="math-text">cost</span><sub>2</sub>]  ≈  77.2835</span>, <span class="math">ρ  ≈  1.0444</span>, <span class="math">Δ  ≈  3.2835</span> (round-end <span class="math">Δ</span>: <span class="math">−3.000  →  −0.660  →  +1.679  →  +1.831  →  +2.681  →  +3.284</span>).</dd></div>
   </dl>
 </section>

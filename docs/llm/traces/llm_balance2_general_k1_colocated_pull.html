@@ -13,7 +13,7 @@
     <a class="nav-link" href="../../index.html">Overview</a>
     <a class="nav-link" href="../../phase_a/index.html">Phase A</a>
     <a class="nav-link" href="../../phase_b/index.html">Phase B</a>
-    <a class="nav-link active" href="../../llm/index.html">LLM Families</a>
+    <a class="nav-link active" href="../../llm/index.html">Phase C</a>
   </nav>
 </div></header>
 <svg class="svg-defs-holder" width="0" height="0" aria-hidden="true"><defs>
@@ -29,7 +29,7 @@
 </svg>
 <main class="container trace-page">
 <div class="trace-nav-row">
-  <div class="breadcrumbs"><a href="../../index.html">Overview</a> <span>/</span> <a href="../index.html">LLM Families</a> <span>/</span> <code>llm_balance2_general_k1_colocated_pull</code></div>
+  <div class="breadcrumbs"><a href="../../index.html">Overview</a> <span>/</span> <a href="../index.html">Phase C</a> <span>/</span> <code>llm_balance2_general_k1_colocated_pull</code></div>
   <div class="trace-pager"><a class="btn btn-xs btn-ghost" href="llm_balance2_general_k1_c4_cycle.html" title="llm_balance2_general_k1_c4_cycle">← Prev Trace</a><a class="btn btn-xs btn-ghost" href="llm_balance2_line_k1_colocated_bounce.html" title="llm_balance2_line_k1_colocated_bounce">Next Trace →</a><a class="btn btn-xs btn-secondary" href="../witnesses/llm_balance2_general_k1_colocated_pull.json" download>Download JSON</a></div>
 </div>
 <section class="trace-header-card">
@@ -253,7 +253,7 @@
     <div class="rationale-item"><dt>Metric space</dt><dd>3-vertex isosceles triangle with <span class="math">d(0, 2) = g</span> and <span class="math">d(0, 1) = d(1, 2) = D</span>, where even <span class="math">m  ≥  2</span>, <span class="math">g  ≥  1</span>, and <span class="math"><strong>(m + 1)g &lt; D &lt; (m + 2)g</strong></span> (strictly tighter than the line because step 1 costs <span class="math">D</span> instead of <span class="math">D + g</span>).</dd></div>
     <div class="rationale-item"><dt>Initial configurations</dt><dd><span class="math">k = 1  →  2</span>, <code>colocated</code> at apex <span class="math">1</span>: <span class="math">S<sub>1</sub><sup>(0)</sup> = [1]</span>, <span class="math">S<sub>2</sub><sup>(0)</sup> = [1, 1]</span>.</dd></div>
     <div class="rationale-item"><dt>Request sequence</dt><dd><span class="math">σ(m) = [2, 0]<sup>m/2 + 1</sup></span> (<span class="math">|σ| = m + 2</span>).</dd></div>
-    <div class="rationale-item"><dt>Exact &amp; asymptotic cost behavior</dt><dd><div class="math-block"><span class="math-text">cost</span><sub>1</sub> = D + (m + 1)g, &emsp;&emsp; <span class="math-text">cost</span><sub>2</sub> = 2D + mg, &emsp;&emsp; Δ = D − g, &emsp;&emsp; ρ xrightarrowD  →  (m+2)g<sup>-</sup> <span class="frac"><span class="frac-num">3m + 4</span><span class="frac-den">2m + 3</span></span> xrightarrowm  →  ∞ <span class="frac"><span class="frac-num">3</span><span class="frac-den">2</span></span>.</div></dd></div>
+    <div class="rationale-item"><dt>Exact &amp; asymptotic cost behavior</dt><dd><div class="math-block"><span class="math-text">cost</span><sub>1</sub> = D + (m + 1)g, &emsp;&emsp; <span class="math-text">cost</span><sub>2</sub> = 2D + mg, &emsp;&emsp; Δ = D − g, &emsp;&emsp; ρ <span class="xarrow"><span class="xarrow-top">D  →  (m+2)g<sup>−</sup></span><span class="xarrow-line xarrow-right" aria-label="→"></span></span> <span class="frac"><span class="frac-num">3m + 4</span><span class="frac-den">2m + 3</span></span> <span class="xarrow"><span class="xarrow-top">m  →  ∞</span><span class="xarrow-line xarrow-right" aria-label="→"></span></span> <span class="frac"><span class="frac-num">3</span><span class="frac-den">2</span></span>.</div></dd></div>
     <div class="rationale-item"><dt>Verified sample</dt><dd><span class="math">g = 5, m = 4, D = 29</span> (<span class="math">|σ| = 6</span>), <span class="math"><span class="math-text">cost</span><sub>1</sub> = 54/1</span>, <span class="math"><span class="math-text">cost</span><sub>2</sub> = 78/1</span>, <span class="math">ρ = 13/9</span>, <span class="math">Δ = 24/1</span>.</dd></div>
   </dl>
 </section>

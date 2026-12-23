@@ -133,7 +133,7 @@ enum Commands {
         #[arg(long, default_value = "witnesses_generalized")]
         phase_b_witnesses: PathBuf,
 
-        /// Post-Phase-B LLM input-family JSON witness directory.
+        /// Phase C (LLM) input-family JSON witness directory.
         #[arg(long, default_value = "witnesses_llm")]
         llm_witnesses: PathBuf,
 
@@ -846,7 +846,7 @@ fn run_site(
 
     let phase_a_witnesses = load_optional(phase_a_dir, "Phase A")?;
     let phase_b_witnesses = load_optional(phase_b_dir, "Phase B (Generalized)")?;
-    let llm_witnesses = load_optional(llm_dir, "Post-Phase-B (LLM Families)")?;
+    let llm_witnesses = load_optional(llm_dir, "Phase C (LLM Families)")?;
 
     let llm_families = if !llm_witnesses.is_empty() && llm_families_md.exists() {
         let idx = AnomalyFamiliesIndex::load_from_path(llm_families_md)?;
@@ -884,8 +884,8 @@ fn run_site(
     if !llm_witnesses.is_empty() {
         suites.push(SuiteSpec {
             slug: "llm",
-            title: "Post-Phase-B — LLM Parameterized Input Families",
-            short_title: "LLM Families",
+            title: "Phase C — LLM Parameterized Input Families",
+            short_title: "Phase C",
             description: "Clean parameterized anomaly input families synthesized from Phase B results, verified under exact replay, and paired with mathematical rationales.",
             witnesses: &llm_witnesses,
             families: llm_families.as_ref(),

@@ -584,6 +584,62 @@ code {
 }
 .frac-num { border-bottom: 1px solid currentColor; padding: 0 0.18em 0.08em; }
 .frac-den { padding: 0.08em 0.18em 0; }
+.xarrow {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  vertical-align: middle;
+  margin: 0 0.25em;
+  line-height: 1;
+}
+.xarrow-top {
+  font-size: 0.72em;
+  line-height: 1.1;
+  text-align: center;
+  white-space: nowrap;
+  padding: 0 0.25em 0.14em;
+}
+.xarrow-bot {
+  font-size: 0.72em;
+  line-height: 1.1;
+  text-align: center;
+  white-space: nowrap;
+  padding: 0.14em 0.25em 0;
+}
+.xarrow-line {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 1.8em;
+}
+.xarrow-right::before {
+  content: "";
+  flex: 1 1 auto;
+  height: 1.2px;
+  background: currentColor;
+}
+.xarrow-right::after {
+  content: "";
+  width: 0;
+  height: 0;
+  border-top: 3.5px solid transparent;
+  border-bottom: 3.5px solid transparent;
+  border-left: 5.5px solid currentColor;
+}
+.xarrow-left::before {
+  content: "";
+  width: 0;
+  height: 0;
+  border-top: 3.5px solid transparent;
+  border-bottom: 3.5px solid transparent;
+  border-right: 5.5px solid currentColor;
+}
+.xarrow-left::after {
+  content: "";
+  flex: 1 1 auto;
+  height: 1.2px;
+  background: currentColor;
+}
 /* Families document page */
 .doc-card { display: flex; flex-direction: column; gap: 0.45rem; }
 .doc-h1 { margin: 0 0 0.5rem; font-size: 1.6rem; }

@@ -1,4 +1,4 @@
-# Post-Phase-B LLM Analysis Prompt: Anomaly Input Families & Verified SVG Generation
+# Phase C LLM Analysis Prompt: Anomaly Input Families & Verified SVG Generation
 
 Use the prompt below with an agentic LLM that has read/write access to this repository and CLI access (either via `podman`/`docker` with the `k-server-anomalies` image or a local Rust `1.100.1` toolchain) after Phase B (`generalize`) has populated `witnesses_generalized/` and `reports_generalized/`.
 

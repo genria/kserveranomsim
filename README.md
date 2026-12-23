@@ -29,12 +29,12 @@ podman run --rm k-server-anomalies bash -c \
   "cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test"
 ```
 
-### 3. Reproduce Validation, Phase A Sweep, Deterministic Phase B & Post-Phase-B LLM Analysis
+### 3. Reproduce Validation, Phase A Sweep, Phase B Generalization & Phase C LLM Analysis
 
 All code in this repository encodes only the problem space itself (algorithms, metric spaces, exact simulation, and generic search/optimization)—nothing about specific anomalies is assumed or hardcoded. The intended workflow is:
 1. **Phase A (`explore` + `report`):** Automated exact/heuristic sweep across all algorithms and metrics $\to$ `./witnesses` and `./reports`.
 2. **Phase B (`generalize`):** Deterministic, witness-agnostic ratio maximization and cycle/horizon discovery **per `(algorithm, metric_family)` pair** on Phase A outputs (so a cycle in one metric family never shadows another) $\to$ `./witnesses_generalized` and `./reports_generalized`.
-3. **Post-Phase-B Semantic Analysis (Agentic LLM):** Run the prompt in [`prompts/phase_b_llm_analysis.md`](prompts/phase_b_llm_analysis.md) against `./witnesses_generalized/` and `./reports_generalized/` (`summary.md` + step-by-step SVG traces). The LLM constructs parameterized **input families** (formal metric/configuration/sequence rules + mathematical rationale) in `./reports_llm/ANOMALY_FAMILIES.md`, explicitly checks every bounded-length `(algorithm, metric_family)` pair for additional `unbounded_cycle` constructions, writes verified canonical sample witnesses (with sufficiently long inputs whenever added cost $\Delta$ grows with $|\sigma|$) to `./witnesses_llm/*.json`, and runs `report` to verify exact replay (flagging any witness with $\text{cost}_{k+1} \le \text{cost}_k$ as `NON-ANOMALY`) and render `./reports_llm/summary.md` and `./reports_llm/trajectories/*.svg`.
+3. **Phase C (Semantic Analysis & Agentic LLM Synthesis):** Run the prompt in [`prompts/phase_c_llm_analysis.md`](prompts/phase_c_llm_analysis.md) against `./witnesses_generalized/` and `./reports_generalized/` (`summary.md` + step-by-step SVG traces). The LLM constructs parameterized **input families** (formal metric/configuration/sequence rules + mathematical rationale) in `./reports_llm/ANOMALY_FAMILIES.md`, explicitly checks every bounded-length `(algorithm, metric_family)` pair for additional `unbounded_cycle` constructions, writes verified canonical sample witnesses (with sufficiently long inputs whenever added cost $\Delta$ grows with $|\sigma|$) to `./witnesses_llm/*.json`, and runs `report` to verify exact replay (flagging any witness with $\text{cost}_{k+1} \le \text{cost}_k$ as `NON-ANOMALY`) and render `./reports_llm/summary.md` and `./reports_llm/trajectories/*.svg`.
 
 ```bash
 mkdir -p witnesses reports witnesses_generalized reports_generalized witnesses_llm reports_llm
@@ -60,7 +60,7 @@ podman run --rm \
   -v "$(pwd)/reports_generalized:/app/reports_generalized" \
   k-server-anomalies cargo run --release -- generalize --seed 42 --max-weight 200 --cycle-reps 3
 
-# Post-Phase-B (LLM Verification & SVG Rendering): After running prompts/phase_b_llm_analysis.md
+# Phase C (LLM Verification & SVG Rendering): After running prompts/phase_c_llm_analysis.md
 # to populate ./witnesses_llm/*.json and ./reports_llm/ANOMALY_FAMILIES.md, verify exact replay
 # and generate ./reports_llm/summary.md + ./reports_llm/trajectories/*.svg
 podman run --rm \
@@ -71,7 +71,7 @@ podman run --rm \
     --report-dir reports_llm
 
 # Interactive HTML Site (GitHub Pages): Aggregate all available local suites (Phase A, Phase B,
-# and LLM Families with rationales from reports_llm/ANOMALY_FAMILIES.md) into tracked ./docs/
+# and Phase C LLM Families with rationales from reports_llm/ANOMALY_FAMILIES.md) into tracked ./docs/
 mkdir -p docs
 podman run --rm \
   -v "$(pwd)/witnesses:/app/witnesses:ro" \
@@ -124,7 +124,7 @@ The `site` subcommand builds a 100% self-contained, zero-CDN static site into `d
 ├── LICENSE                # MIT license
 ├── PLAN.md                # Full specification, edge-case rules, and witness schema
 ├── prompts/
-│   └── phase_b_llm_analysis.md # Post-Phase-B LLM prompt for input-family synthesis & SVG verification
+│   └── phase_c_llm_analysis.md # Phase C LLM prompt for input-family synthesis & SVG verification
 ├── src/
 │   ├── main.rs            # CLI entry point (validate, explore, report, generalize, site)
 │   ├── lib.rs             # Library root (#![forbid(unsafe_code)])
@@ -138,7 +138,7 @@ The `site` subcommand builds a 100% self-contained, zero-CDN static site into `d
     └── validation.rs      # Automated axiom, baseline, algorithm, SVG, rationale, and HTML tests
 ```
 
-Generated raw simulation directories (`witnesses*/` and `reports*/`, including Phase A, Phase B, and LLM-synthesized outputs) are excluded from version control via `.gitignore` and can be regenerated deterministically with the commands above, while `docs/` stores the tracked static HTML snapshot published to GitHub Pages.
+Generated raw simulation directories (`witnesses*/` and `reports*/`, including Phase A, Phase B, and Phase C LLM-synthesized outputs) are excluded from version control via `.gitignore` and can be regenerated deterministically with the commands above, while `docs/` stores the tracked static HTML snapshot published to GitHub Pages.
 
 ## License
 

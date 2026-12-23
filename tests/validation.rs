@@ -823,6 +823,22 @@ fn rationale_parser_and_offline_math_formatter_work_without_cdns() {
     assert!(math_html.contains("Δ<sub>t</sub>"));
     assert!(math_html.contains('≥'));
 
+    let ext_math = render_latex_to_html(
+        r"\rho(r) \xrightarrow{r \to \infty} \frac{4}{3}, \Delta(T) = \Theta(T), \bigl([0,1]\bigr)^r, C_{j+1 \bmod 3}, b \to g^-",
+    );
+    assert!(ext_math.contains("class=\"xarrow\""));
+    assert!(ext_math.contains("xarrow-top"));
+    assert!(ext_math.contains("xarrow-right"));
+    assert!(!ext_math.contains("xrightarrow"));
+    assert!(ext_math.contains("Θ(T)"));
+    assert!(!ext_math.contains("Theta"));
+    assert!(ext_math.contains("([0,1])<sup>r</sup>"));
+    assert!(!ext_math.contains("bigl"));
+    assert!(!ext_math.contains("bigr"));
+    assert!(ext_math.contains("<span class=\"math-text\">mod</span>"));
+    assert!(!ext_math.contains("bmod"));
+    assert!(ext_math.contains("g<sup>−</sup>"));
+
     let inline_html = format_markdown_inline_to_html(
         "Cost $\\text{cost}_2 = 20$ via [SVG](trajectories/llm_demo.svg)",
         Some(""),
@@ -952,8 +968,8 @@ fn interactive_html_site_generation_and_non_anomaly_flagging() {
         },
         SuiteSpec {
             slug: "llm",
-            title: "LLM Families",
-            short_title: "LLM Families",
+            title: "Phase C — LLM Parameterized Input Families",
+            short_title: "Phase C",
             description: "LLM test suite",
             witnesses: &llm_list,
             families: Some(&fam_idx),

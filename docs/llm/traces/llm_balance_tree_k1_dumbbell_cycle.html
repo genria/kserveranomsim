@@ -13,7 +13,7 @@
     <a class="nav-link" href="../../index.html">Overview</a>
     <a class="nav-link" href="../../phase_a/index.html">Phase A</a>
     <a class="nav-link" href="../../phase_b/index.html">Phase B</a>
-    <a class="nav-link active" href="../../llm/index.html">LLM Families</a>
+    <a class="nav-link active" href="../../llm/index.html">Phase C</a>
   </nav>
 </div></header>
 <svg class="svg-defs-holder" width="0" height="0" aria-hidden="true"><defs>
@@ -29,7 +29,7 @@
 </svg>
 <main class="container trace-page">
 <div class="trace-nav-row">
-  <div class="breadcrumbs"><a href="../../index.html">Overview</a> <span>/</span> <a href="../index.html">LLM Families</a> <span>/</span> <code>llm_balance_tree_k1_dumbbell_cycle</code></div>
+  <div class="breadcrumbs"><a href="../../index.html">Overview</a> <span>/</span> <a href="../index.html">Phase C</a> <span>/</span> <code>llm_balance_tree_k1_dumbbell_cycle</code></div>
   <div class="trace-pager"><a class="btn btn-xs btn-ghost" href="llm_balance_tree_k1_colocated_debt.html" title="llm_balance_tree_k1_colocated_debt">← Prev Trace</a><a class="btn btn-xs btn-ghost" href="llm_balance_uniform_k3_belady_cycle.html" title="llm_balance_uniform_k3_belady_cycle">Next Trace →</a><a class="btn btn-xs btn-secondary" href="../witnesses/llm_balance_tree_k1_dumbbell_cycle.json" download>Download JSON</a></div>
 </div>
 <section class="trace-header-card">
@@ -386,7 +386,7 @@
     <div class="rationale-item"><dt>Metric space</dt><dd>5-vertex branching tree with edges <span class="math">(0, 1, g)</span>, <span class="math">(1, 2, B)</span>, <span class="math">(2, 3, g)</span>, <span class="math">(2, 4, g)</span> for <span class="math">B &gt; 2g &gt; 0</span> (bridge <span class="math">B</span> linking pair <span class="math">{0, 1}</span> to degree-3 fork <span class="math">{2, 3, 4}</span>).</dd></div>
     <div class="rationale-item"><dt>Initial configurations</dt><dd><span class="math">k = 1  →  2</span>, <code>distinct_nested</code>: <span class="math">S<sub>1</sub><sup>(0)</sup> = [1]</span>, <span class="math">S<sub>2</sub><sup>(0)</sup> = [1, 0]</span>.</dd></div>
     <div class="rationale-item"><dt>Request sequence</dt><dd><span class="math">σ(r) = [3, 4, 0, 1]<sup>r</sup></span> (<span class="math">|σ(r)| = 4r</span>).</dd></div>
-    <div class="rationale-item"><dt>Exact &amp; asymptotic cost behavior</dt><dd><div class="math-block"><span class="math-text">cost</span><sub>1</sub>(r) = (2B + 6g)r, &emsp;&emsp; <span class="math-text">cost</span><sub>2</sub>(r) = (4B + 6g)r, &emsp;&emsp; Δ(r) = 2Br  →  +∞, &emsp;&emsp; ρ = <span class="frac"><span class="frac-num">2B + 3g</span><span class="frac-den">B + 3g</span></span> xrightarrowB/g  →  ∞ 2.</div></dd></div>
+    <div class="rationale-item"><dt>Exact &amp; asymptotic cost behavior</dt><dd><div class="math-block"><span class="math-text">cost</span><sub>1</sub>(r) = (2B + 6g)r, &emsp;&emsp; <span class="math-text">cost</span><sub>2</sub>(r) = (4B + 6g)r, &emsp;&emsp; Δ(r) = 2Br  →  +∞, &emsp;&emsp; ρ = <span class="frac"><span class="frac-num">2B + 3g</span><span class="frac-den">B + 3g</span></span> <span class="xarrow"><span class="xarrow-top">B/g  →  ∞</span><span class="xarrow-line xarrow-right" aria-label="→"></span></span> 2.</div></dd></div>
     <div class="rationale-item"><dt>Verified sample</dt><dd><span class="math">g = 1, B = 50</span>, <span class="math">r = 6</span> (<span class="math">|σ| = 24</span>), <span class="math"><span class="math-text">cost</span><sub>1</sub> = 636/1</span>, <span class="math"><span class="math-text">cost</span><sub>2</sub> = 1236/1</span>, <span class="math">ρ = 103/53</span>, <span class="math">Δ = 600/1</span>.</dd></div>
   </dl>
 </section>

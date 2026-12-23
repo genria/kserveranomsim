@@ -13,7 +13,7 @@
     <a class="nav-link" href="../../index.html">Overview</a>
     <a class="nav-link" href="../../phase_a/index.html">Phase A</a>
     <a class="nav-link" href="../../phase_b/index.html">Phase B</a>
-    <a class="nav-link active" href="../../llm/index.html">LLM Families</a>
+    <a class="nav-link active" href="../../llm/index.html">Phase C</a>
   </nav>
 </div></header>
 <svg class="svg-defs-holder" width="0" height="0" aria-hidden="true"><defs>
@@ -29,7 +29,7 @@
 </svg>
 <main class="container trace-page">
 <div class="trace-nav-row">
-  <div class="breadcrumbs"><a href="../../index.html">Overview</a> <span>/</span> <a href="../index.html">LLM Families</a> <span>/</span> <code>llm_greedy_line_k2_nested_capture</code></div>
+  <div class="breadcrumbs"><a href="../../index.html">Overview</a> <span>/</span> <a href="../index.html">Phase C</a> <span>/</span> <code>llm_greedy_line_k2_nested_capture</code></div>
   <div class="trace-pager"><a class="btn btn-xs btn-ghost" href="llm_greedy_line_k2_colocated_trap.html" title="llm_greedy_line_k2_colocated_trap">← Prev Trace</a><a class="btn btn-xs btn-ghost" href="llm_greedy_tree_k3_branch_capture.html" title="llm_greedy_tree_k3_branch_capture">Next Trace →</a><a class="btn btn-xs btn-secondary" href="../witnesses/llm_greedy_line_k2_nested_capture.json" download>Download JSON</a></div>
 </div>
 <section class="trace-header-card">
@@ -399,7 +399,7 @@
     <div class="rationale-item"><dt>Metric space</dt><dd>4-point line with coordinates <span class="math">[0, D+1, 2D+1, 3D+1]</span> for any integer <span class="math">D  ≥  1</span> (gaps <span class="math">(D+1, D, D)</span>).</dd></div>
     <div class="rationale-item"><dt>Initial configurations</dt><dd><span class="math">k = 2  →  3</span>, <code>distinct_nested</code>: <span class="math">S<sub>2</sub><sup>(0)</sup> = [0, 3]</span>, <span class="math">S<sub>3</sub><sup>(0)</sup> = [0, 3, 2]</span>.</dd></div>
     <div class="rationale-item"><dt>Request sequence</dt><dd>1-step setup <span class="math">π = [1]</span> followed by <span class="math">r  ≥  2</span> repetitions of <span class="math">γ = [2, 3]</span>:<div class="math-block">σ(r) = [1]  ·  [2, 3]<sup>r</sup>, &emsp;&emsp; |σ(r)| = 1 + 2r.</div></dd></div>
-    <div class="rationale-item"><dt>Exact &amp; asymptotic cost behavior</dt><dd><div class="math-block"><span class="math-text">cost</span><sub>2</sub>(r) = 2D + 1, &emsp;&emsp; <span class="math-text">cost</span><sub>3</sub>(r) = (2r + 1)D, &emsp;&emsp; Δ(r) = (2r − 1)D − 1  →  +∞, &emsp;&emsp; ρ(r) = <span class="frac"><span class="frac-num">(2r + 1)D</span><span class="frac-den">2D + 1</span></span> xrightarrowr  →  ∞ ∞.</div></dd></div>
+    <div class="rationale-item"><dt>Exact &amp; asymptotic cost behavior</dt><dd><div class="math-block"><span class="math-text">cost</span><sub>2</sub>(r) = 2D + 1, &emsp;&emsp; <span class="math-text">cost</span><sub>3</sub>(r) = (2r + 1)D, &emsp;&emsp; Δ(r) = (2r − 1)D − 1  →  +∞, &emsp;&emsp; ρ(r) = <span class="frac"><span class="frac-num">(2r + 1)D</span><span class="frac-den">2D + 1</span></span> <span class="xarrow"><span class="xarrow-top">r  →  ∞</span><span class="xarrow-line xarrow-right" aria-label="→"></span></span> ∞.</div></dd></div>
     <div class="rationale-item"><dt>Verified sample</dt><dd><span class="math">D = 10</span>, <span class="math">r = 12</span> (<span class="math">|σ| = 25</span>), <span class="math"><span class="math-text">cost</span><sub>2</sub> = 21/1</span>, <span class="math"><span class="math-text">cost</span><sub>3</sub> = 250/1</span>, <span class="math">ρ = 250/21</span>, <span class="math">Δ = 229/1</span>.</dd></div>
   </dl>
 </section>

@@ -13,7 +13,7 @@
     <a class="nav-link" href="../../index.html">Overview</a>
     <a class="nav-link" href="../../phase_a/index.html">Phase A</a>
     <a class="nav-link" href="../../phase_b/index.html">Phase B</a>
-    <a class="nav-link active" href="../../llm/index.html">LLM Families</a>
+    <a class="nav-link active" href="../../llm/index.html">Phase C</a>
   </nav>
 </div></header>
 <svg class="svg-defs-holder" width="0" height="0" aria-hidden="true"><defs>
@@ -29,7 +29,7 @@
 </svg>
 <main class="container trace-page">
 <div class="trace-nav-row">
-  <div class="breadcrumbs"><a href="../../index.html">Overview</a> <span>/</span> <a href="../index.html">LLM Families</a> <span>/</span> <code>llm_harmonic_general_k1_isosceles_horizon</code></div>
+  <div class="breadcrumbs"><a href="../../index.html">Overview</a> <span>/</span> <a href="../index.html">Phase C</a> <span>/</span> <code>llm_harmonic_general_k1_isosceles_horizon</code></div>
   <div class="trace-pager"><a class="btn btn-xs btn-ghost" href="llm_greedy_tree_k3_branch_capture.html" title="llm_greedy_tree_k3_branch_capture">← Prev Trace</a><a class="btn btn-xs btn-ghost" href="llm_harmonic_general_k1_three_cluster_horizon.html" title="llm_harmonic_general_k1_three_cluster_horizon">Next Trace →</a><a class="btn btn-xs btn-secondary" href="../witnesses/llm_harmonic_general_k1_isosceles_horizon.json" download>Download JSON</a></div>
 </div>
 <section class="trace-header-card">
@@ -314,7 +314,7 @@
     <div class="rationale-item"><dt>Metric space</dt><dd>3-vertex isosceles triangle with <span class="math">d(1, 2) = 1</span> and <span class="math">d(0, 1) = d(0, 2) = W</span> for <span class="math">W  ≥  2</span> (non-tree general metric).</dd></div>
     <div class="rationale-item"><dt>Initial configurations</dt><dd><span class="math">k = 1  →  2</span>, <code>distinct_nested</code>: <span class="math">S<sub>1</sub><sup>(0)</sup> = [2]</span>, <span class="math">S<sub>2</sub><sup>(0)</sup> = [2, 0]</span>.</dd></div>
     <div class="rationale-item"><dt>Request sequence</dt><dd><span class="math">σ<sub>T</sub> = [1, 2]<sup>T/2</sup></span> (length <span class="math">T</span>).</dd></div>
-    <div class="rationale-item"><dt>Exact &amp; asymptotic cost behavior</dt><dd>Closed-form geometric sum for every <span class="math">T  ≥  1</span>:<div class="math-block"><span class="math-text">cost</span><sub>1</sub>(T) = T, &emsp;&emsp; 𝔼[<span class="math-text">cost</span><sub>2</sub>(T)] = 2W(1 − (<span class="frac"><span class="frac-num">W</span><span class="frac-den">W+1</span></span>)<sup>T</sup>), &emsp;&emsp; ρ(1) = <span class="frac"><span class="frac-num">2W</span><span class="frac-den">W + 1</span></span> xrightarrowW  →  ∞ 2,</div><br/>with peak <span class="math">Δ<sub><span class="math-text">max</span> </sub> = 2Wbigl(1 − (<span class="frac"><span class="frac-num">W</span><span class="frac-den">W+1</span></span>)<sup>T<sup>*</sup></sup>bigr) − T<sup>*</sup>  ≈  (1 − <span class="math-text">ln</span>  2)W</span> at <span class="math">T<sup>*</sup> = ⌊ <span class="frac"><span class="frac-num"><span class="math-text">ln</span>  2</span><span class="frac-den"><span class="math-text">ln</span> (1 + 1/W)</span></span> ⌋  ≈  W <span class="math-text">ln</span>  2</span>.</dd></div>
+    <div class="rationale-item"><dt>Exact &amp; asymptotic cost behavior</dt><dd>Closed-form geometric sum for every <span class="math">T  ≥  1</span>:<div class="math-block"><span class="math-text">cost</span><sub>1</sub>(T) = T, &emsp;&emsp; 𝔼[<span class="math-text">cost</span><sub>2</sub>(T)] = 2W(1 − (<span class="frac"><span class="frac-num">W</span><span class="frac-den">W+1</span></span>)<sup>T</sup>), &emsp;&emsp; ρ(1) = <span class="frac"><span class="frac-num">2W</span><span class="frac-den">W + 1</span></span> <span class="xarrow"><span class="xarrow-top">W  →  ∞</span><span class="xarrow-line xarrow-right" aria-label="→"></span></span> 2,</div><br/>with peak <span class="math">Δ<sub><span class="math-text">max</span> </sub> = 2W(1 − (<span class="frac"><span class="frac-num">W</span><span class="frac-den">W+1</span></span>)<sup>T<sup>*</sup></sup>) − T<sup>*</sup>  ≈  (1 − <span class="math-text">ln</span>  2)W</span> at <span class="math">T<sup>*</sup> = ⌊ <span class="frac"><span class="frac-num"><span class="math-text">ln</span>  2</span><span class="frac-den"><span class="math-text">ln</span> (1 + 1/W)</span></span> ⌋  ≈  W <span class="math-text">ln</span>  2</span>.</dd></div>
     <div class="rationale-item"><dt>Verified sample</dt><dd><span class="math">W = 100</span>, <span class="math">T = 14</span>, <span class="math"><span class="math-text">cost</span><sub>1</sub> = 14/1</span>, <span class="math">𝔼[<span class="math-text">cost</span><sub>2</sub>]  ≈  26.0074</span>, <span class="math">ρ  ≈  1.8577</span>, <span class="math">Δ  ≈  12.0074</span>.</dd></div>
   </dl>
 </section>

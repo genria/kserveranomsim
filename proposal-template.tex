@@ -1,0 +1,563 @@
+\documentclass[10pt,twocolumn]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=0.85in,columnsep=0.28in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{xspace}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+\hypersetup{
+	colorlinks=true,
+	linkcolor=blue!70!black,
+	citecolor=blue!70!black,
+	urlcolor=blue!70!black
+}
+
+% --- Environments (Kept compatible with project_report_template_mi.pdf) ---
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{theorem}[definition]{Theorem}
+\newtheorem{proposition}[definition]{Proposition}
+
+% --- Domain Macros ---
+\newcommand{\opt}{\ensuremath{\operatorname{\textsc{Opt}}}\xspace}
+\newcommand{\alg}{\ensuremath{\operatorname{\textsc{Alg}}}\xspace}
+\newcommand{\cost}{\ensuremath{\operatorname{cost}}}
+\newcommand{\diam}{\ensuremath{\operatorname{diam}}}
+\newcommand{\stricttag}{\texttt{strict}\xspace}
+\newcommand{\tietag}{\texttt{tie\_dependent}\xspace}
+\newcommand{\coloc}{\texttt{colocated}\xspace}
+\newcommand{\nested}{\texttt{distinct\_nested}\xspace}
+
+% --- Writing-Aid & Author's Note Callout Box (Toggleable, Two-Column Safe) ---
+% Set \showwriternotesfalse to hide all integration/author notes when reviewing clean prose.
+\newif\ifshowwriternotes
+\showwriternotestrue
+
+\definecolor{notebg}{HTML}{FFFBEB}
+\definecolor{noteborder}{HTML}{D97706}
+\definecolor{notetitle}{HTML}{92400E}
+
+\newcommand{\writernote}[2][Writing Note]{%
+	\ifshowwriternotes
+	\par\smallskip\noindent
+	\fcolorbox{noteborder}{notebg}{%
+		\parbox{\dimexpr\columnwidth-2\fboxsep-2\fboxrule\relax}{%
+			\footnotesize\color{black!85}%
+			\textbf{\textcolor{notetitle}{[#1]}}~#2%
+		}%
+	}%
+	\par\smallskip
+	\fi
+}
+
+% Compact paragraph & list styling matching project_report_template_mi.pdf
+\setlist[itemize]{topsep=2pt,itemsep=1.5pt,parsep=0pt,leftmargin=*}
+\setlist[enumerate]{topsep=2pt,itemsep=1.5pt,parsep=0pt,leftmargin=*}
+
+\begin{document}
+
+% ============================================================================
+% FULL-WIDTH TITLE HEADER (Matches project_report_template_mi.pdf)
+% ============================================================================
+\twocolumn[{%
+	\begin{center}
+		{\large \textbf{EECS 6111 -- Online Algorithms}}\\[1mm]
+		{\large \textbf{Project Report}, Fall 2026}\\[2.5mm]
+		{\Large \textbf{Anomaly Survey in Online Problems}}\\[2mm]
+		{\normalsize Abba}\\[1mm]
+		{\small\texttt{\textcolor{red!75!black}{[first.author, second.author @ university.ca]}}}
+	\end{center}
+	\vspace{4mm}
+}]
+
+% ============================================================================
+% INLINE ABSTRACT (Matches project_report_template_mi.pdf)
+% ============================================================================
+\noindent\textbf{Abstract.}
+Belady, Nelson, and Shedler~\cite{BeladyNS69} observed a counterintuitive phenomenon in the online paging problem, now known as Belady's anomaly: under the First-In, First-Out (FIFO) replacement algorithm, there are page request sequences for which increasing the number of page frames increases the number of page faults. This report surveys similar anomalies in two other online problems, $k$-server and bin packing. For the $k$-server problem, we build a reproducible, exact-arithmetic testing and search framework to systematically \emph{discover}, minimize, and generalize Belady-like anomalies across eight online algorithms and four metric families. Automated exploration and state-graph cycle extraction uncover anomalies in 21 of 24 applicable (algorithm, metric) pairs---including perturbation-robust (\stricttag) unbounded linear-growth patterns for $k$-competitive Lazy Double Coverage and $(2k-1)$-competitive Work Function Algorithm---while exhaustive search and near-miss tracking find no anomalies for \texttt{lru}, \texttt{greedy}, or \texttt{harmonic} on uniform metrics (nor offline \opt). Abstracting the discovered witnesses into 37 verified input families and analyzing their costs exposes six recurring failure mechanisms. For bin packing, we establish new asymptotic deletion-anomaly bounds ($4/3$ lower, $17/10$ upper) for First Fit and Best Fit, supported by proofs and reproducible code. Studying these anomalies clarifies when online algorithms violate resource monotonicity and provides concrete, verifiable witnesses of such failures.
+
+\writernote[How to Transfer Into \texttt{\_mi}'s \texttt{.tex}]{%
+	Every section number, bold run-in heading (\texttt{\textbackslash paragraph\{...\}}), and reference style below aligns with the updated \texttt{project\_report\_template\_mi.pdf} (5 pages).
+	\begin{itemize}
+		\item \textbf{Complementary framing:} Your teammate's Bin Packing contribution provides theoretical lower/upper bounds (\textbf{3.2--3.3}, $\frac{4}{3} \le \mathrm{DAR}^\infty \le \frac{17}{10}$) plus supporting experiments (\textbf{3.4}); our $k$-server contribution below is framed as an \textbf{empirical anomaly-discovery study} (automated search, generalization, mechanism/cost analysis, and observed anomaly-free regimes).
+		\item \textbf{Drop-in map:} Copy our text from \textbf{1.1}, \textbf{1.3}, \textbf{2}, \textbf{3.1--3.6}, and the $k$-server \textbf{References} into the corresponding slots of \texttt{\_mi}'s \texttt{.tex}, keeping Bin Packing intact in \textbf{1.2}, \textbf{1.3} (Def.~1), \textbf{2} (Table~1), \textbf{3.2--3.3}, and its portion of \textbf{3.4--3.5}.
+		\item \textbf{Author's notes:} Two \texttt{\textbackslash writernote} callouts in \textbf{3.4} and \textbf{3.5} preserve the formal proofs for \texttt{greedy} strict-metric inclusion and uniform-metric immunity without turning the main prose into a theorem-proving paper. Toggle \texttt{\textbackslash showwriternotesfalse} to preview clean prose.
+	\end{itemize}
+}
+
+% ============================================================================
+% SECTION 1: PROBLEM DEFINITION
+% ============================================================================
+\section{Problem Definition}
+\label{sec:problem-def}
+
+\subsection{The $k$-Server Problem}
+\label{subsec:kserver-def}
+
+\paragraph{Motivation.}
+Online caching, cloud replica placement, and mobile service dispatch all share a common abstraction: a fixed number $k$ of mobile servers operate in a metric space $(M, d)$ and must respond to a sequence of point requests without knowing the future. One naturally expects \emph{resource monotonicity}: adding an extra server ($k \to k+1$) should never increase total movement cost. While this holds trivially for an optimal offline schedule \opt (simply leave the extra server idle), online algorithms must commit irrevocably to server moves based only on past requests.
+
+Even a tiny 2-step trace shows why adding a server can backfire dramatically. Consider the 3-point line with coordinates $[0, 1, 101]$ and the \texttt{balance} algorithm (which moves the server minimizing cumulative cost plus distance, $c_i + d(s_i, r_t)$). Start all servers co-located at $x = 101$ ($S_1^{(0)} = [101]$ vs.\ $S_2^{(0)} = [101, 101]$) and serve $\sigma = (0, 1)$:
+\begin{itemize}
+	\item On $r_1 = 0$, both instances move $s_0: 101 \to 0$ (cost $101$), giving $s_0$ cumulative debt $c_0 = 101$ while $S_2$'s extra server $s_1$ remains idle at $101$ with $c_1 = 0$.
+	\item On $r_2 = 1$, $S_1$ takes a tiny hop $0 \to 1$ (cost $1$, total $102$). In $S_2$, however, $s_1$ scores $0 + 100 = 100 < 101 + 1 = 102$, strictly beating $s_0$ and jumping $101 \to 1$ at cost $100$ (total $201$).
+\end{itemize}
+Giving \texttt{balance} a second server nearly \emph{doubles} its cost ($\rho = 201/102 \approx 1.97$). This raises a natural empirical question: \emph{which classical $k$-server algorithms suffer Belady-like anomalies, under what metric geometries and tie-breaking conditions do they appear, and how severely can the extra cost grow?} Rather than searching by hand for isolated counterexamples, we approach this as a systematic \textbf{anomaly-discovery problem}---building an exact-arithmetic testbed that automatically hunts for witnesses, probes their robustness to metric perturbations, extracts repeating cost-growth patterns, and reveals the underlying failure mechanisms even in optimally competitive algorithms such as Lazy Double Coverage and the Work Function Algorithm.
+
+\paragraph{Model.}
+We test the $k$-server Belady-like anomaly problem under the following exact model:
+\begin{itemize}
+	\item \textbf{Metric space:} A finite integer metric $(M, d)$ on $n = |M|$ vertices $\{0,\dots,n-1\}$ satisfying identity, symmetry, and the triangle inequality (scaling any rational metric by the LCM of denominators preserves ratios and ties). We evaluate four families: \textbf{Uniform} ($K_n$, $d=1$), \textbf{1D Line} ($0 = x_0 < \dots < x_{n-1}$), \textbf{Weighted Trees} (positive integer edges with exact edge-offset geometry \texttt{TreePoint}), and \textbf{General Finite Metrics} (Floyd--Warshall closed).
+	\item \textbf{Online input \& irrevocability:} An online request sequence $\sigma = (r_1, \dots, r_T) \in M^T$ arrives one point at a time. The algorithm knows $(M, d)$ and $k$ in advance, but not $T$ or future requests. Upon arrival of $r_t$, it must irrevocably choose a server to cover $r_t$.
+	\item \textbf{Laziness \& tie-breaking:} All algorithms are \emph{lazy} (if $r_t \in S^{(t-1)}$, no physical server moves and cost is $0$; otherwise one server moves to $r_t$ at cost $d(s_i, r_t)$). All ties break deterministically by \emph{lowest server index $i$}.
+	\item \textbf{Initial configurations ($k$ vs.\ $k+1$):} We test both \textbf{Co-located} (\coloc: all servers start at origin $o$; for \texttt{fifo}/\texttt{lru}, slot~$0$ starts at $o$ and remaining slots start empty) and \textbf{Distinct Nested} (\nested: $S_k^{(0)}$ has $k$ distinct vertices and $S_{k+1}^{(0)} = S_k^{(0)} \cup \{p\}$ with $p \notin S_k^{(0)}$).
+	\item \textbf{Objective \& empirical metrics:} Letting $\cost_k(\sigma)$ and $\cost_{k+1}(\sigma)$ be the exact total movement costs (expected cost for randomized \texttt{harmonic}), an anomaly witness satisfies $\cost_{k+1}(\sigma) > \cost_k(\sigma)$. We quantify severity via multiplicative ratio $\rho(\sigma) = \cost_{k+1}(\sigma)/\cost_k(\sigma) > 1$, additive penalty $\Delta(\sigma) = \cost_{k+1}(\sigma) - \cost_k(\sigma) > 0$, per-request penalty $\Delta/|\sigma|$, and diameter-normalized penalty $\Delta/\diam(M)$.
+	\item \textbf{Perturbation robustness:} Scaling all independent metric weights by $100$, perturbing each by $\pm 1$ (and re-closing general metrics), a witness is tagged \stricttag if $\Delta > 0$ survives all $8$ deterministic perturbation trials, and \tietag otherwise.
+\end{itemize}
+
+\subsection{The Bin Packing Problem}
+\label{subsec:binpacking-def}
+
+\writernote[Teammate Integration Point]{%
+	Keep \texttt{project\_report\_template\_mi.pdf}'s existing Section~1.2 (\emph{The Bin Packing Problem}: Motivation, Figure~1, Model, $\mathrm{DAR}$ and $\mathrm{DAR}^\infty$) intact here in \texttt{\_mi}'s \texttt{.tex}.
+}
+
+\subsection{Definitions and Contributions}
+\label{subsec:defs-contribs}
+
+\writernote[Integration Note for Section~1.3 in \texttt{\_mi}]{%
+	In the updated \texttt{project\_report\_template\_mi.pdf}, Definition~1 is already filled in as \emph{Deletion anomaly maximization} (Bin Packing), while Definition~2 is still the maximization placeholder ($\opt(\sigma) \le c \cdot \alg(\sigma) + \alpha$). Keep Bin Packing's Definition~1, add our companion $k$-server definition below, and replace Definition~2 with the minimization (and randomized oblivious-adversary) version since \textbf{both} $k$-server and bin packing are minimization problems.
+}
+
+\begin{definition}[Online $k$-Server Anomaly Discovery]
+	\label{def:kserver}
+	Given a finite metric space $(M, d)$, an online $k$-server algorithm \alg, and nested initial server configurations $S_k^{(0)} \in M^k$ and $S_{k+1}^{(0)} \in M^{k+1}$ (either \coloc or \nested), an online request sequence $\sigma = (r_1,\dots,r_T) \in M^T$ is served irrevocably by moving one server $s_i$ to $r_t$ (incurring distance $d(s_i, r_t)$) whenever $r_t \notin S^{(t-1)}$, with total cost $\cost(\sigma) = \sum_{t=1}^T d(s_{i_t}^{(t-1)}, r_t)$. An \emph{anomaly witness} is a tuple $((M,d), S_k^{(0)}, S_{k+1}^{(0)}, \sigma)$ satisfying $\cost_{k+1}(\sigma) > \cost_k(\sigma)$, characterized by its ratio $\rho(\sigma) = \cost_{k+1}(\sigma)/\cost_k(\sigma)$ and added cost $\Delta(\sigma) = \cost_{k+1}(\sigma) - \cost_k(\sigma)$.
+\end{definition}
+
+\begin{definition}[Competitive Ratio --- Minimization]
+	\label{def:comp-ratio}
+	A deterministic online algorithm \alg for a minimization problem is \emph{$c$-competitive} ($c \ge 1$) if there exists a constant $b$ (independent of $\sigma$) such that $\alg(\sigma) \le c \cdot \opt(\sigma) + b$ for every input sequence $\sigma$ (strictly $c$-competitive if $b \le 0$). A randomized algorithm is $c$-competitive against an oblivious adversary if $\mathbb{E}[\alg(\sigma)] \le c \cdot \opt(\sigma) + b$ for every fixed $\sigma$.
+\end{definition}
+
+\paragraph{Contributions ($k$-Server Part).}
+Complementing the bin-packing bounds in \texttt{\_mi}, our $k$-server work contributes an empirical discovery framework and systematic failure analysis:
+\begin{itemize}
+	\item \textbf{Automated exact-arithmetic discovery engine (Section~\ref{subsec:pipeline}):} A zero-floating-point Rust simulator (\texttt{i64}, \texttt{Ratio<i64>}, \texttt{BigRational}) combining exhaustive BFS, randomized/simulated-annealing search, Tier~3 near-miss logging, perturbation tagging, and witness-agnostic cycle/ratio generalization, plus an interactive trace explorer~\cite{Repo26}.
+	\item \textbf{Empirical 24-pair landscape (Section~\ref{subsec:emp-results}, Table~\ref{tab:kserver-prev}, Table~\ref{tab:progression}):} Across eight online algorithms (\texttt{fifo}, \texttt{lru}, \texttt{greedy}, \texttt{lazy-dc}, \texttt{balance}, \texttt{balance2}, \texttt{wfa}, \texttt{harmonic}) and four metric families, automated discovery uncovers anomalies in 21 of 24 applicable pairs---including 100\% (17/17) of non-uniform pairs, 15 \stricttag pairs, and 6 \tietag-only pairs---all scaling to unbounded linear penalty $\Delta(\sigma) = \Theta(|\sigma|)$ on fixed finite metrics (37 verified families).
+	\item \textbf{Algorithmic failure mechanisms \& cost analysis (Section~\ref{subsec:families}):} Abstracting discovered witnesses into clean parameterized families exposes six recurring mechanisms---including \stricttag cycles for $k$-competitive \texttt{lazy-dc} and $(2k-1)$-competitive \texttt{wfa}, and 3-cluster rotating horizons for randomized \texttt{harmonic}---with exact closed-form cost analyses ($\cost_k, \cost_{k+1}, \Delta, \rho$) verified by replay.
+	\item \textbf{Empirical non-detection \& structural explanations (Section~\ref{subsec:anomaly-free}):} Exhaustive testing and near-miss searches ($\rho = 1/1$) find zero anomalies for \texttt{lru}, \texttt{greedy}, and \texttt{harmonic} on $K_n$ (plus offline \opt) and zero \stricttag anomalies for \texttt{greedy}; we explain structurally why each regime resists anomaly discovery.
+\end{itemize}
+
+% ============================================================================
+% SECTION 2: PREVIOUS WORK
+% ============================================================================
+\section{Previous Work}
+\label{sec:prev-work}
+
+\writernote[Merging Section~2 in \texttt{\_mi}]{%
+	Keep \texttt{project\_report\_template\_mi.pdf}'s bin-packing paragraphs and Table~1 (Murgolo~\cite{Murgolo88} vs.\ your $\mathrm{DAR}^\infty$ bounds of $4/3$ and $17/10$), and add the four $k$-server blocks below plus Table~\ref{tab:kserver-prev} right alongside them. Every citation below has been verified for exact authors, venue, volume, pages, and year.
+}
+
+\paragraph{Offline problem ($k$-Server).}
+Given the entire request sequence $\sigma$ of length $T$ in advance, the offline $k$-server problem reduces to minimum-cost maximum flow on a layered DAG of size $O(T)$ and is therefore solvable in polynomial time~\cite{ChrobakKPV91,BorodinE98}; for small finite metrics ($|M| = n$), exact dynamic programming over all $\binom{n+k-1}{k}$ server multisets also computes $\opt(\sigma)$ exactly. Offline \opt is trivially resource-monotone ($\opt_{k+1}(\sigma) \le \opt_k(\sigma)$) because any optimal $k$-server schedule remains feasible with $k+1$ servers by leaving server $k$ stationary.
+
+\paragraph{Closest online models ($k$-Server \& Paging).}
+In uniform metrics ($K_n$), the $k$-server problem specializes to classical paging. Belady~\cite{Belady66} introduced offline MIN (\opt), and Belady, Nelson, and Shedler~\cite{BeladyNS69} discovered that FIFO suffers an anomaly ($k=3 \to 4$, faults $9 \to 10$ on 12 requests). Mattson et al.~\cite{MattsonGST70} characterized \emph{stack algorithms} satisfying $S_k^{(t)} \subseteq S_{k+1}^{(t)}$, establishing that LRU and MIN are anomaly-free. Sleator and Tarjan~\cite{SleatorT85} introduced competitive analysis, showing LRU and FIFO are both $k$-competitive against $\opt_k$ and $\frac{k}{k-h+1}$-competitive against $\opt_h$ under resource augmentation ($k \ge h$). Young~\cite{Young94} introduced \emph{loose competitiveness} as $k$ varies and unified LRU, FIFO, and Balance via primal-dual Greedy-Dual.
+
+Manasse, McGeoch, and Sleator~\cite{ManasseMS90} introduced the general $k$-server problem, established the universal deterministic lower bound $k$, formulated the $k$-server conjecture, and studied \texttt{balance} ($\alpha=1$; $k$-competitive on $K_n$, non-competitive on general metrics). Subsequent landmarks established competitiveness across metric spaces: Fiat, Rabani, and Ravid~\cite{FiatRR94} gave the first competitive deterministic algorithm for all $k$; Chrobak et al.~\cite{ChrobakKPV91} and Chrobak and Larmore~\cite{ChrobakL91} showed \textbf{Double Coverage} (\texttt{lazy-dc}) is optimally $k$-competitive on lines and trees; Irani and Rubinfeld~\cite{IraniR91} showed \texttt{balance2} ($\alpha=2$) is $10$-competitive for $k=2$; and Koutsoupias and Papadimitriou~\cite{KoutsoupiasP95} showed the \textbf{Work Function Algorithm (\texttt{wfa})} is $(2k-1)$-competitive on all metric spaces.
+
+\paragraph{Related variants and techniques.}
+In the randomized memoryless setting, Raghavan and Snir~\cite{RaghavanS94} proposed \textbf{Harmonic}, which Grove~\cite{Grove91} showed is competitive for all $k$ and Bartal and Grove~\cite{BartalG00} tightened to $O(2^k \log k)$. More recently, multiscale entropic regularization achieved $O(\log^2 k)$-competitiveness on hierarchically separated trees (HSTs)~\cite{BubeckCLLM18}. Comprehensive surveys appear in Borodin and El-Yaniv~\cite{BorodinE98} and Koutsoupias~\cite{Koutsoupias09}.
+
+\paragraph{Position of this work.}
+Prior $k$-server literature evaluates $\alg_k$ analytically against $\opt_k$ (or $\opt_h$ under resource augmentation), leaving self-monotonicity ($\alg_{k+1}$ vs.\ $\alg_k$) largely untested beyond uniform paging. Table~\ref{tab:kserver-prev} contrasts known competitive ratios with our empirically discovered Belady-like monotonicity landscape across all four metric families.
+
+\begin{table*}[t]
+	\centering
+	\footnotesize
+	\setlength{\tabcolsep}{4pt}
+	\caption{Classical $k$-server/paging algorithms, known competitive ratios ($\alg_k$ vs.\ $\opt_k$), and empirically discovered Belady-like monotonicity ($\alg_{k+1}$ vs.\ $\alg_k$). Abbreviations: \texttt{S} = \stricttag, \texttt{T} = \tietag, cyc = repeating cycle, hor = rotating horizon, ``---'' = not applicable, \textbf{None} = zero anomalies observed across all sweeps with near-misses at $\rho = 1/1$ (Section~\ref{subsec:anomaly-free}). Every anomalous pair admits unbounded linear $\Delta = \Theta(|\sigma|) \to +\infty$ on a fixed metric.}
+	\label{tab:kserver-prev}
+	\begin{tabularx}{\textwidth}{@{} l l *{4}{>{\centering\arraybackslash}X} @{}}
+		\toprule
+		\textbf{Algorithm} & \textbf{Comp.\ Ratio} & \textbf{Uniform ($K_n$)} & \textbf{1D Line} & \textbf{Tree} & \textbf{General} \\
+		\midrule
+		\opt (MIN)~\cite{Belady66,MattsonGST70} & $1$ (offline) & \textbf{None} & \textbf{None} & \textbf{None} & \textbf{None} \\
+		\texttt{lru}~\cite{MattsonGST70,SleatorT85} & $k$ (det.) & \textbf{None} (Stack) & --- & --- & --- \\
+		\texttt{fifo}~\cite{BeladyNS69,SleatorT85} & $k$ (det.) & \texttt{S} cyc ($\rho{\to}2$) & --- & --- & --- \\
+		\texttt{greedy}~\cite{BorodinE98} & $\infty$ & \textbf{None} & \texttt{T} cyc ($\rho{\to}\infty$) & \texttt{T} cyc ($\rho{\to}\infty$) & \texttt{T} cyc ($\rho{\to}\infty$) \\
+		\texttt{lazy-dc}~\cite{ChrobakKPV91,ChrobakL91} & $k$ (line/tree) & --- & \texttt{S} ($2$; cyc $\frac{5}{4}$) & \texttt{S} ($2$; cyc $\frac{5}{4}$) & --- \\
+		\texttt{balance}~\cite{ManasseMS90,Young94} & $k$ ($K_n$), $\infty$ & \texttt{T} cyc ($\rho{\to}2$) & \texttt{S} cyc ($\rho{\to}2$) & \texttt{S} cyc ($\rho{\to}2$) & \texttt{S} cyc ($\rho{\to}2$) \\
+		\texttt{balance2}~\cite{IraniR91} & $\le 10$ ($k{=}2$) & \texttt{T} cyc ($\rho{\to}2$) & \texttt{S} ($\frac{3}{2}$; cyc $\frac{4}{3}$) & \texttt{S} ($\frac{3}{2}$; cyc $\frac{4}{3}$) & \texttt{S} ($\frac{3}{2}$; cyc $\frac{4}{3}$) \\
+		\texttt{wfa}~\cite{KoutsoupiasP95} & $2k-1$ (det.) & \texttt{T} cyc ($\frac{12}{11}$) & \texttt{S} ($\frac{8}{5}$; cyc $\frac{4}{3}$) & \texttt{S} cyc ($\frac{19}{15}$) & \texttt{S} cyc ($\frac{4}{3}$; \texttt{T} $\frac{3}{2}$) \\
+		\texttt{harmonic}~\cite{RaghavanS94,Grove91,BartalG00} & $O(2^k\log k)$ & \textbf{None} & \texttt{S} hor ($2, \Theta(T)$) & \texttt{S} hor ($2, \Theta(T)$) & \texttt{S} hor ($2, \Theta(T)$) \\
+		\bottomrule
+	\end{tabularx}
+\end{table*}
+
+% ============================================================================
+% SECTION 3: PROPOSED APPROACH (Discovery-First Structure matching _mi)
+% ============================================================================
+\section{Proposed Approach}
+\label{sec:approach}
+
+\writernote[Organizing Section~3 in the Joint Report]{%
+	In the updated \texttt{project\_report\_template\_mi.pdf}, Section~3 contains \textbf{3.1 Overview} (Bin Packing), \textbf{3.2 Lower Bound Sequence} (Bin Packing, Thm.~1), \textbf{3.3 Upper Bound} (Bin Packing, Thm.~2), \textbf{3.4 Experimental Evaluation} (Bin Packing, Fig.~2), and \textbf{3.5 Discussion and Future Directions}. Because our $k$-server component is an empirical discovery study rather than a theorem-proving proof section, it pairs cleanly with \texttt{\_mi}: keep Bin Packing's \textbf{3.2--3.3} intact, merge our \textbf{3.1} overview alongside Bin Packing's \textbf{3.1}, place our discovery pipeline, empirical results, discovered families, and anomaly-free regimes (\textbf{3.2--3.5} below) either as dedicated $k$-server subsections or folded into \textbf{3.4 Experimental Evaluation}, and merge \textbf{3.6} with \texttt{\_mi}'s \textbf{3.5 Discussion}.
+}
+
+\subsection{Overview ($k$-Server Anomaly Discovery)}
+\label{subsec:overview}
+
+Hand-crafting Belady-like counterexamples for stateful $k$-server algorithms---such as virtual-position tracking in \texttt{lazy-dc}, dynamic-programming work functions in \texttt{wfa}, or exact Markov distributions in \texttt{harmonic}---is error-prone and easily misses subtle failure modes. Conversely, naive floating-point simulations risk reporting false anomalies caused by rounding drift or distorted tie-breaking.
+
+Our approach treats $k$-server monotonicity as a \textbf{systematic empirical discovery problem}. We build a witness-agnostic, exact-arithmetic simulator and multi-stage search engine that encodes only the problem definitions (metrics, algorithms, and exact scoring) with zero hardcoded counterexamples. The pipeline first discovers minimal witnesses automatically (Phase~A), then algorithmically amplifies their ratios and searches their canonical state graphs for repeating cycles or growing horizons (Phase~B), and finally abstracts the resulting traces into clean parameterized input families whose cost formulas are independently replayed and verified (Phase~C).
+
+Running this pipeline across 24 applicable (algorithm, metric) pairs reveals a clear empirical pattern: \emph{every mechanism that helps an online algorithm stay competitive on non-uniform metrics---virtual positions, cumulative movement debt, work-function memory, or inverse-distance randomization---introduces internal state or probability mass that can desynchronize $S_{k+1}$ from $S_k$.} Specifically, all 21 anomalous pairs we discovered reduce to \textbf{six concrete mechanisms}:
+\begin{enumerate}
+	\item \textbf{Queue phase desynchronization} (\texttt{fifo}, and round-robin \texttt{balance}/\texttt{balance2} on $K_n$): an extra slot shifts eviction order into a 100\%-miss thrashing loop.
+	\item \textbf{Tie-break capture traps} (\texttt{greedy}): an equidistant tie causes lowest-index tie-breaking to vacate an active vertex in $S_{k+1}$ while $S_k$ locks onto an oscillating pair at cost $0$.
+	\item \textbf{Virtual-to-physical decoupling} (\texttt{lazy-dc}): an extra virtual server blocks an outer server and drifts silently onto a future request, triggering a costly physical catch-up jump.
+	\item \textbf{Cumulative-cost debt penalties} (\texttt{balance}, \texttt{balance2}): debt $c_i$ from a long crossing forces an idle far server to serve a local request.
+	\item \textbf{Work-function pumping} (\texttt{wfa}): local bounces raise the offline penalty of leaving a server stranded at a far endpoint until WFA snaps it back, resetting the state cycle.
+	\item \textbf{Inverse-distance probability splits} (\texttt{harmonic}): a distant server at distance $W$ moves with probability $\approx 1/W$ at cost $W$, adding $\approx +1$ expected cost per step; rotating across three clusters prevents absorption and drives $\Delta(T) = \Theta(T)$ linearly.
+\end{enumerate}
+
+\subsection{Automated Discovery Pipeline \& Methodology}
+\label{subsec:pipeline}
+
+\paragraph{Algorithms tested.}
+We evaluate eight lazy online algorithms---paging baselines (\texttt{fifo}, \texttt{lru}) and six $k$-server algorithms (\texttt{greedy}, \texttt{lazy-dc}, \texttt{balance} with $\alpha=1$, \texttt{balance2} with $\alpha=2$, \texttt{wfa}, and \texttt{harmonic})---alongside exact offline \opt dynamic programming over all $k$-multisets as a monotonicity sanity check.
+
+\paragraph{Exact-arithmetic design.}
+Because many online algorithms turn on razor-thin distance ties or fractional virtual coordinates, floating-point rounding can both fabricate spurious anomalies and mask genuine ones. Our simulator performs \emph{zero floating-point arithmetic}: metric distances use \texttt{i64}, Lazy DC virtual positions (\texttt{TreePoint} edge offsets) and \texttt{balance}($\alpha$) scores use exact \texttt{Ratio<i64>}, and randomized \texttt{harmonic} maintains exact \texttt{BigRational} probability distributions over all server configurations.
+
+\paragraph{Three-stage discovery workflow.}
+Inputs span all four metric families (\texttt{uniform}, \texttt{line}, \texttt{tree}, \texttt{general}) and both \coloc/\nested initializations through three progressive stages:
+\begin{itemize}
+	\item \textbf{Phase A (\texttt{explore} --- Raw Discovery):}
+	\emph{Tier~1} runs exact exhaustive BFS with state-dominance pruning ($k\in\{1,2,3\}$, $n\le 6$, $L\le 14$ paging, $12$ \texttt{greedy}/\texttt{lazy-dc}, $10$ \texttt{balance}, $9$ \texttt{wfa}, $6$ \texttt{harmonic}); \emph{Tier~2} runs randomized metric/sequence generation paired with exact-rational simulated annealing ($L\le 40$; $L\le 25$ \texttt{wfa}; $L\le 10$ \texttt{harmonic}); \emph{Tier~3} logs the top-10 near-misses ($\rho\le 1$) whenever no anomaly is found. Every discovered hit is greedily minimized (pruning redundant requests and unused vertices), perturbation-tested ($\times 100\pm 1$, 8 deterministic trials) to tag \stricttag vs.\ \tietag, and cycle-checked over 4 passes.
+	\item \textbf{Phase B (\texttt{generalize} --- Automated Amplification \& Cycle Search):}
+	Operating independently per \texttt{(algorithm, metric)} pair on Phase~A hits with zero hardcoded templates, Phase~B maximizes exact $\rho$ via coordinate ascent, coupled multiplicative weight scaling (up to \texttt{max\_weight=200}), and joint metric+sequence exact-rational SA (including subblock repetition). To test whether anomalies persist indefinitely on a fixed metric, Phase~B builds a canonical paired state graph ($\le 1{,}500$ states) via BFS and runs \texttt{i128} Bellman--Ford with exact-rational binary search to extract maximum-ratio positive-$\Delta$ cycles (and greedy $\Delta$-extending horizons for randomized \texttt{harmonic}).
+	\item \textbf{Phase C (LLM Family Synthesis \& Replay Verification):}
+	Inspecting the 38 Phase~B witnesses and their metric-embedded SVG trajectories, we abstract recurring structural patterns into 37 parameterized input families, explicitly test every bounded-length pair for cyclic or linear-horizon variants, instantiate each family as a canonical JSON witness ($|\sigma|=24\text{--}52$ for cyclic/horizon families), and replay every file through the exact \texttt{report} CLI---requiring zero cost mismatches and zero \texttt{NON-ANOMALY} warnings.
+\end{itemize}
+
+\paragraph{Setup and reproducibility.}
+All simulation and discovery code is implemented in \textbf{Rust 1.100.1 (Edition 2024, \texttt{\#![forbid(unsafe\_code)]})} inside a containerized Ubuntu~26.04 environment with deterministic RNG seed \texttt{42}. The codebase passes \texttt{cargo fmt --check}, \texttt{cargo clippy --all-targets -- -D warnings}, and 21 automated validation/unit tests (metric axioms, FIFO $k=3\to 4$ Belady rediscovery $\rho=10/9$, LRU zero-anomaly check, offline \opt monotonicity, SVG/HTML trace rendering). Code, container reproduction commands, raw JSON witnesses, and a zero-CDN interactive HTML trace explorer (\texttt{docs/index.html}) are available on GitHub~\cite{Repo26}.
+
+\subsection{Empirical Results \& Stage Progression}
+\label{subsec:emp-results}
+
+\writernote[Figure Slot Matching \texttt{\_mi}'s Figure~2]{%
+	Insert 1--2 crisp vector diagrams here (matching \texttt{\_mi}'s Figure~2 slot): e.g., redraw \texttt{llm\_lazy\_dc\_line\_k2\_virtual\_overshoot.svg} or \texttt{llm\_harmonic\_tree\_k1\_three\_cluster\_horizon.svg} in TikZ/PDF to visually illustrate virtual-to-physical drift or linear $\Delta(t)$ growth from our exact traces.
+}
+
+\paragraph{Discovery coverage.}
+Across all 24 applicable (algorithm, metric) pairs, Phase~A's automated search immediately uncovered anomalies in \textbf{21 pairs} (95 minimized witnesses: 67 \stricttag, 28 \tietag), including \textbf{100\% (17/17)} of non-uniform pairs. Zero anomalies appeared in the remaining three online pairs (\texttt{lru}, \texttt{greedy}, and \texttt{harmonic} on $K_n$) or in offline \opt, where every Tier~3 near-miss plateaued at $\rho = 1/1$. Table~\ref{tab:progression} summarizes how witness quality, ratio amplification, and unbounded cycle coverage evolved across the three pipeline stages.
+
+\begin{table}[htbp]
+	\centering
+	\scriptsize
+	\caption{Empirical discovery progression across the three $k$-server pipeline stages.}
+	\label{tab:progression}
+	\begin{tabular}{@{} l c c c c @{}}
+		\toprule
+		\textbf{Stage} & \textbf{Count} & \textbf{Pairs} & \textbf{Strict/Tie} & \textbf{Cyclic} \\
+		\midrule
+		Phase A (\texttt{explore}) & 95 & 21/24 & 67 / 28 & 5 \\
+		Phase B (\texttt{generalize}) & 38 & 21/24 & 24 / 14 & 17 \\
+		Phase C (LLM Families) & 37 & 21/24 & 27 / 10 & 21 (+6 hor.) \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+\paragraph{Ratio amplification and cycle recovery.}
+Comparing Phase~A against Phase~B highlights why separating raw discovery from generalization is essential:
+\begin{itemize}
+	\item \textbf{Why Phase~A found only 5 cycles:} Phase~A's greedy minimizer intentionally trims discovered sequences down to minimal length (often 2--6 requests) to expose the core trigger, which breaks repeating loops. Running Phase~B's state-graph BFS on those same Phase~A metrics recovered 17 repeating cycles automatically.
+	\item \textbf{Dramatic automated ratio growth:} Without any human templates, Phase~B amplified raw Phase~A peak ratios substantially across nearly every algorithm---for example, \texttt{fifo} ($8/7 \to 8/5$ cyclic), \texttt{greedy} on trees ($42/29 \to 392/29$), \texttt{greedy} on general metrics ($3/2 \to 10/1$), \texttt{balance} on lines ($169/86 \to 401/202$ max-ratio and $201/101$ cyclic), and \texttt{harmonic} on general metrics ($13/7 \to 400/201$).
+	\item \textbf{Upgrading every anomalous pair to unbounded linear growth (Phase~C):} Auditing the few pairs where Phase~B only returned bounded-length weight-scaling hits in Phase~C upgraded all remaining deterministic pairs---uniform \texttt{balance}/\texttt{balance2} (via FIFO round-robin equivalence), \texttt{balance2} on branching trees (via bridge slack $b+g_2<g$), and \texttt{wfa} on lines (via a 4-point asymmetric pumping cycle)---plus all three non-uniform \texttt{harmonic} pairs (via 3-cluster rotation defeating Markov absorption). Ultimately, \textbf{15 pairs} exhibit perturbation-robust \stricttag anomalies, \textbf{6 pairs} are \tietag-only, and \textbf{all 21 anomalous pairs} admit unbounded linear added cost $\Delta(\sigma) = \Theta(|\sigma|) \to +\infty$ on a fixed finite metric (18 deterministic cycles + 3 rotating Harmonic horizons).
+\end{itemize}
+
+\subsection{Discovered Algorithm Families \& Cost Analysis}
+\label{subsec:families}
+
+We now dissect the six recurring failure mechanisms uncovered by the pipeline, showing how the discovered witnesses generalize into clean parameterized families and deriving their exact cost behavior ($\cost_k$, $\cost_{k+1}$, $\Delta$, and $\rho$). All 37 verified families and exact replay statistics are cataloged in Appendix~\ref{app:catalog}.
+
+\paragraph{1. Queue Phase Desynchronization (\texttt{fifo} \& Uniform \texttt{balance}/\texttt{balance2}).}
+Phase~A rediscovered classical $k=3\to 4$ paging anomalies on $K_5$ ($\rho=8/7$, $|\sigma|=10$) for \texttt{fifo}, \texttt{balance}, and \texttt{balance2}, and Phase~B's cycle search extracted a 5-page repeating loop reaching $\rho=8/5$ (\stricttag for \texttt{fifo}). Abstracting this witness onto $K_5$ ($k=3\to 4$, \nested $S_3^{(0)}=[0,1,2]$, $S_4^{(0)}=[0,1,2,3]$) yields $\sigma(r) = \pi \cdot \gamma^r$ with $\pi = [4,3,0,2,4,1]$ and $\gamma = [2,3,4,0,1]$ ($|\sigma|=6+5r$, Families~1A, 7A, 11A). After $\pi$ (costs $6$ vs.\ $3$), the oldest-to-newest queues are $S_3 = \langle 2,4,1\rangle$ and $S_4 = \langle 3,4,0,1\rangle$. On every pass of $\gamma$, $S_4$ evicts each page one step before it is requested ($5/5$ misses, returning to $\langle 3,4,0,1\rangle$), whereas $S_3$ incurs $2$ misses on odd passes ($\to \langle 1,3,0\rangle$) and $3$ misses on even passes ($\to \langle 2,4,1\rangle$). Because \texttt{balance}($\alpha$) on $K_n$ minimizes $c_i + \alpha = c_i + \text{const}$ with lowest-index tie-breaking, it executes the exact same round-robin eviction schedule as \texttt{fifo} (though perturbing uniform distances breaks the uniform-cost tie, tagging \texttt{balance}/\texttt{balance2} as \tietag while \texttt{fifo} remains \stricttag).
+\begin{itemize}
+	\item \textbf{Cost analysis:} Across $r = 2m$ passes ($m \ge 1$), $\cost_3(2m) = 6 + 5m$ and $\cost_4(2m) = 3 + 10m$, giving linear penalty $\Delta(2m) = 5m - 3 \to +\infty$ and $\rho(2m) = \frac{10m+3}{5m+6} \to 2$ (verified sample $r=6$: $\rho=11/7, \Delta=12$).
+\end{itemize}
+
+\paragraph{2. Tie-Break Capture Traps (\texttt{greedy}).}
+Across all Phase~A and Phase~B sweeps on lines, trees, and general metrics, \texttt{greedy} produced the largest observed ratios ($\rho = 392/29$ on trees, $10/1$ on general graphs), yet \textbf{100\% of discovered \texttt{greedy} witnesses were tagged \tietag}---not a single one survived $\times 100 \pm 1$ metric perturbation. Inspecting the traces explains both phenomena immediately. On the 4-point line $[0, D+1, 2D+1, 3D+1]$ ($D \ge 1$, $k=2\to 3$, \nested $S_2^{(0)}=[0,3]$, $S_3^{(0)}=[0,3,2]$), serve $\sigma(r) = [1]\cdot[2,3]^r$ (Family~2B): on $r_1=1$, $S_2\to[1,3]$ ($+D+1$) and $S_3\to[0,3,1]$ ($+D$); on $r_2=2$, $S_2\to[2,3]$ ($+D$, covering both cycle vertices forever), whereas $S_3$ faces an exact distance-$D$ tie between $s_1$ (at $3$) and $s_2$ (at $1$). Lowest-index tie-breaking moves $s_1: 3\to 2$, vacating vertex~$3$. Thereafter $S_2$ pays $0$ forever while $s_1$ in $S_3$ shuttles $2 \leftrightarrow 3$ at cost $D$/step. The identical trap lifts to \coloc lines (Family~2A), branching trees for any $k\ge 2$ (Family~3A), and weighted $C_4$ graphs (Family~4A).
+\begin{itemize}
+	\item \textbf{Cost analysis:} For Family~2B/3A/4A, $\cost_k(r) = 2D+1$ (constant!) while $\cost_{k+1}(r) = (2r+1)D$, yielding $\Delta(r) = (2r-1)D - 1 \to +\infty$ and unbounded multiplicative ratio $\rho(r) = \frac{(2r+1)D}{2D+1} \to \infty$ (verified sample $D=10, r=12$: $\rho=250/21, \Delta=229$).
+	\item \textbf{Why no \stricttag \texttt{greedy} witness ever appeared:} When all pairwise distances from any request to distinct servers are strictly unequal, there is always a single unique closest server in $S_{k+1}$. Either that server is an extra server not needed by $S_k$, or it is the exact same server $S_k$ moves---so $S_k$ stays nested inside $S_{k+1}$ at every step and can never overtake $S_{k+1}$ in cost. Breaking that nesting requires an exact distance tie.
+\end{itemize}
+
+\writernote[Author's Note: Formal Proof (Strict-Metric Inclusion for Greedy)]{%
+	\textbf{Claim:} On any metric without distance ties ($d(u,r)\neq d(v,r)$ for $u\neq v$), under \coloc or \nested initialization, lazy \texttt{greedy} preserves $S_k^{(t)} \subseteq_{\mathrm{multi}} S_{k+1}^{(t)}$ and $\text{step\_cost}_{k+1}(t) \le \text{step\_cost}_k(t)$ for all $t \ge 0$; hence every \texttt{greedy} anomaly is necessarily \tietag.
+	\textbf{Proof (induction on $t$):} Base $t=0$ holds by nested init. On $r_t \in S_k^{(t-1)}$, both pay $0$; on $r_t \in S_{k+1}^{(t-1)} \setminus S_k^{(t-1)}$, $S_{k+1}$ pays $0$ and $S_k$ moves one server to $r_t$, preserving inclusion. On $r_t \notin S_{k+1}^{(t-1)}$, let $y = \arg\min_{s \in S_{k+1}^{(t-1)}} d(s, r_t)$ (unique by no-ties) and $x$ be $S_k$'s move; then $d(y,r_t) \le d(x,r_t)$. Either $\operatorname{mult}_{S_{k+1}}(y) > \operatorname{mult}_{S_k}(y)$ (removing one copy of $y$ from $S_{k+1}$ and $x$ from $S_k$ preserves inclusion), or $\operatorname{mult}_{S_{k+1}}(y)=\operatorname{mult}_{S_k}(y)\ge 1$, so $y\in S_k$ and uniqueness forces $x=y$. $\square$
+}
+
+\paragraph{3. Virtual-to-Physical Decoupling (\texttt{lazy-dc}).}
+Despite being optimally $k$-competitive on lines and trees~\cite{ChrobakKPV91,ChrobakL91}, Phase~A quickly surfaced 2-step \stricttag anomalies for \texttt{lazy-dc} ($\rho=17/9$ on lines, $15/8$ on trees), and Phase~B extracted an 11-step \stricttag repeating cycle on lines ($\rho=87/71$ over 33 steps) plus a \tietag unit-star drift cycle on trees ($\rho=4/3$). Abstracting the 2-step witness to the 5-point line $[0, A, A+B, A+B+g, A+2B+g]$ ($A,B > g > 0$, $k=2\to 3$, \nested $S_2^{(0)}=[0,4]$, $S_3^{(0)}=[0,4,1]$) with $\sigma=[3,2]$ (Family~5A): on $r_1=3$, $S_3$'s extra virtual server $v_2=A$ blocks $v_0=0$ and advances by $B$ right onto $x_2 = A+B$ while physical $s_2$ stays idle at $x_1=A$ ($s_1$ moves $4\to 3$ in both, $+B$). On $r_2=2$, $S_2$ hops $s_1: 3\to 2$ ($+g$), while $S_3$'s virtual hit at $v_2=x_2$ forces physical $s_2$ to jump $1\to 2$ ($+B$). Requiring $B+g < A < 2B$ closes the zero-prefix 11-step \stricttag cycle $\gamma = [3,4,2,1,2,1,0,1,3,4,0]$ on both lines (Family~5B) and weighted trees (Family~6C), resetting both physical and exact rational virtual positions identically every 11 steps.
+\begin{itemize}
+	\item \textbf{Cost analysis:} The 2-step \stricttag overshoot incurs $\cost_2 = B+g$ vs.\ $\cost_3 = 2B$, giving $\Delta = B-g$ and $\rho = \frac{2B}{B+g} \to 2$ (tree fork Family~6A: $\rho = \frac{2B+g}{B+2g} \to 2$). The 11-step \stricttag cycle accumulates $\Delta(r) = 2(B-g)r \to +\infty$ with $\rho \to 5/4$ (verified sample $r=4, |\sigma|=44$: $\rho=102/83, \Delta=152$), while the \tietag $K_{1,4}$ unit-star cycle (Family~6B) reaches $\Delta(r) = 4r-1$ and $\rho \to 3/2$.
+\end{itemize}
+
+\paragraph{4. Cumulative-Cost Debt Penalties (\texttt{balance} \& \texttt{balance2}).}
+Phase~A and Phase~B uncovered \stricttag anomalies for both \texttt{balance} ($\alpha=1$) and \texttt{balance2} ($\alpha=2$) across lines, trees, and general metrics, with \texttt{balance} hitting $\rho=401/202$ (2 steps) and $\rho=201/101$ (cyclic) at \texttt{max\_weight=200}. For $\alpha=1$, the symmetric two-cluster line $[0, g, D, D+g]$ ($D>g>0$, $k=1\to 2$, \nested $S_1^{(0)}=[1]$, $S_2^{(0)}=[1,0]$) with zero-prefix 4-step cycle $\sigma(r) = [3,2,0,1]^r$ (Family~8B) captures the exact mechanism: on $r_1=3$, $s_0: 1\to 3$ ($+D$, debt $c=[D,0]$); on $r_2=2$, $s_1$ scores $0+D < D+g$, pulling $s_1: 0\to 2$ ($+D$, equalizing $c=[D,D]$); steps~3--4 ($r=0,1$) mirror this back to $[1]$ vs.\ $[1,0]$ with $c=[2D,2D]$. The same debt loop lifts to dumbbell trees (Family~9B) and weighted $C_4$ graphs (Family~10B).
+
+Doubling the distance weight to $\alpha=2$ (\texttt{balance2}) prevents 1-step pulls, yet our search exposed two \stricttag failure modes: (i)~\coloc $m$-bounce threshold pulls on $[0, D, D+g]$ with $(m+1)g < D < (m+3)g$ accumulate $m$ local hops on $s_0$ until $c_0 + 2g > 2D$ triggers $s_1$ (Families~12A, 13A, 14A); and (ii)~setting bridge $b < g$ on $[0, g, g+b, 2g+b]$ satisfies $2(g+b) < (g+b)+2g$, reviving the exact 4-step \stricttag cycle $[3,2,0,1]^r$ on lines (Family~12B), 5-vertex branching trees ($b+g_2 < g$, Family~13B), and weighted $C_4$ (Family~14B).
+\begin{itemize}
+	\item \textbf{Cost analysis:} For \texttt{balance} ($\alpha=1$), each 4-step cycle costs $2D+2g$ for $S_1$ vs.\ $4D$ for $S_2$, giving $\Delta(r) = 2(D-g)r \to +\infty$ and $\rho = \frac{2D}{D+g} \to 2$ (verified sample $|\sigma|=24$: $\rho=100/51, \Delta=588$). For \texttt{balance2} ($\alpha=2$), \coloc $m$-bounce pulls achieve $\Delta = D-g$ and $\rho \to 3/2$, while the 4-step \stricttag slack cycle gives $\Delta(r) = 2br \to +\infty$ and $\rho = \frac{2g+2b}{2g+b} \to 4/3$ (verified sample $|\sigma|=24$: $\rho=38/29, \Delta=108$).
+\end{itemize}
+
+\paragraph{5. Work-Function Pumping (\texttt{wfa}).}
+Even $(2k-1)$-competitive \texttt{wfa}~\cite{KoutsoupiasP95} yielded anomalies in all four metric families during Phase~A, including \stricttag witnesses on lines ($\rho=3/2$), trees ($\rho=65/48$), and general metrics ($\rho=13/10$), plus \tietag anomalies on $K_4$ ($\rho=5/4$). Phase~B discovered repeating cycles on $K_4$, trees (\stricttag, $\rho=275/228$), and $C_4$ (\tietag, $\rho=3/2$), and our unbounded-cycle audit extracted a clean 1-parameter \stricttag pumping cycle on the 4-point line $[0, 1, p, 2p+1]$ ($p \ge 3$, $k=1\to 2$, \coloc at $1$): $\sigma(p,r) = [0,1]\cdot([3,2]\cdot[0,1]^{p+1})^r$ (Family~16B). After prefix $[0,1]$ reaches $S_2=[0,1]$ (costs $2$ vs.\ $1$), each cycle sends $s_1: 1\to 3$ ($+2p$) and $s_0: 0\to 2$ ($+p$), stranding $s_1$ at vertex~$3$. During $[0,1]^{p+1}$, $s_0$ returns $2\to 0$ ($+p$) and bounces $2p$ times on $(0,1)$ while the work-function value $w_t(\{0,1\})$ pulls ahead of $w_t(\{1,3\})$. On the $(p+1)$-th request to vertex~$1$, the work-function gap strictly exceeds $2p$, snapping $s_1: 3\to 1$ ($+2p$ vs.\ $+1$ for $S_1$) and resetting both server positions and normalized work functions identically. Adding shortcut edge $(0,3)=2p$ bends this into a non-tree $C_4$ \stricttag cycle (Family~18B); a 5-vertex forked tree yields a 7-step \stricttag cycle (Family~17B); a 5-point line generalizes Phase~B's 5-step \stricttag overshoot (Family~16A); and $K_4$/asymmetric-$C_4$ give \tietag cycles (Families~15A, 18A).
+\begin{itemize}
+	\item \textbf{Cost analysis:} Per pumping cycle on Family~16B, $S_1$ pays $2p+(p+1)+p+2p+1 = 6p+2$ while $S_2$ pays $2p+p+p+2p+2p = 8p$, giving $\Delta(p,r) = (2p-2)r - 1 \to +\infty$ and $\rho \to \frac{4p}{3p+1} \to 4/3$ (\stricttag; verified sample $|\sigma|=50$: $\rho=129/106, \Delta=23$). Across the other \texttt{wfa} families: 5-step \stricttag line overshoot $\rho \to 8/5$ (16A), \stricttag forked-tree cycle $\Delta = 8sr-2s, \rho \to 19/15$ (17B), \stricttag weighted-$C_4$ cycle $\rho \to 4/3$ (18B), and \tietag cycles on $K_4$ ($\rho\to 12/11$, 15A) and asymmetric $C_4$ ($\rho=3/2$, 18A).
+\end{itemize}
+
+\paragraph{6. Inverse-Distance Splits \& 3-Cluster Drift (\texttt{harmonic}).}
+In Phase~A, randomized \texttt{harmonic} immediately produced 1-step \stricttag anomalies across all three non-uniform metric families ($\rho = 48/25$ line, $23/12$ tree, $13/7$ general), which Phase~B amplified to $\rho = 201/101$ and $400/201$ while reporting \texttt{cycle\_detected = false}. The exact \texttt{BigRational} traces reveal why: when one server sits at distance $1$ from an active unit pair and the extra server sits at distance $W \gg 1$, \texttt{harmonic} pays conditional expected cost $\frac{1}{1+1/W}\cdot 1 + \frac{1/W}{1+1/W}\cdot W = \frac{2W}{W+1} \to 2$ vs.\ $1$ for $S_1$. Because every uncovered server moves with strictly positive probability on every miss, Harmonic's Markov chain never repeats an exact finite probability vector, splitting its behavior into two \stricttag horizon regimes across \texttt{line}, \texttt{tree}, and \texttt{general} metrics:
+\begin{enumerate}
+	\item \textbf{3-Point Local Absorption (Families~19A, 20A, 21A):} On an isosceles configuration ($d(1,2)=1$, $d(0,1)=d(0,2)=W$, $S_1^{(0)}=[2]$, $S_2^{(0)}=[2,0]$, $\sigma_T=[1,2]^{T/2}$), exact geometric summation gives $\cost_1(T)=T$ and $\mathbb{E}[\cost_2(T)] = 2W\bigl(1 - (\frac{W}{W+1})^T\bigr)$. Thus $\rho(1) \to 2$ as $W\to\infty$, while for fixed $W$ the expected penalty peaks at $T^* \approx W\ln 2$ with $\Delta_{\max} \approx (1-\ln 2)W \approx 0.307 W$ before $S_2$ absorbs into $\{1,2\}$ (verified sample $|\sigma|=14$: $\rho \approx 1.858, \Delta \approx 12.02$).
+	\item \textbf{3-Cluster Rotating Horizon (Families~19B, 20B, 21B):} Arranging \emph{three} tight unit pairs $C_0, C_1, C_2$ separated by distance $D$ (6-point line, 7-vertex star-of-pairs tree, or 6-vertex general metric) and rotating $C_0\to C_1\to C_2\to C_0\dots$ with $m \approx \lfloor D/2\rfloor$ local bounces defeats permanent absorption: since 2 servers cover at most two clusters, each cluster switch leaves one server stranded at distance $D$ with high probability, driving $\Delta(T) = \Theta(T) \to +\infty$ linearly even on a fixed metric and from \coloc starts (verified samples $|\sigma|=24\text{--}30$: $\rho \approx 1.044\text{--}1.113$, $\Delta \approx 3.28\text{--}5.77$).
+\end{enumerate}
+
+\subsection{Observed Anomaly-Free Regimes}
+\label{subsec:anomaly-free}
+
+In sharp contrast to the 21 anomalous pairs above, our exhaustive Tier~1 BFS sweeps ($k\in\{1,2,3\}$, $n\le 6$) and Tier~2 randomized/SA searches detected \textbf{zero anomalies} in exactly four regimes: \texttt{lru} on $K_n$, \texttt{greedy} on $K_n$, \texttt{harmonic} on $K_n$, and offline \opt on all finite metrics. In every case, Tier~3 near-miss tracking maxed out strictly at $\rho = 1/1$ ($\Delta = 0$).
+
+Although finite search alone cannot prove universal non-existence, inspecting the algorithm rules immediately explains why our search never encounters an anomaly in these four regimes:
+\begin{itemize}
+	\item \textbf{\texttt{lru} on $K_n$:} By the classical stack property~\cite{MattsonGST70}, the $k$ most recently requested pages are always contained within the $k+1$ most recently requested pages ($S_k^{(t)} \subseteq S_{k+1}^{(t)}$), so $S_{k+1}$ can never miss when $S_k$ hits.
+	\item \textbf{\texttt{greedy} on $K_n$:} Because every non-covering server sits at uniform distance~$1$ from any missed request, deterministic lowest-index tie-breaking moves \emph{only} server~$0$ on every miss while servers $1,\dots,k-1$ (and extra server~$k$) remain permanently anchored, preserving $S_k^{(t)} \subseteq S_{k+1}^{(t)}$.
+	\item \textbf{\texttt{harmonic} on $K_n$:} On a uniform metric, inverse-distance weighting reduces to uniform random replacement. Pairing $S_k$ with $k$ servers of $S_{k+1}$ step-by-step shows that $S_{k+1}$ can always be coupled to contain $S_k$ on every random sample path, keeping $\mathbb{E}[\cost_{k+1}(\sigma)] \le \mathbb{E}[\cost_k(\sigma)]$.
+	\item \textbf{Offline \opt (all metrics):} Leaving the extra server idle at its initial location converts any optimal $k$-server schedule into a valid $(k+1)$-server schedule of identical cost.
+\end{itemize}
+
+\writernote[Author's Note: Formal Immunity Proof]{%
+	\textbf{Theorem (Universal Immunity):} Under \coloc and \nested init, $\cost_{k+1}(\sigma) \le \cost_k(\sigma)$ holds for all $k\ge 1$, $n\ge k+1$, and $\sigma$ in all four regimes above.
+	\textbf{Proof:}
+	(1)~\texttt{lru} on $K_n$: stack inclusion $S_k^{(t)} \subseteq S_{k+1}^{(t)}$~\cite{MattsonGST70}.
+	(2)~\texttt{greedy} on $K_n$: all uncovered servers have distance $1$, so lowest-index tie-breaking moves only server~$0$ while servers $1,\dots,k$ stay fixed, preserving $S_k^{(t)} \subseteq_{\mathrm{multi}} S_{k+1}^{(t)}$.
+	(3)~\texttt{harmonic} on $K_n$: uniform random replacement; couple $(S_k^{(t)}, S_{k+1}^{(t)})$ to maintain $S_k^{(t)} \subseteq_{\mathrm{multi}} S_{k+1}^{(t)}$ pathwise: on $r_t \in S_k$, both pay $0$; on $r_t \in S_{k+1}\setminus S_k$, $S_{k+1}$ pays $0$ while $S_k$ moves a uniform server to $r_t$; on $r_t \notin S_{k+1}$, match $S_k$ bijectively to $k$ servers of $S_{k+1}$ leaving extra server $e$, draw a uniform victim $j$ in $S_{k+1}$, and move $j$'s partner in $S_k$ if $j\neq e$ (prob.\ $k/(k+1)$) or a uniform server in $S_k$ if $j=e$ (prob.\ $1/(k+1)$). Both marginals are exact uniform replacement, both pay $1$, and inclusion holds pathwise.
+	(4)~\opt: keeping server $k$ stationary at $s_k^{(0)}$ makes any optimal $k$-server schedule feasible for $k+1$ servers at equal cost. $\square$
+}
+
+\subsection{Discussion and Future Directions}
+\label{subsec:discussion}
+
+\paragraph{Objectives.}
+As noted in the joint report's discussion, our project widened from $k$-server anomalies alone to cover bin-packing deletion anomalies as well. On the $k$-server side, our empirical discovery engine met and exceeded its objectives: rather than stopping at isolated finite counterexamples, the pipeline mapped all 24 (algorithm, metric) pairs in exact arithmetic, amplified ratios and extracted cycles automatically, distilled the findings into 37 verified parameterized families across six mechanisms, and identified the exact anomaly-free regimes where exhaustive testing finds zero violations.
+
+\paragraph{Limitations.}
+Our automated sweeps evaluate lazy variants under deterministic lowest-index tie-breaking comparing $k$ vs.\ $k+1$ (primarily $k \in \{1,2,3\}$) within finite BFS depths and weight caps (\texttt{max\_weight=200}), and exact \texttt{BigRational} Harmonic DP scales exponentially in $n$ and $k$ (verified up to $n=7, |\sigma|=30$). Moreover, while finite testing alone can only confirm non-detection within search bounds, pairing near-miss logs with structural explanations (and the formal proof notes above) bridges that gap.
+
+\paragraph{Future work.}
+Our empirical findings surface four concrete open questions for $k$-server monotonicity:
+\begin{enumerate}
+	\item \textbf{Do any monotone competitive $k$-server algorithms exist?} Every competitive deterministic and randomized algorithm we tested on non-uniform metrics broke monotonicity. Does \emph{any} deterministic $f(k)$-competitive algorithm on the 1D line (or general metrics) avoid Belady-like anomalies completely?
+	\item \textbf{Are \stricttag anomaly ratios bounded?} Across all 37 discovered families, every \stricttag construction plateaued at asymptotic $\rho \le 2$ (peaking at $2$ for \texttt{fifo}, \texttt{lazy-dc}, \texttt{balance}, \texttt{harmonic}; $3/2$ for \texttt{balance2}; $8/5$ for \texttt{wfa}), whereas \tietag \texttt{greedy} reached $\rho\to\infty$. Is $\sup \rho$ bounded by a constant (or function of $k$) for competitive algorithms on strict metrics?
+	\item \textbf{Larger server jumps \& modern algorithms:} Extending the discovery engine to $k \to k+m$ ($m\ge 2$), eager Double Coverage, or randomized HST algorithms~\cite{BubeckCLLM18} is a natural next step.
+	\item \textbf{Randomized tie-breaking for \texttt{greedy}:} Since our tests showed \texttt{greedy} anomalies rely entirely on deterministic distance ties, does uniform random tie-breaking eliminate \texttt{greedy} anomalies in expectation?
+\end{enumerate}
+
+\paragraph{Acknowledgements and disclosure.}
+\writernote[Merging Disclosure With \texttt{\_mi}]{%
+	Merge with \texttt{project\_report\_template\_mi.pdf}'s existing acknowledgement (thanking Joshua Little on Bin Packing and disclosing Google, Anthropic, and OpenAI generative AI usage for editing and writing code) by adding the $k$-server open-source Rust crates (\texttt{num-rational}, \texttt{num-bigint}, \texttt{rayon}, \texttt{serde}, \texttt{clap}) and explicitly noting the Phase~C LLM family synthesis workflow (\texttt{prompts/phase\_c\_llm\_analysis.md}), confirming that every witness and cost analysis was independently verified via exact simulator replay.
+}
+
+% ============================================================================
+% REFERENCES (Matches project_report_template_mi.pdf initial-surname + DOI style)
+% ============================================================================
+\begin{thebibliography}{19}
+
+	\bibitem{BeladyNS69}
+	L.~A.~Belady, R.~A.~Nelson, and G.~S.~Shedler.
+	\newblock An anomaly in space-time characteristics of certain programs running in a paging machine.
+	\newblock \emph{Communications of the ACM}, 12(6):349--353, 1969.
+	\newblock \texttt{doi:10.1145/363011.363155}.
+
+	\bibitem{Belady66}
+	L.~A.~Belady.
+	\newblock A study of replacement algorithms for a virtual-storage computer.
+	\newblock \emph{IBM Systems Journal}, 5(2):78--101, 1966.
+
+	\bibitem{MattsonGST70}
+	R.~L.~Mattson, J.~Gecsei, D.~R.~Slutz, and I.~L.~Traiger.
+	\newblock Evaluation techniques for storage hierarchies.
+	\newblock \emph{IBM Systems Journal}, 9(2):78--117, 1970.
+
+	\bibitem{SleatorT85}
+	D.~D.~Sleator and R.~E.~Tarjan.
+	\newblock Amortized efficiency of list update and paging rules.
+	\newblock \emph{Communications of the ACM}, 28(2):202--208, 1985.
+	\newblock \texttt{doi:10.1145/2786.2793}.
+
+	\bibitem{Murgolo88}
+	F.~D.~Murgolo.
+	\newblock Anomalous behavior in bin packing algorithms.
+	\newblock \emph{Discrete Applied Mathematics}, 21(3):229--243, 1988.
+	\newblock \texttt{doi:10.1016/0166-218X(88)90069-8}.
+
+	\bibitem{ManasseMS90}
+	M.~S.~Manasse, L.~A.~McGeoch, and D.~D.~Sleator.
+	\newblock Competitive algorithms for server problems.
+	\newblock \emph{Journal of Algorithms}, 11(2):208--230, 1990.
+
+	\bibitem{ChrobakKPV91}
+	M.~Chrobak, H.~J.~Karloff, T.~H.~Payne, and S.~Vishwanathan.
+	\newblock New results on server problems.
+	\newblock \emph{SIAM Journal on Discrete Mathematics}, 4(2):172--181, 1991.
+
+	\bibitem{ChrobakL91}
+	M.~Chrobak and L.~L.~Larmore.
+	\newblock An optimal on-line algorithm for $k$-servers on trees.
+	\newblock \emph{SIAM Journal on Computing}, 20(1):144--148, 1991.
+
+	\bibitem{IraniR91}
+	S.~Irani and R.~Rubinfeld.
+	\newblock A competitive 2-server algorithm.
+	\newblock \emph{Information Processing Letters}, 39(2):85--91, 1991.
+
+	\bibitem{Grove91}
+	E.~F.~Grove.
+	\newblock The harmonic online $k$-server algorithm is competitive.
+	\newblock In \emph{Proc.\ 23rd Annual ACM Symposium on Theory of Computing (STOC)}, pages 260--266. ACM, 1991.
+	\newblock \texttt{doi:10.1145/103418.103445}.
+
+	\bibitem{FiatRR94}
+	A.~Fiat, Y.~Rabani, and Y.~Ravid.
+	\newblock Competitive $k$-server algorithms.
+	\newblock \emph{Journal of Computer and System Sciences}, 48(3):410--428, 1994.
+
+	\bibitem{RaghavanS94}
+	P.~Raghavan and M.~Snir.
+	\newblock Memory versus randomization in on-line algorithms.
+	\newblock \emph{IBM Journal of Research and Development}, 38(6):683--707, 1994.
+
+	\bibitem{Young94}
+	N.~E.~Young.
+	\newblock The $k$-server dual and loose competitiveness for paging.
+	\newblock \emph{Algorithmica}, 11(6):525--541, 1994.
+	\newblock \texttt{doi:10.1007/BF01189992}.
+
+	\bibitem{KoutsoupiasP95}
+	E.~Koutsoupias and C.~H.~Papadimitriou.
+	\newblock On the $k$-server conjecture.
+	\newblock \emph{Journal of the ACM}, 42(5):971--983, 1995.
+
+	\bibitem{BorodinE98}
+	A.~Borodin and R.~El-Yaniv.
+	\newblock \emph{Online Computation and Competitive Analysis}.
+	\newblock Cambridge University Press, 1998.
+
+	\bibitem{BartalG00}
+	Y.~Bartal and E.~Grove.
+	\newblock The harmonic $k$-server algorithm is competitive.
+	\newblock \emph{Journal of the ACM}, 47(1):1--15, 2000.
+
+	\bibitem{Koutsoupias09}
+	E.~Koutsoupias.
+	\newblock The $k$-server problem.
+	\newblock \emph{Computer Science Review}, 3(2):105--118, 2009.
+
+	\bibitem{BubeckCLLM18}
+	S.~Bubeck, M.~B.~Cohen, Y.~T.~Lee, J.~R.~Lee, and A.~M\k{a}dry.
+	\newblock $k$-server via multiscale entropic regularization.
+	\newblock In \emph{Proc.\ 50th Annual ACM SIGACT Symposium on Theory of Computing (STOC)}, pages 3--16. ACM, 2018.
+
+	\bibitem{Repo26}
+	\textcolor{red!75!black}{[Your names]. \emph{k-Server Belady-Like Anomalies Simulator}. GitHub repository, [URL, commit or release, 2026].}
+
+\end{thebibliography}
+
+% ============================================================================
+% APPENDIX (Switched to \onecolumn for the wide 37-family catalog)
+% ============================================================================
+\onecolumn
+\appendix
+\section{Complete 37-Family $k$-Server Reference Catalog}
+\label{app:catalog}
+
+Table~\ref{tab:full-catalog} lists all 37 verified parameterized $k$-server anomaly input families synthesized from our discovery pipeline for quick lookup while editing \texttt{\_mi}'s \texttt{.tex}. Abbreviations: \textbf{Init}: \texttt{C} = \coloc, \texttt{N} = \nested; \textbf{Tag}: \texttt{S} = \stricttag, \texttt{T} = \tietag; \textbf{Cls}: \texttt{Cyc} = \texttt{unbounded\_cycle}, \texttt{Hor} = \texttt{unbounded\_horizon}, \texttt{Bnd} = \texttt{bounded\_length\_weight\_scaling}.
+
+{\scriptsize
+\begin{longtable}{@{} l l l c c c c l c l @{}}
+\caption{Complete catalog of the 37 verified parameterized $k$-server anomaly input families.}
+\label{tab:full-catalog}\\
+\toprule
+\textbf{ID \& Family Name} & \textbf{Algo} & \textbf{Metric} & \textbf{$k$} & \textbf{Init} & \textbf{Tag} & \textbf{Cls} & \textbf{Asymptotic $\rho$ \& $\Delta$} & \textbf{$|\sigma|$} & \textbf{Sample $\rho$, $\Delta$} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID \& Family Name} & \textbf{Algo} & \textbf{Metric} & \textbf{$k$} & \textbf{Init} & \textbf{Tag} & \textbf{Cls} & \textbf{Asymptotic $\rho$ \& $\Delta$} & \textbf{$|\sigma|$} & \textbf{Sample $\rho$, $\Delta$} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{10}{r}{\textit{Continued on next page}} \\
+\bottomrule
+\endfoot
+\bottomrule
+\endlastfoot
+1A. Belady Cycle & \texttt{fifo} & unif & $3{\to}4$ & N & S & Cyc & $\rho \to 2$, $\Delta = 5m-3$ & 36 & $11/7$, $12$ \\
+2A. Colocated Midpoint Trap & \texttt{greedy} & line & $2{\to}3$ & C & T & Cyc & $\rho \to \infty$, $\Delta = (2r-2)D$ & 28 & $27/5$, $220$ \\
+2B. Nested Capture Trap & \texttt{greedy} & line & $2{\to}3$ & N & T & Cyc & $\rho \to \infty$, $\Delta = (2r-1)D-1$ & 25 & $250/21$, $229$ \\
+3A. Branching Capture Trap & \texttt{greedy} & tree & $3{\to}4$ & N & T & Cyc & $\rho \to \infty$, $\Delta = (2r-1)D-1$ & 25 & $250/21$, $229$ \\
+4A. Weighted-$C_4$ Capture & \texttt{greedy} & gen & $2{\to}3$ & N & T & Cyc & $\rho \to \infty$, $\Delta = (2r-1)D-1$ & 25 & $250/21$, $229$ \\
+\midrule
+5A. Virtual-Hit Overshoot & \texttt{lazy-dc} & line & $2{\to}3$ & N & S & Bnd & $\rho = \frac{2B}{B+g} \to 2$, $\Delta = B-g$ & 2 & $200/101$, $99$ \\
+5B. 11-Step Desync Cycle & \texttt{lazy-dc} & line & $2{\to}3$ & N & S & Cyc & $\rho \to 5/4$, $\Delta = 2(B-g)r$ & 44 & $102/83$, $152$ \\
+6A. Forked-Tree Overshoot & \texttt{lazy-dc} & tree & $2{\to}3$ & N & S & Bnd & $\rho = \frac{2B+g}{B+2g} \to 2$, $\Delta = B-g$ & 2 & $67/34$, $99$ \\
+6B. Unit-Star Drift Cycle & \texttt{lazy-dc} & tree & $3{\to}4$ & C & T & Cyc & $\rho \to 3/2$, $\Delta = 4r-1$ & 52 & $40/29$, $11$ \\
+6C. Weighted-Tree Desync & \texttt{lazy-dc} & tree & $2{\to}3$ & N & S & Cyc & $\rho \to 5/4$, $\Delta = 2(B-g)r$ & 44 & $102/83$, $152$ \\
+\midrule
+7A. Round-Robin Belady Cyc & \texttt{balance} & unif & $3{\to}4$ & N & T & Cyc & $\rho \to 2$, $\Delta = 5m-3$ & 36 & $11/7$, $12$ \\
+8A. Colocated Debt Overshoot & \texttt{balance} & line & $1{\to}2$ & C & S & Bnd & $\rho = \frac{2D+g}{D+2g} \to 2$, $\Delta = D-g$ & 2 & $67/34$, $99$ \\
+8B. Two-Cluster Debt Cycle & \texttt{balance} & line & $1{\to}2$ & N & S & Cyc & $\rho = \frac{2D}{D+g} \to 2$, $\Delta = 2(D-g)r$ & 24 & $100/51$, $588$ \\
+9A. Tree Colocated Debt & \texttt{balance} & tree & $1{\to}2$ & C & S & Bnd & $\rho = \frac{2D+g}{D+2g} \to 2$, $\Delta = D-g$ & 2 & $67/34$, $99$ \\
+9B. Dumbbell-Tree Cycle & \texttt{balance} & tree & $1{\to}2$ & N & S & Cyc & $\rho = \frac{2B+3g}{B+3g} \to 2$, $\Delta = 2Br$ & 24 & $103/53$, $600$ \\
+10A. Isosceles Debt Overshoot & \texttt{balance} & gen & $1{\to}2$ & C & S & Bnd & $\rho = \frac{2D}{D+g} \to 2$, $\Delta = D-g$ & 2 & $200/101$, $99$ \\
+10B. Weighted-$C_4$ Debt Cyc & \texttt{balance} & gen & $1{\to}2$ & N & S & Cyc & $\rho = \frac{2D}{D+g} \to 2$, $\Delta = 2(D-g)r$ & 24 & $100/51$, $588$ \\
+\midrule
+11A. $\alpha=2$ Belady Cycle & \texttt{balance2} & unif & $3{\to}4$ & N & T & Cyc & $\rho \to 2$, $\Delta = 5m-3$ & 36 & $11/7$, $12$ \\
+12A. $m$-Bounce Threshold & \texttt{balance2} & line & $1{\to}2$ & C & S & Bnd & $\rho \to 3/2$, $\Delta = D-g$ & 6 & $93/64$, $29$ \\
+12B. 4-Step Slack Cycle & \texttt{balance2} & line & $1{\to}2$ & N & S & Cyc & $\rho = \frac{2g+2b}{2g+b} \to 4/3$, $\Delta = 2br$ & 24 & $38/29$, $108$ \\
+13A. Tree $m$-Bounce Pull & \texttt{balance2} & tree & $1{\to}2$ & C & S & Bnd & $\rho \to 3/2$, $\Delta = D-g$ & 6 & $93/64$, $29$ \\
+13B. Branching Slack Cycle & \texttt{balance2} & tree & $1{\to}2$ & N & S & Cyc & $\rho \to 4/3$, $\Delta = 2br$ & 24 & $6/5$, $72$ \\
+14A. Isosceles Slack Pull & \texttt{balance2} & gen & $1{\to}2$ & C & S & Bnd & $\rho \to 3/2$, $\Delta = D-g$ & 6 & $13/9$, $24$ \\
+14B. Weighted-$C_4$ Slack Cyc & \texttt{balance2} & gen & $1{\to}2$ & N & S & Cyc & $\rho = \frac{2g+2b}{2g+b} \to 4/3$, $\Delta = 2br$ & 24 & $38/29$, $108$ \\
+\midrule
+15A. $K_4$ WF Tie Cycle & \texttt{wfa} & unif & $2{\to}3$ & N & T & Cyc & $\rho \to 12/11$, $\Delta = r+1$ & 50 & $43/39$, $4$ \\
+16A. Line Offset Overshoot & \texttt{wfa} & line & $3{\to}4$ & N & S & Bnd & $\rho \to 8/5$, $\Delta = 2g_2-g_1$ & 5 & $75/49$, $26$ \\
+16B. Asymmetric Pumping & \texttt{wfa} & line & $1{\to}2$ & C & S & Cyc & $\rho \to 4/3$, $\Delta=(2p-2)r-1$ & 50 & $129/106$, $23$ \\
+17A. 3-Star Tie Overshoot & \texttt{wfa} & tree & $1{\to}2$ & N & T & Bnd & $\rho = \frac{3W+2}{2W+3} \to 3/2$, $\Delta = W-1$ & 2 & $62/43$, $19$ \\
+17B. Forked-Tree Pumping & \texttt{wfa} & tree & $1{\to}2$ & C & S & Cyc & $\rho \to 19/15$, $\Delta = 8sr-2s$ & 35 & $5/4$, $190$ \\
+18A. Asymmetric-$C_4$ Tie Cyc & \texttt{wfa} & gen & $2{\to}3$ & N & T & Cyc & $\rho = 3/2$, $\Delta = (2r+1)s$ & 34 & $3/2$, $11$ \\
+18B. Weighted-$C_4$ Pumping & \texttt{wfa} & gen & $1{\to}2$ & C & S & Cyc & $\rho \to 4/3$, $\Delta=(2p-4)r-1$ & 50 & $121/106$, $15$ \\
+\midrule
+19A. Local-Cluster Horizon & \texttt{harmonic} & line & $1{\to}2$ & N & S & Hor & $\rho \to 2$, $\Delta_{\max} \approx 0.307W$ & 14 & ${\approx}1.858$, ${\approx}12.02$ \\
+19B. 3-Cluster Rotating Hor. & \texttt{harmonic} & line & $1{\to}2$ & N & S & Hor & $\rho > 1$, $\Delta(T) = \Theta(T)$ & 24 & ${\approx}1.113$, ${\approx}5.77$ \\
+20A. Tree Local Horizon & \texttt{harmonic} & tree & $1{\to}2$ & N & S & Hor & $\rho \to 2$, $\Delta_{\max} \approx 0.307W$ & 14 & ${\approx}1.858$, ${\approx}12.02$ \\
+20B. Star-of-Pairs Horizon & \texttt{harmonic} & tree & $1{\to}2$ & C & S & Hor & $\rho > 1$, $\Delta(T) = \Theta(T)$ & 30 & ${\approx}1.066$, ${\approx}4.91$ \\
+21A. Isosceles Local Horizon & \texttt{harmonic} & gen & $1{\to}2$ & N & S & Hor & $\rho \to 2$, $\Delta_{\max} \approx 0.307W$ & 14 & ${\approx}1.858$, ${\approx}12.01$ \\
+21B. Symmetric 3-Cluster Hor. & \texttt{harmonic} & gen & $1{\to}2$ & C & S & Hor & $\rho > 1$, $\Delta(T) = \Theta(T)$ & 30 & ${\approx}1.044$, ${\approx}3.28$ \\
+\end{longtable}
+}
+
+\end{document}
